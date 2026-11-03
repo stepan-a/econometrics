@@ -32,6 +32,7 @@ cp examens/correction-2025.pdf "$TARGET/"
 cp examens/correction-rattrapage-2026.pdf "$TARGET/"
 
 cp td/fiche-exercices.pdf "$TARGET/"
+cp td/correction-exercices.pdf "$TARGET/"
 
 cp -r routines/chapitre-1 "$TARGET/codes/"
 cp -r routines/chapitre-2 "$TARGET/codes/"
