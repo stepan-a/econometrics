@@ -2,7 +2,7 @@ include ../common.mk
 
 LATEX = pdflatex
 
-all: fiche-exercices.pdf clean
+all: fiche-exercices.pdf correction-exercices.pdf clean
 
 fiche-exercices.pdf: fiche-exercices.tex notations.tex
 	@rubber --src-specials --unsafe --pdf fiche-exercices
