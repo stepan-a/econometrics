@@ -20,3 +20,4 @@ cours/*.auxlock
 
 .venv/
 __pycache__/
+.pdf-view-restore
