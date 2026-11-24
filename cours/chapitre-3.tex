@@ -1108,6 +1108,37 @@
 \end{frame}
 
 
+\begin{frame}
+  \frametitle{Mesurer la force d'un instrument}
+
+  \begin{itemize}
+
+  \item Cas le plus simple~: un régresseur endogène $x$, un instrument $z$
+    exogène. La \textbf{première étape} s'écrit
+    \[
+      x_t = \pi z_t + v_t
+    \]
+    où $v_t$ est corrélé à $\varepsilon_t$ (c'est l'endogénéité). Le coefficient
+    $\pi$ est la \textbf{force} de l'instrument~: $Q_{ZX} = \pi\,\mathbb{V}[z]$
+    est presque nul quand $\pi$ l'est.\newline
+
+  \item Dans les simulations qui suivent, $\mathbb{V}[z]=\mathbb{V}[x]=1$~:
+    $\pi = \mathrm{corr}(x,z)$ et $\pi^2$ est le $R^2$ de la première étape.\newline
+
+  \item $\pi$ est inconnu. On l'estime par les MCO de $x$ sur $z$ et l'on teste
+    $\pi=0$ avec la \textbf{statistique de Fisher de première étape} $F$ (ici
+    $F = t_{\hat\pi}^2$). Elle croît avec $T\pi^2$~:
+    \[
+      \mathbb{E}[F] \approx 1 + \frac{T\pi^2}{1-\pi^2}
+    \]
+    Un instrument n'est donc faible que relativement à la taille de
+    l'échantillon~: c'est $T\pi^2$ qui compte, pas $\pi$ seul.
+
+  \end{itemize}
+
+\end{frame}
+
+
 \begin{frame}[c]
   \frametitle{Instruments faibles}
   \framesubtitle{Ce que devient l'estimateur}
@@ -1116,7 +1147,8 @@
     \centering
     \scalebox{.42}{\input{../pgf/chapitre-3/instruments-faibles.tex}}
     \caption{$y=\beta x+\varepsilon$ avec $\beta=1$, $x$ endogène et un
-      instrument $z$ de force $\pi$ décroissante~; $20000$ échantillons
+      instrument $z$ de force $\pi$ décroissante (première étape
+      $x=\pi z+v$)~; $20000$ échantillons
       de $T=200$. À $\pi=0{,}5$ ($F$ médian de première étape $67$) l'estimateur
       est bien centré et aucune estimation ne s'écarte de plus de $1$
       de $\beta$~; à $\pi=0{,}15$ ($F\simeq 4{,}5$) c'est le cas de $13\%$ d'entre
@@ -1132,9 +1164,10 @@
 
   \begin{itemize}
 
-  \item \textbf{Diagnostic usuel~:} la statistique de Fisher de la
-    \textbf{première étape}, qui teste la nullité conjointe des coefficients des
-    instruments exclus dans la régression de $X$ sur $Z$.\newline
+  \item \textbf{Diagnostic usuel~:} la statistique $F$ de la
+    \textbf{première étape}. Avec plusieurs instruments, elle teste la nullité
+    conjointe des coefficients des instruments exclus dans la régression de $X$
+    sur $Z$.\newline
 
   \item Règle empirique classique~: se méfier si $F<10$. Les travaux récents
     suggèrent des seuils bien plus élevés.\newline
@@ -1180,7 +1213,7 @@
     \centering
     \scalebox{.42}{\input{../pgf/chapitre-3/vi-vs-mco.tex}}
     \caption{$y=\beta x+\varepsilon$ avec $\beta=1$ et $\mathrm{corr}(x,\varepsilon)=0{,}4$~;
-      $20000$ échantillons de $T=200$, instrument de force $\pi=0{,}6$. Les MCO
+      $20000$ échantillons de $T=200$, instrument de force $\pi=\mathrm{corr}(x,z)=0{,}6$. Les MCO
       sont concentrés (écart-type $0{,}07$) autour de $1{,}32$~: la vraie valeur
       est très loin dans la queue. Les VI sont centrées sur $\beta$
       ($0{,}99$) mais deux fois plus dispersées (écart-type $0{,}12$). Codes
