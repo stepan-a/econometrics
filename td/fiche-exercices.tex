@@ -9,6 +9,9 @@
 \usepackage[french]{babel}
 \usepackage{graphicx}
 \usepackage{enumerate}
+\usepackage{enumitem}
+\usepackage{manfnt}
+\usepackage{fontawesome5}
 
 %\usepackage{palatino}
 
@@ -21,7 +24,22 @@
 \newcounter{xnumber}
 \setcounter{xnumber}{0}
 
-\newcommand{\exercice}{\refstepcounter{xnumber}\textsc{\textbf{Exercice}} \textbf{\thexnumber}\,\,}
+% \exercice[<statut>][<difficulté>][<nature>] : statut E (essentiel),
+% C (complément) ou O (ouverture), difficulté de 0 à 2 (nombre de panneaux
+% « virage dangereux »), nature S (simulation) ou D (données réelles) lorsqu'au
+% moins une question demande un ordinateur.
+\newcommand{\statutE}{essentiel}
+\newcommand{\statutC}{complément}
+\newcommand{\statutO}{ouverture}
+\newcommand{\panneau}{\raisebox{-.3ex}{\scalebox{.5}{\textdbend}}}
+\newcommand{\difficulte}[1]{\ifcase#1\or\ \panneau\or\ \panneau\,\panneau\fi}
+\newcommand{\natureS}{\faLaptopCode}
+\newcommand{\natureD}{\faDatabase}
+\NewDocumentCommand{\exercice}{o O{0} o}{\refstepcounter{xnumber}%
+  \textsc{\textbf{Exercice}} \textbf{\thexnumber}%
+  \IfValueT{#1}{\ {\small(\textit{\csname statut#1\endcsname})}}%
+  \difficulte{#2}%
+  \IfValueT{#3}{\ {\small\csname nature#3\endcsname}}\,\,}
 \newcommand{\question}[1]{\textbf{(#1)}}
 \setlength{\parindent}{0cm}
 
@@ -37,17 +55,38 @@
 
 \maketitle
 
+\begin{quote}
+\small
 Les exercices sont regroupés par chapitre du cours. Sauf mention contraire, on
 respecte la convention des transparents~: le \emph{modèle de la nature} (le
 processus générateur des données) est écrit avec des lettres grecques, le
 \emph{modèle de l'économètre} avec des lettres latines, et l'estimateur des MCO
 est noté $\hat{\mathbf b}$.
 
+\smallskip
+
+Pour vous aider à hiérarchiser votre travail, chaque exercice porte une
+indication de statut et de difficulté~:
+\begin{itemize}[leftmargin=*, labelsep=.5em, topsep=2pt, itemsep=0pt, parsep=0pt]
+\item \textit{essentiel}~: le c\oe ur du cours, à traiter en priorité. Les
+  thèmes de ces exercices sont ceux qui reviennent dans les sujets d'examen~;
+\item \textit{complément}~: approfondit un résultat du cours ou en donne une
+  démonstration plus technique~;
+\item \textit{ouverture}~: un regard moins classique sur le cours, ou un lien
+  avec la pratique empirique.
+\end{itemize}
+Les panneaux \panneau\ (exercice demandant plusieurs étapes de calcul) et
+\panneau\,\panneau\ (exercice difficile ou long) signalent la difficulté~;
+sans panneau, l'exercice est une application directe du cours. Enfin,
+\natureS\ signale un exercice dont au moins une question demande des
+simulations sur ordinateur, et \natureD\ un exercice sur données réelles.
+\end{quote}
+
 \bigskip
 
 \section*{Chapitre I~-- Les MCO quand tout va bien}
 
-\exercice\label{ex:rupture-fixe} La nature génère des données avec le modèle suivant~:
+\exercice[E][0]\label{ex:rupture-fixe} La nature génère des données avec le modèle suivant~:
 \[
 y_t = \mu_1 + \mu_2 \mathbbm{1}_{\{t>\kappa\}}(t) + \varepsilon_t
 \]
@@ -66,7 +105,7 @@ la limite en probabilité de $\hat c_T$~?\newline
 
 \bigskip
 
-\exercice\label{ex:rupture-proportionnelle} La nature génère des données avec le modèle suivant~:
+\exercice[C][0]\label{ex:rupture-proportionnelle} La nature génère des données avec le modèle suivant~:
 \[
 y_t = \mu_1 + \mu_2 \mathbbm{1}_{\{t>[\kappa T]\}}(t) + \varepsilon_t
 \]
@@ -83,7 +122,7 @@ expliquer d'où vient la différence.\newline
 
 \bigskip
 
-\exercice\label{ex:mco-matriciel} Soit le modèle empirique~:
+\exercice[E][0]\label{ex:mco-matriciel} Soit le modèle empirique~:
 \[
 y_i = b_0 + b_1x_{1,i} + b_2 x_{2,i} + \dots + b_K x_{K,i} + \epsilon_i
 \]
@@ -102,7 +141,7 @@ construction.\newline
 
 \bigskip
 
-\exercice\label{ex:tendance} La nature génère des données avec le modèle suivant~:
+\exercice[C][0]\label{ex:tendance} La nature génère des données avec le modèle suivant~:
 \[
 y_t = \mu_0 + \mu_1 t  + \varepsilon_t
 \]
@@ -120,7 +159,7 @@ l'hypothèse $\mathcal H_2$ du cours.\newline
 
 \bigskip
 
-\exercice\label{ex:inversion-blocs} Soit la matrice carrée~:
+\exercice[C][1]\label{ex:inversion-blocs} Soit la matrice carrée~:
 \[
   \mathcal A =
   \begin{pmatrix}
@@ -144,7 +183,7 @@ nulles.\newline
 
 \bigskip
 
-\exercice\label{ex:fwl} Soit le modèle de la nature, sous forme matricielle, suivant~:
+\exercice[E][1]\label{ex:fwl} Soit le modèle de la nature, sous forme matricielle, suivant~:
 \[
   \mathbf y = X \beta + \varepsilon
 \]
@@ -177,7 +216,7 @@ Commenter.\newline
 
 \bigskip
 
-\exercice\label{ex:mc-convergence} On cherche à illustrer à l'aide de simulations la convergence de
+\exercice[E][0][S]\label{ex:mc-convergence} On cherche à illustrer à l'aide de simulations la convergence de
 l'estimateur des MCO. On considère le DGP suivant~:
 \[
 y_i = \alpha + \beta x_i + \varepsilon_i
@@ -207,7 +246,7 @@ l'estimateur de $\beta$~?\newline
 
 \bigskip
 
-\exercice\label{ex:mc-distribution} On cherche à illustrer à l'aide de simulations la distribution de
+\exercice[C][0][S]\label{ex:mc-distribution} On cherche à illustrer à l'aide de simulations la distribution de
 l'estimateur des MCO. On reprend le même cadre que dans l'exercice précédent,
 mais au lieu de calculer la moyenne et la variance on représente la distribution
 de l'estimateur de $\beta$ en déviation à la vraie valeur du paramètre,
@@ -218,7 +257,7 @@ $\sqrt{N}\left(\hat b-\frac{1}{2}\right)$. Commenter.\newline
 
 \bigskip
 
-\exercice\label{ex:normale-bivariee} Soit un couple de variables aléatoires réelles $(X_1, X_2)$ distribué selon une loi normale bivariée~:
+\exercice[C][1]\label{ex:normale-bivariee} Soit un couple de variables aléatoires réelles $(X_1, X_2)$ distribué selon une loi normale bivariée~:
 \[
   \begin{pmatrix}
     X_1\\
@@ -256,7 +295,7 @@ la moyenne. En moyenne, l'enfant de parents de grandes tailles est plus petit.
 Discuter ce résultat à l'aide de vos réponses aux questions (2) et (3).\newline
 
 \bigskip
-\exercice\label{ex:r2} On considère le modèle empirique $\mathbf y = X\mathbf b + \bm\epsilon$,
+\exercice[E][0]\label{ex:r2} On considère le modèle empirique $\mathbf y = X\mathbf b + \bm\epsilon$,
 où $X$ est une matrice $T\times K$ de plein rang colonne \textbf{dont la première
 colonne est un vecteur de uns}. On note $\hat{\mathbf b}$ l'estimateur des MCO,
 $\hat{\mathbf y}=X\hat{\mathbf b}$ la prédiction, $\hat\epsilon$ les résidus, et~:
@@ -284,7 +323,7 @@ peut-on en conclure sur l'usage du $R^2$ comme critère de qualité~?\newline
 
 \bigskip
 
-\exercice\label{ex:s2} On se place sous les conditions idéales du cours~: $X$ déterministe de
+\exercice[C][1]\label{ex:s2} On se place sous les conditions idéales du cours~: $X$ déterministe de
 plein rang colonne ($\mathcal H_1$, $\mathcal H_2$) et
 $\varepsilon\sim\normal{0}{\epsvar I_T}$ ($\mathcal H_3$). On note
 $P=X(X'X)^{-1}X'$, $M=I_T-P$ et $s^2 = SSE/(T-K)$. \question{1} Montrer que
@@ -306,7 +345,7 @@ suit bien une loi de Student, en rappelant la définition de cette loi.
 
 \bigskip
 
-\exercice\label{ex:vraisemblance} On reste sous les conditions idéales, avec
+\exercice[C][2]\label{ex:vraisemblance} On reste sous les conditions idéales, avec
 $\varepsilon\sim\normal{0}{\epsvar I_T}$. \question{1} Écrire la vraisemblance
 $L(\beta,\epsvar;\mathbf y)$ puis la log-vraisemblance de l'échantillon.
 \question{2} Montrer que l'estimateur du maximum de vraisemblance de $\beta$
@@ -327,7 +366,7 @@ biais-variance~?\newline
 
 \bigskip
 
-\exercice\label{ex:tests} On se place toujours sous les conditions idéales. Soit $R$ une matrice
+\exercice[E][1]\label{ex:tests} On se place toujours sous les conditions idéales. Soit $R$ une matrice
 $m\times K$ de rang $m\leq K$ et $r$ un vecteur $m\times 1$. On souhaite tester
 $\mathcal H_0~: R\beta = r$. \question{1} Donner la loi
 de $R\hat{\mathbf b}-r$ sous $\mathcal H_0$. \question{2} Dans le cas $m=1$,
@@ -353,7 +392,7 @@ significative~? Proposer une explication.\newline
 
 \bigskip
 
-\exercice\label{ex:contraintes} On considère le programme des MCO sous $m$ contraintes linéaires~:
+\exercice[C][1]\label{ex:contraintes} On considère le programme des MCO sous $m$ contraintes linéaires~:
 \[
   \begin{split}
     \tilde{\mathbf b} = \arg & \min_{\mathbf b} (\mathbf{y}-X\mathbf{b})'(\mathbf{y}-X\mathbf{b})\\
@@ -383,7 +422,7 @@ tester cette hypothèse~? Relier la statistique de Fisher de l'exercice précéd
 à un test du rapport des vraisemblances.\newline
 
 \bigskip
-\exercice\label{ex:indicatrice} \textbf{Une régression que vous connaissez déjà.}
+\exercice[O][0]\label{ex:indicatrice} \textbf{Une régression que vous connaissez déjà.}
 On dispose de $N$ individus, dont $N_1$ ont reçu un traitement et $N_0 = N-N_1$
 ne l'ont pas reçu. On note $d_i\in\{0,1\}$ l'indicatrice de traitement, et l'on
 estime par les MCO~:
@@ -407,7 +446,7 @@ l'exercice~\ref{ex:multicolinearite}.\newline
 
 \bigskip
 
-\exercice\label{ex:regression-inverse} \textbf{Régresser $y$ sur $x$ ou $x$ sur
+\exercice[O][1]\label{ex:regression-inverse} \textbf{Régresser $y$ sur $x$ ou $x$ sur
 $y$~?} On dispose de $N$ couples $(x_i,y_i)$ et l'on considère les deux
 régressions simples, avec constante~: celle de $y$ sur $x$, de pente estimée
 $\hat b_{y|x}$, et celle de $x$ sur $y$, de pente estimée $\hat b_{x|y}$.
@@ -433,7 +472,7 @@ causalité et à l'exercice~\ref{ex:erreurs-mesure}.)\newline
 
 \bigskip
 
-\exercice\label{ex:leave-one-out} \textbf{Que devient l'estimation si l'on
+\exercice[O][2]\label{ex:leave-one-out} \textbf{Que devient l'estimation si l'on
 retire une observation~?} On note $\hat{\mathbf b}$ l'estimateur des MCO calculé
 sur les $T$ observations, et $\hat{\mathbf b}_{(t)}$ celui calculé sur les
 $T-1$ observations restantes après avoir retiré l'observation $t$. On pose
@@ -468,7 +507,7 @@ $(1-h_{tt})^2$ (cf. exercice~\ref{ex:hc}).\newline
 
 \section*{Chapitre II~-- Violations des conditions idéales}
 
-\exercice\label{ex:erreurs-non-centrees} La nature génère $\mathbf y = X\beta + \varepsilon$ avec $X$
+\exercice[C][1]\label{ex:erreurs-non-centrees} La nature génère $\mathbf y = X\beta + \varepsilon$ avec $X$
 déterministe de plein rang colonne, mais les erreurs ne sont pas centrées~:
 $\mathbb E[\varepsilon] = \xi \neq 0$, et
 $\mathbb V[\varepsilon] = \epsvar I_T$. \question{1} Calculer
@@ -490,7 +529,7 @@ le modèle empirique, et que peut-on identifier séparément de $\mu$~?\newline
 
 \bigskip
 
-\exercice\label{ex:variable-omise} La nature génère les données selon~:
+\exercice[E][1]\label{ex:variable-omise} La nature génère les données selon~:
 \[
   \mathbf y = X_1\beta_1 + X_2\beta_2 + \varepsilon
 \]
@@ -522,7 +561,7 @@ l'économètre entre omettre et ajouter une variable.\newline
 
 \bigskip
 
-\exercice\label{ex:multicolinearite} On considère le modèle empirique~:
+\exercice[C][0]\label{ex:multicolinearite} On considère le modèle empirique~:
 \[
   y_t = b_1 + b_2 x_{2,t} + b_3 x_{3,t} + \epsilon_t
 \]
@@ -547,7 +586,7 @@ faire~? Relier à la question (7) de l'exercice~\ref{ex:tests}.\newline
 
 \bigskip
 
-\exercice\label{ex:mcg} La nature génère $\mathbf y = X\beta + \varepsilon$ avec $X$
+\exercice[E][1]\label{ex:mcg} La nature génère $\mathbf y = X\beta + \varepsilon$ avec $X$
 déterministe de plein rang colonne, mais les erreurs ne sont pas
 sphériques~: $\mathbb E[\varepsilon] = 0$ et
 $\mathbb V[\varepsilon] = \epsvar\Omega$, où $\Omega$ est une matrice symétrique
@@ -573,7 +612,7 @@ estimateur sans biais de $\epsvar$ dans le modèle transformé.\newline
 
 \bigskip
 
-\exercice\label{ex:ar1-cochrane} On reprend le cadre de l'exercice précédent en spécialisant $\Omega$
+\exercice[E][2]\label{ex:ar1-cochrane} On reprend le cadre de l'exercice précédent en spécialisant $\Omega$
 au cas d'erreurs autocorrélées d'ordre un~:
 \[
   \varepsilon_t = \varphi\,\varepsilon_{t-1} + \nu_t, \qquad |\varphi|<1,
@@ -607,7 +646,7 @@ les écarts-types~? Conséquence pour les tests~?\newline
 
 \bigskip
 
-\exercice\label{ex:tcl} \emph{(Exercice de simulation.)} On souhaite illustrer le rôle du
+\exercice[C][1][S]\label{ex:tcl} \emph{(Exercice de simulation.)} On souhaite illustrer le rôle du
 théorème central limite lorsque l'hypothèse de normalité des erreurs
 ($\mathcal H_3$) est abandonnée. On considère le DGP
 $y_t = \alpha + \beta x_t + \varepsilon_t$ avec $\alpha=1$, $\beta=2$, $x_t$
@@ -630,7 +669,7 @@ l'hypothèse de normalité~: pour quoi est-elle nécessaire, et pour quoi ne
 l'est-elle pas~?\newline
 
 \bigskip
-\exercice\label{ex:donnees-groupees} \textbf{Quand $\Omega$ est connue~: les
+\exercice[E][1]\label{ex:donnees-groupees} \textbf{Quand $\Omega$ est connue~: les
 données agrégées.} La nature engendre des données \emph{individuelles}~:
 \[
   y_{ig} = \mathbf x_g'\beta + \varepsilon_{ig},
@@ -656,7 +695,7 @@ les effectifs $n_g$ ne sont pas connus~?\newline
 
 \bigskip
 
-\exercice\label{ex:mauvais-controle} \textbf{Faut-il toujours ajouter des
+\exercice[O][1]\label{ex:mauvais-controle} \textbf{Faut-il toujours ajouter des
 variables de contrôle~?} La nature engendre~:
 \[
   \begin{cases}
@@ -688,7 +727,7 @@ contrôle~?\newline
 
 \bigskip
 
-\exercice\label{ex:moulton} \textbf{Une erreur qui coûte cher~: les erreurs
+\exercice[O][2]\label{ex:moulton} \textbf{Une erreur qui coûte cher~: les erreurs
 groupées.} On étudie l'effet d'une politique définie au niveau de $G$ régions
 sur une variable individuelle~:
 \[
@@ -721,7 +760,7 @@ Justifier précisément. \question{7} Proposer deux solutions.\newline
 
 \section*{Chapitre III~-- Régresseurs aléatoires et variables instrumentales}
 
-\exercice\label{ex:lie} On considère un modèle générateur des données de la forme~:
+\exercice[E][0]\label{ex:lie} On considère un modèle générateur des données de la forme~:
 \[
 y_t = \alpha + \beta x_t + \varepsilon_t
 \]
@@ -753,7 +792,7 @@ biais~?\newline
 
 \bigskip
 
-\exercice\label{ex:vi-simple} On considère un modèle générateur des données de la forme~:
+\exercice[E][1]\label{ex:vi-simple} On considère un modèle générateur des données de la forme~:
 \[
 y_t = \alpha + \beta x_t + \varepsilon_t, \quad t=1,\dots,T
 \]
@@ -786,7 +825,7 @@ l'estimateur des MCO.\newline
 
 \bigskip
 
-\exercice\label{ex:vi-matriciel} On généralise l'estimateur à variable instrumentale de l'exercice
+\exercice[E][1]\label{ex:vi-matriciel} On généralise l'estimateur à variable instrumentale de l'exercice
 précédent. Le modèle générateur des données est~:
 \[
   y_t= X_t\beta + \varepsilon_t
@@ -807,7 +846,7 @@ strictement supérieur à $K$.\newline
 
 \bigskip
 
-\exercice\label{ex:ar1-biais} On considère le processus autorégressif d'ordre un~:
+\exercice[C][2][S]\label{ex:ar1-biais} On considère le processus autorégressif d'ordre un~:
 \[
   y_t = \rho\, y_{t-1} + \varepsilon_t, \qquad |\rho|<1,
   \qquad \varepsilon_t\sim\iid{0}{\epsvar}
@@ -829,7 +868,7 @@ convergent~?\newline
 
 \bigskip
 
-\exercice\label{ex:erreurs-mesure} \textbf{Erreurs de mesure.} La nature génère
+\exercice[E][1][S]\label{ex:erreurs-mesure} \textbf{Erreurs de mesure.} La nature génère
 $y_t = \alpha + \beta x_t + \varepsilon_t$, mais ni $y$ ni $x$ ne sont observés
 exactement. L'économètre observe~:
 \[
@@ -859,7 +898,7 @@ entre $\sigma_u^2/\sigma_x^2$ et l'ampleur du biais.\newline
 
 \bigskip
 
-\exercice\label{ex:offre-demande} \textbf{Offre, demande et doubles moindres carrés.} On considère le
+\exercice[E][1]\label{ex:offre-demande} \textbf{Offre, demande et doubles moindres carrés.} On considère le
 marché d'un bien agricole, décrit par~:
 \[
   \begin{cases}
@@ -888,7 +927,7 @@ invalide~?\newline
 
 \bigskip
 
-\exercice\label{ex:instruments-faibles} \textbf{Instruments faibles et test d'exogénéité.} On reprend le
+\exercice[C][2]\label{ex:instruments-faibles} \textbf{Instruments faibles et test d'exogénéité.} On reprend le
 modèle simple $y_t = \alpha + \beta x_t + \varepsilon_t$ avec $x$ endogène, et
 un instrument $z$ relié à $x$ par l'équation de première étape~:
 \[
@@ -912,7 +951,7 @@ Durbin-Wu, fondée sur une régression augmentée des résidus de première éta
 Quel est l'avantage pratique de cette formulation~?\newline
 
 \bigskip
-\exercice\label{ex:wald} \textbf{Un instrument binaire~: l'estimateur de Wald.}
+\exercice[O][1]\label{ex:wald} \textbf{Un instrument binaire~: l'estimateur de Wald.}
 On considère le modèle $y_i = \alpha+\beta x_i+\varepsilon_i$ avec $x$ endogène,
 et l'on dispose d'un instrument $z_i\in\{0,1\}$. On note $p$ la proportion
 d'observations telles que $z_i=1$, et $\bar y_1$, $\bar y_0$, $\bar x_1$,
@@ -950,7 +989,7 @@ posait $\mathbb V[\varepsilon] = \epsvar\Omega$.}
 
 \bigskip
 
-\exercice\label{ex:cout-hetero} La nature génère $\mathbf y = X\beta+\varepsilon$ avec $X$
+\exercice[E][0]\label{ex:cout-hetero} La nature génère $\mathbf y = X\beta+\varepsilon$ avec $X$
 déterministe de plein rang, $\mathbb E[\varepsilon]=0$ et
 $\mathbb V[\varepsilon] = \Omega = \mathrm{diag}(\sigma_1^2,\dots,\sigma_T^2)$,
 les $\sigma_t^2$ n'étant pas tous égaux. \question{1} Montrer que
@@ -971,7 +1010,7 @@ situations économiques engendrant naturellement de l'hétéroscédasticité.\ne
 
 \bigskip
 
-\exercice\label{ex:breusch-pagan} \textbf{Le test de Breusch-Pagan.} On suppose que la variance suit le
+\exercice[E][1]\label{ex:breusch-pagan} \textbf{Le test de Breusch-Pagan.} On suppose que la variance suit le
 modèle $\sigma_t^2 = h\left(\alpha_0 + z_t'\alpha\right)$, où $h$ est une
 fonction régulière strictement positive, $z_t$ un vecteur $p\times 1$ de
 variables observées, et où l'hypothèse nulle d'homoscédasticité s'écrit
@@ -992,7 +1031,7 @@ pas linéairement de $z_t$~?\newline
 
 \bigskip
 
-\exercice\label{ex:white} \textbf{Le test de White.} On considère le modèle empirique à
+\exercice[C][1]\label{ex:white} \textbf{Le test de White.} On considère le modèle empirique à
 $K$ régresseurs dont une constante, et on pose $J = K-1$. \question{1} Décrire
 la régression auxiliaire du test de White~: quelle variable expliquée, et
 quelles variables explicatives~? \question{2} Justifier le choix de ces
@@ -1010,7 +1049,7 @@ test de White rejette. Peut-on en conclure que le modèle est hétéroscédastiq
 
 \bigskip
 
-\exercice\label{ex:goldfeld-quandt} \textbf{Le test de Goldfeld-Quandt.} On suppose que la variance des
+\exercice[C][0]\label{ex:goldfeld-quandt} \textbf{Le test de Goldfeld-Quandt.} On suppose que la variance des
 erreurs est une fonction monotone d'une variable observée $z$. \question{1}
 Décrire la procédure~: ordonnancement, partition de l'échantillon, rôle du
 nombre $c$ d'observations centrales écartées. \question{2} Pourquoi écarte-t-on
@@ -1032,7 +1071,7 @@ de liberté.\newline
 
 \bigskip
 
-\exercice\label{ex:hc} \textbf{Les écarts-types robustes.} On conserve les MCO, mais on
+\exercice[E][1][S]\label{ex:hc} \textbf{Les écarts-types robustes.} On conserve les MCO, mais on
 corrige l'estimation de leur variance. \question{1} Rappeler pourquoi
 $\mathbb V[\hat{\mathbf b}] = (X'X)^{-1}\left(\sum_t\sigma_t^2 x_tx_t'\right)(X'X)^{-1}$
 ne peut pas être estimée en estimant les $T$ variances $\sigma_t^2$ une à une.
@@ -1053,7 +1092,7 @@ $T=30$ selon la variante retenue.\newline
 
 \bigskip
 
-\exercice\label{ex:mcp} \textbf{Les moindres carrés pondérés.} Plutôt que de corriger
+\exercice[E][1]\label{ex:mcp} \textbf{Les moindres carrés pondérés.} Plutôt que de corriger
 l'écart-type, on corrige l'estimateur. \question{1} Montrer que lorsque $\Omega$
 est diagonale, l'estimateur des MCG s'écrit~:
 \[
@@ -1076,7 +1115,7 @@ circonstances préférer l'une ou l'autre~?\newline
 
 \bigskip
 
-\exercice\label{ex:mv-recap} \textbf{Maximum de vraisemblance et récapitulation.} On suppose
+\exercice[C][2]\label{ex:mv-recap} \textbf{Maximum de vraisemblance et récapitulation.} On suppose
 $\varepsilon\sim\normal{0}{\Omega}$ avec $\Omega$ diagonale. \question{1} Écrire
 la log-vraisemblance du modèle hétéroscédastique. \question{2} On suppose
 $\Omega$ \emph{connue}. Montrer que l'estimateur du maximum de vraisemblance
@@ -1097,7 +1136,7 @@ suffit-il pas~?\newline
 
 \bigskip
 
-\exercice\label{ex:salaire} \emph{(Exercice sur données réelles.)} On reprend l'équation de
+\exercice[C][1][D]\label{ex:salaire} \emph{(Exercice sur données réelles.)} On reprend l'équation de
 salaire du chapitre~I, estimée sur le fichier \texttt{wage1.csv}
 ($T = 526$ observations issues du CPS 1976, variables \texttt{wage},
 \texttt{educ}, \texttt{exper}, \texttt{tenure}, \texttt{female})~:
@@ -1124,7 +1163,7 @@ change-t-elle les conclusions économiques de l'étude~? Que privilégier entre
 
 \bigskip
 
-\exercice\label{ex:mpl} \textbf{Le modèle de probabilité linéaire.} La variable
+\exercice[O][1]\label{ex:mpl} \textbf{Le modèle de probabilité linéaire.} La variable
 expliquée est binaire, $y_i\in\{0,1\}$, et l'on postule que l'espérance
 conditionnelle est linéaire~:
 \[
