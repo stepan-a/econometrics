@@ -3910,27 +3910,67 @@ c'est $G$, et non $N$, qui gouverne la qualité de l'approximation asymptotique.
 
 \nouvelexercice\label{ex:lie}
 
-\question L'estimateur des MCO de la pente dans un modèle simple s'écrit~:
+\methode Le régresseur étant aléatoire, on ne peut plus «~sortir~» $x$ des
+espérances comme au chapitre~I. L'idée de l'exercice est de contourner la
+difficulté en deux temps~: on raisonne d'abord \emph{conditionnellement} à $x$
+(on fige $x$, et l'on se retrouve dans le cadre du chapitre~I), puis on revient
+à l'espérance marginale grâce à la loi des espérances itérées, démontrée à la
+question~4. C'est l'outil central de tout le chapitre.
+
+\question \textbf{L'estimateur.} Dans le modèle simple avec constante,
+l'estimateur des MCO de la pente s'écrit (chapitre~I, exercice~\ref{ex:mco-matriciel})~:
 \[
   \hat b = \frac{\sum_{t=1}^T\left(y_t-\bar y\right)\left(x_t-\bar x\right)}{\sum_{t=1}^T\left(x_t-\bar x\right)^2}
 \]
+C'est le rapport de la covariance empirique entre $y$ et $x$ à la variance
+empirique de $x$ (le facteur $1/T$ commun au numérateur et au dénominateur a
+été simplifié).
 
-\question En substituant $y_t-\bar y = \beta\left(x_t-\bar x\right)+\left(\varepsilon_t-\bar\varepsilon\right)$~:
+\question \textbf{L'estimateur en fonction des erreurs.} On moyenne le DGP sur
+les $T$ dates~: $\bar y = \alpha+\beta\bar x+\bar\varepsilon$. En retranchant
+cette relation au DGP, la constante disparaît~:
+\[
+  y_t-\bar y = \beta\left(x_t-\bar x\right)+\left(\varepsilon_t-\bar\varepsilon\right)
+\]
+On reporte au numérateur de $\hat b$~:
+\[
+  \begin{split}
+    \sum_t\left(y_t-\bar y\right)\left(x_t-\bar x\right)
+    &= \beta\sum_t\left(x_t-\bar x\right)^2 + \sum_t\left(\varepsilon_t-\bar\varepsilon\right)\left(x_t-\bar x\right)
+  \end{split}
+\]
+et, en divisant par $\sum_t(x_t-\bar x)^2$~:
 \[
   \hat b = \beta + \frac{\sum_t\left(\varepsilon_t-\bar\varepsilon\right)\left(x_t-\bar x\right)}{\sum_t\left(x_t-\bar x\right)^2}
 \]
+\begin{rappel}
+  Les écarts à la moyenne sont de somme nulle~:
+  $\sum_t(x_t-\bar x) = T\bar x - T\bar x = 0$. Par conséquent
+  $\sum_t(\varepsilon_t-\bar\varepsilon)(x_t-\bar x) = \sum_t\varepsilon_t(x_t-\bar x)$~:
+  il suffit de centrer \emph{l'une} des deux variables dans une covariance
+  empirique.
+\end{rappel}
 Contrairement au chapitre~I, le second terme est le rapport de deux variables
-aléatoires~: le dénominateur n'est plus déterministe.
+aléatoires~: le dénominateur n'est plus déterministe, et l'on ne peut plus
+écrire « espérance du rapport = rapport des espérances ».
 
-\question La densité conditionnelle de $V$ sachant $U$ est
-$f_{V|U}(v|u) = f_{U,V}(u,v)/f_U(u)$, et l'espérance conditionnelle est la
-fonction~:
+\question \textbf{Espérance conditionnelle.} La densité conditionnelle de $V$
+sachant $U=u$ est la densité jointe «~renormalisée~» par la densité marginale de
+$U$~:
+\[
+  f_{V|U}(v|u) = \frac{f_{U,V}(u,v)}{f_U(u)}
+\]
+L'espérance conditionnelle est la moyenne de $V$ calculée avec cette densité~:
 \[
   \Psi(u) = \mathbb E\left[V|U=u\right] = \int v\,f_{V|U}(v|u)\,\mathrm dv
 \]
-C'est bien une fonction de $u$~; $\Psi(U)$ est donc une variable aléatoire.
+C'est une fonction (déterministe) de $u$. En remplaçant $u$ par la variable
+aléatoire $U$, on obtient $\Psi(U)=\mathbb E[V|U]$, qui est \emph{une variable
+aléatoire}~: sa valeur dépend de la réalisation de $U$.
 
-\question \textit{Démonstration (loi des espérances itérées).}
+\question \textbf{Loi des espérances itérées.} On calcule l'espérance de la
+variable aléatoire $\Psi(U)$ avec la densité de $U$, puis on remplace $\Psi$ par
+sa définition~:
 \[
   \begin{split}
     \mathbb E\left[\Psi(U)\right]
@@ -3941,382 +3981,856 @@ C'est bien une fonction de $u$~; $\Psi(U)$ est donc une variable aléatoire.
       &= \int v\,f_V(v)\,\mathrm dv = \mathbb E[V]
   \end{split}
 \]
-On note $\mathbb E\left[\mathbb E[V|U]\right] = \mathbb E[V]$. C'est l'outil
-central du chapitre~: il permet de passer d'un énoncé conditionnel (où $x$ est
-traité comme fixe, donc où l'on retrouve le chapitre~I) à un énoncé marginal.
+Les étapes~: (i) le produit de la densité conditionnelle par la marginale redonne
+la densité jointe (définition de la question~3)~; (ii) on intervertit l'ordre
+d'intégration~; (iii) intégrer la densité jointe par rapport à $u$ donne la
+densité marginale de $V$.
 
-\question En appliquant la loi des espérances itérées avec $U=x_s$ et
-$V=\varepsilon_t$~:
+On retiendra~: $\mathbb E\left[\mathbb E[V|U]\right] = \mathbb E[V]$. Cet outil
+permet de passer d'un énoncé conditionnel (où $x$ est traité comme fixe, donc où
+l'on retrouve le chapitre~I) à un énoncé marginal.
+
+\question On applique la loi des espérances itérées avec $U=x_s$ et
+$V=\varepsilon_t$, puis l'hypothèse $\mathbb E[\varepsilon_t|x_s]=0$~:
 \[
   \mathbb E\left[\varepsilon_t\right] = \mathbb E\left[\mathbb E\left[\varepsilon_t|x_s\right]\right] = \mathbb E[0] = 0
 \]
 
-\question De même~: une fois que l'on s'est donné $x_s$, la quantité $x_s$
-est connue et se comporte donc comme une constante, que l'on peut sortir de
-l'espérance conditionnelle~:
+\question \textbf{Orthogonalité.}
+\begin{rappel}
+  \emph{Sortir ce qui est connu.} Conditionnellement à $U$, toute fonction
+  $g(U)$ est connue et se comporte comme une constante~:
+  $\mathbb E\left[g(U)\,V|U\right] = g(U)\,\mathbb E[V|U]$.
+\end{rappel}
+On applique la loi des espérances itérées avec $U=x_s$ et $V=\varepsilon_tx_s$,
+puis on sort $x_s$ de l'espérance conditionnelle~:
 \[
   \mathbb E\left[\varepsilon_t x_s\right]
   = \mathbb E\left[\mathbb E\left[\varepsilon_t x_s|x_s\right]\right]
   = \mathbb E\left[x_s\underbrace{\mathbb E\left[\varepsilon_t|x_s\right]}_{=0}\right] = 0
 \]
-pour tout $t,s$. Comme $\mathbb E[\varepsilon_t]=0$, cela signifie aussi que
-$\mathrm{cov}(\varepsilon_t,x_s)=0$~: erreurs et régresseurs sont non corrélés,
-à toutes les dates.
+pour tout $t,s$. Comme $\mathbb E[\varepsilon_t]=0$, on a aussi
+$\mathrm{cov}(\varepsilon_t,x_s) = \mathbb E[\varepsilon_tx_s]-\mathbb E[\varepsilon_t]\mathbb E[x_s] = 0$~:
+erreurs et régresseurs sont non corrélés, à toutes les dates.
 
-\question Puisque $\mathbb E[\varepsilon_t]=0$,
-$\mathbb V[\varepsilon_t] = \mathbb E[\varepsilon_t^2]$, et~:
+\question \textbf{Homoscédasticité.} D'abord, la variance conditionnelle est un
+moment d'ordre deux conditionnel~: puisque $\mathbb E[\varepsilon_t|x_s]=0$,
+\[
+  \mathbb V\left[\varepsilon_t|x_s\right]
+  = \mathbb E\left[\varepsilon_t^2|x_s\right]-\left(\mathbb E\left[\varepsilon_t|x_s\right]\right)^2
+  = \mathbb E\left[\varepsilon_t^2|x_s\right]
+\]
+Ensuite, puisque $\mathbb E[\varepsilon_t]=0$ (question~5),
+$\mathbb V[\varepsilon_t] = \mathbb E[\varepsilon_t^2]$, et l'on applique la loi
+des espérances itérées à $V=\varepsilon_t^2$~:
 \[
   \mathbb V\left[\varepsilon_t\right]
   = \mathbb E\left[\mathbb E\left[\varepsilon_t^2|x_s\right]\right]
   = \mathbb E\left[\epsvar\right] = \epsvar
 \]
-la variance conditionnelle étant constante par hypothèse. La variance marginale
-ne dépend donc pas de $t$~: les erreurs sont homoscédastiques, non seulement
-conditionnellement mais aussi inconditionnellement.
+La variance marginale ne dépend pas de $t$~: les erreurs sont homoscédastiques,
+non seulement conditionnellement mais aussi inconditionnellement.
 
-\question En conditionnant par rapport à l'ensemble de l'échantillon
-$x = (x_1,\dots,x_T)$, le dénominateur devient déterministe et~:
+\question \textbf{L'estimateur est-il sans biais~?} On conditionne par rapport
+à l'ensemble de l'échantillon des régresseurs, $x = (x_1,\dots,x_T)$.
+Conditionnellement à $x$, les poids
+\[
+  w_t = \frac{x_t-\bar x}{\sum_s\left(x_s-\bar x\right)^2}
+\]
+sont des fonctions de $x$, donc «~connus~», et sortent de l'espérance
+conditionnelle. Avec l'écriture de la question~2 et le rappel qui la suit~:
 \[
   \mathbb E\left[\hat b\,\middle|\,x\right]
-  = \beta + \frac{\sum_t\left(x_t-\bar x\right)\mathbb E\left[\varepsilon_t-\bar\varepsilon\,\middle|\,x\right]}{\sum_t\left(x_t-\bar x\right)^2}
+  = \beta + \sum_t w_t\,\mathbb E\left[\varepsilon_t\,\middle|\,x\right]
   = \beta
 \]
 puis, par la loi des espérances itérées,
-$\mathbb E[\hat b] = \mathbb E\left[\mathbb E[\hat b|x]\right] = \beta$.
+$\mathbb E[\hat b] = \mathbb E\left[\mathbb E[\hat b|x]\right] = \mathbb E[\beta] = \beta$.
 \textbf{L'estimateur des MCO est donc sans biais}, bien que le régresseur soit
 aléatoire.
 
-\smallskip
-
-\textbf{Remarque importante.} Le passage à l'espérance conditionnelle par
-rapport au \emph{vecteur} $x$ tout entier suppose
+\attention Le passage à l'espérance conditionnelle par rapport au
+\emph{vecteur} $x$ tout entier suppose
 $\mathbb E[\varepsilon_t|x_1,\dots,x_T]=0$, hypothèse dite d'\emph{exogénéité
-stricte}, légèrement plus forte que la condition $\mathbb E[\varepsilon_t|x_s]=0$
-prise deux à deux dans l'énoncé. C'est bien ainsi qu'il faut lire l'exercice.
-Cette distinction n'est pas anodine~: l'exercice~\ref{ex:ar1-biais} exhibe précisément un cas où
-l'orthogonalité contemporaine est satisfaite mais l'exogénéité stricte ne l'est
-pas, et où l'estimateur est alors biaisé tout en restant convergent.
+stricte}~: l'erreur de la date $t$ n'est corrélée avec le régresseur à
+\emph{aucune} date. Elle est légèrement plus forte que la condition
+$\mathbb E[\varepsilon_t|x_s]=0$ prise deux à deux dans l'énoncé, et c'est bien
+ainsi qu'il faut lire l'exercice. Cette distinction n'est pas anodine~:
+l'exercice~\ref{ex:ar1-biais} exhibe précisément un cas où l'orthogonalité
+contemporaine est satisfaite mais l'exogénéité stricte ne l'est pas, et où
+l'estimateur est alors biaisé tout en restant convergent.
 
 \nouvelexercice\label{ex:vi-simple}
 
-\question \textbf{Non.} Le raisonnement de l'exercice précédent tombe~: comme
-$\mathrm{cov}(x,\varepsilon)\neq0$, on n'a plus
-$\mathbb E[\varepsilon_t|x]=0$, et l'espérance du second terme de
-$\hat b = \beta + \sum_t(\varepsilon_t-\bar\varepsilon)(x_t-\bar x)/\sum_t(x_t-\bar x)^2$
-n'est pas nulle. L'estimateur est biaisé.
+\methode Pour étudier un estimateur lorsque le régresseur est aléatoire, on
+procède toujours de la même façon~: (i) on écrit l'estimateur en fonction des
+erreurs~; (ii) on divise numérateur et dénominateur par $T$ pour faire
+apparaître des \emph{moyennes empiriques}~; (iii) on applique la loi des grands
+nombres à chaque moyenne, puis le théorème de Slutsky au rapport. Cette démarche
+sert dans presque tous les exercices du chapitre.
 
-\question En divisant numérateur et dénominateur par $T$ et en appliquant la loi
-des grands nombres puis le théorème de Slutsky~:
+\question \textbf{Non.} D'après l'exercice précédent,
+\[
+  \hat b = \beta + \frac{\sum_t\left(x_t-\bar x\right)\varepsilon_t}{\sum_t\left(x_t-\bar x\right)^2}
+\]
+L'absence de biais reposait sur $\mathbb E[\varepsilon_t|x]=0$, qui permettait
+d'annuler l'espérance conditionnelle du second terme. Or si
+$\mathrm{cov}(x,\varepsilon)\neq0$, on ne peut pas avoir
+$\mathbb E[\varepsilon_t|x]=0$ (sinon, par la question~6 de
+l'exercice~\ref{ex:lie}, la covariance serait nulle). Le second terme n'a donc
+aucune raison d'être d'espérance nulle~: l'estimateur est biaisé.
+
+\question \textbf{Limite en probabilité.}
+\begin{rappel}
+  \emph{Loi des grands nombres}~: si les $W_t$ sont i.i.d.\ d'espérance finie,
+  $\frac1T\sum_t W_t\plimT\mathbb E[W_t]$. \emph{Théorème de Slutsky}~: si
+  $A_T\plimT a$ et $B_T\plimT b$, alors $g(A_T,B_T)\plimT g(a,b)$ pour toute
+  fonction $g$ continue en $(a,b)$~; en particulier
+  $A_T/B_T\plimT a/b$ dès que $b\neq0$.
+\end{rappel}
+On divise numérateur et dénominateur par $T$, et l'on décompose chaque moment
+empirique centré en moyennes simples~:
+\[
+  \frac1T\sum_t\left(x_t-\bar x\right)\varepsilon_t
+  = \frac1T\sum_t x_t\varepsilon_t - \bar x\,\bar\varepsilon,
+  \qquad
+  \frac1T\sum_t\left(x_t-\bar x\right)^2
+  = \frac1T\sum_t x_t^2 - \bar x^2
+\]
+Chaque moyenne converge par la loi des grands nombres~:
+$\frac1T\sum_t x_t\varepsilon_t\to\mathbb E[x\varepsilon]$,
+$\bar x\to\mathbb E[x]$, $\bar\varepsilon\to\mathbb E[\varepsilon]$,
+$\frac1T\sum_tx_t^2\to\mathbb E[x^2]$. Par Slutsky (produits et différences de
+limites)~:
+\begin{gather*}
+  \frac1T\sum_t\left(x_t-\bar x\right)\varepsilon_t \plimT \mathbb E[x\varepsilon]-\mathbb E[x]\mathbb E[\varepsilon] = \mathrm{cov}(x,\varepsilon)\\
+  \frac1T\sum_t\left(x_t-\bar x\right)^2 \plimT \mathbb E[x^2]-\mathbb E[x]^2 = \mathbb V[x]
+\end{gather*}
+et finalement, Slutsky appliqué au rapport ($\mathbb V[x]>0$)~:
 \[
   \hat b \plimT \beta + \frac{\mathrm{cov}(x,\varepsilon)}{\mathbb V[x]} \neq \beta
 \]
 L'estimateur des MCO n'est \textbf{pas convergent}~: le problème ne disparaît pas
-avec la taille de l'échantillon. C'est bien plus grave qu'un simple biais.
+avec la taille de l'échantillon. C'est bien plus grave qu'un simple biais, qui
+pourrait s'estomper quand $T$ augmente.
 
-\question Les deux équations sont les contreparties empiriques des conditions de
-moments que satisfait le vrai modèle~: $\mathbb E[\varepsilon_t]=0$ (les erreurs
-sont centrées) et $\mathbb E[z_t\varepsilon_t]=0$ ($z$ n'est pas corrélé aux
-erreurs). On remplace les espérances par des moyennes empiriques et les
-paramètres inconnus par leurs estimateurs~: c'est la méthode des moments. On
-n'impose \emph{pas} $\frac1T\sum_t x_t\hat\epsilon_t = 0$, précisément parce que
-cette condition est fausse dans la population.
+\question \textbf{Justification.} Les deux équations sont les contreparties
+empiriques des deux conditions de moments que satisfait le vrai modèle~:
+\[
+  \mathbb E[\varepsilon_t] = \mathbb E\left[y_t-\alpha-\beta x_t\right] = 0
+  \qquad\text{et}\qquad
+  \mathbb E[z_t\varepsilon_t] = \mathbb E\left[z_t\left(y_t-\alpha-\beta x_t\right)\right] = 0
+\]
+La première dit que les erreurs sont centrées, la seconde que $z$ n'est pas
+corrélé aux erreurs (avec la première, $\mathbb E[z\varepsilon]=0$ équivaut à
+$\mathrm{cov}(z,\varepsilon)=0$). On remplace les espérances par des moyennes
+empiriques et les paramètres inconnus par leurs estimateurs~: c'est la
+\emph{méthode des moments}. Deux équations, deux inconnues.
 
-\question La première équation donne
+\attention Les MCO imposent, eux, la condition empirique
+$\frac1T\sum_t x_t\hat\epsilon_t = 0$ (c'est une des équations normales). On ne
+l'impose \emph{pas} ici, précisément parce que la condition de population
+correspondante, $\mathbb E[x_t\varepsilon_t]=0$, est fausse.
+
+\question \textbf{Résolution.} La première équation donne
+$\bar y - \hat a_{\textsc{vi}} - \hat b_{\textsc{vi}}\bar x = 0$, soit
 $\hat a_{\textsc{vi}} = \bar y - \hat b_{\textsc{vi}}\bar x$. En reportant dans
-la seconde~:
+la seconde, la constante disparaît~:
 \[
   \frac{1}{T}\sum_t z_t\left[\left(y_t-\bar y\right) - \hat b_{\textsc{vi}}\left(x_t-\bar x\right)\right] = 0
 \]
-Comme $\sum_t\bar z\left[(y_t-\bar y)-\hat b_{\textsc{vi}}(x_t-\bar x)\right]=0$,
-on peut centrer $z_t$~:
+On peut remplacer $z_t$ par $z_t-\bar z$~: la quantité retranchée,
+\[
+  \bar z\sum_t\left[(y_t-\bar y)-\hat b_{\textsc{vi}}(x_t-\bar x)\right],
+\]
+est nulle puisque les écarts à la moyenne sont de somme nulle. On isole alors
+$\hat b_{\textsc{vi}}$~:
 \[
   \hat b_{\textsc{vi}} = \frac{\sum_t\left(z_t-\bar z\right)\left(y_t-\bar y\right)}{\sum_t\left(z_t-\bar z\right)\left(x_t-\bar x\right)}
 \]
-L'estimateur existe dès que $\mathrm{cov}(z,x)\neq0$~: c'est la condition de
-\emph{pertinence}.
+C'est le rapport de la covariance empirique entre $z$ et $y$ à la covariance
+empirique entre $z$ et $x$ (avec $z=x$, on retrouve les MCO). L'estimateur
+existe dès que le dénominateur est non nul, ce qui, en grand échantillon, exige
+$\mathrm{cov}(z,x)\neq0$~: c'est la condition de \emph{pertinence}.
 
-\question En substituant le DGP au numérateur~:
+\question \textbf{Convergence.} Comme à la question~2 de
+l'exercice~\ref{ex:lie}, on substitue
+$y_t-\bar y = \beta(x_t-\bar x)+(\varepsilon_t-\bar\varepsilon)$ au numérateur~:
 \[
-  \hat b_{\textsc{vi}} = \beta + \frac{\frac1T\sum_t\left(z_t-\bar z\right)\left(\varepsilon_t-\bar\varepsilon\right)}{\frac1T\sum_t\left(z_t-\bar z\right)\left(x_t-\bar x\right)}
-  \plimT \beta + \frac{\mathrm{cov}(z,\varepsilon)}{\mathrm{cov}(z,x)} = \beta
+  \begin{split}
+    \hat b_{\textsc{vi}}
+    &= \frac{\beta\sum_t\left(z_t-\bar z\right)\left(x_t-\bar x\right)+\sum_t\left(z_t-\bar z\right)\left(\varepsilon_t-\bar\varepsilon\right)}{\sum_t\left(z_t-\bar z\right)\left(x_t-\bar x\right)}\\
+    &= \beta + \frac{\frac1T\sum_t\left(z_t-\bar z\right)\varepsilon_t}{\frac1T\sum_t\left(z_t-\bar z\right)\left(x_t-\bar x\right)}
+  \end{split}
 \]
-puisque $\mathrm{cov}(z,\varepsilon)=0$ (\emph{exogénéité}) et
-$\mathrm{cov}(z,x)\neq0$ (\emph{pertinence}). L'estimateur à variable
-instrumentale est donc convergent, là où les MCO ne l'étaient pas.
+On procède comme à la question~2~: chaque moment empirique centré se décompose
+en moyennes simples, et la loi des grands nombres donne
+\begin{gather*}
+  \frac1T\sum_t\left(z_t-\bar z\right)\varepsilon_t \plimT \mathrm{cov}(z,\varepsilon) = 0\\
+  \frac1T\sum_t\left(z_t-\bar z\right)\left(x_t-\bar x\right) \plimT \mathrm{cov}(z,x) \neq 0
+\end{gather*}
+la première limite étant nulle par \emph{exogénéité}, la seconde non nulle par
+\emph{pertinence}. Par Slutsky,
+$\hat b_{\textsc{vi}} \plimT \beta + 0/\mathrm{cov}(z,x) = \beta$~:
+l'estimateur à variable instrumentale est convergent, là où les MCO ne
+l'étaient pas.
 
-\question Le théorème central limite appliqué au numérateur donne~:
+\question \textbf{Distribution asymptotique.}
+\begin{rappel}
+  \emph{Théorème central limite}~: si les $W_t$ sont i.i.d., d'espérance nulle
+  et de variance $s^2$ finie, alors
+  $\frac{1}{\sqrt T}\sum_t W_t \dlimT \normal{0}{s^2}$. \emph{Slutsky en loi}~:
+  si $A_T\plimT a\neq0$ et $B_T\dlimT\normal{0}{s^2}$, alors
+  $B_T/A_T\dlimT\normal{0}{s^2/a^2}$.
+\end{rappel}
+On multiplie l'écriture de la question précédente par $\sqrt T$~:
 \[
-  \mathbb V_{\infty}\left[\sqrt T\left(\hat b_{\textsc{vi}}-\beta\right)\right]
-  = \frac{\epsvar\,\mathbb V[z]}{\mathrm{cov}(z,x)^2}
+  \sqrt T\left(\hat b_{\textsc{vi}}-\beta\right)
+  = \frac{\frac{1}{\sqrt T}\sum_t\left(z_t-\bar z\right)\varepsilon_t}{\frac1T\sum_t\left(z_t-\bar z\right)\left(x_t-\bar x\right)}
 \]
-\textbf{Comparaison avec les MCO.} Si $x$ était exogène, la variance asymptotique
-des MCO serait $\epsvar/\mathbb V[x]$. Le rapport des deux vaut~:
+\emph{Le dénominateur} converge en probabilité vers $\mathrm{cov}(z,x)$
+(question~5). \emph{Le numérateur}~: en notant $\mu_z=\mathbb E[z]$,
 \[
-  \frac{\mathbb V_{\infty}\left[\sqrt T\left(\hat b_{\textsc{vi}}-\beta\right)\right]}{\mathbb V_{\infty}\left[\sqrt T\left(\hat b-\beta\right)\right]}
+  \frac{1}{\sqrt T}\sum_t\left(z_t-\bar z\right)\varepsilon_t
+  = \frac{1}{\sqrt T}\sum_t\left(z_t-\mu_z\right)\varepsilon_t
+  - \sqrt T\left(\bar z-\mu_z\right)\bar\varepsilon
+\]
+Le second terme tend vers zéro (le TCL donne une limite en loi pour
+$\sqrt T(\bar z-\mu_z)$, et $\bar\varepsilon\plimT0$). Au premier, on applique
+le TCL avec $W_t = (z_t-\mu_z)\varepsilon_t$, d'espérance nulle par
+exogénéité. Pour sa variance, on suppose de plus l'homoscédasticité
+conditionnelle à l'instrument, $\mathbb E[\varepsilon_t^2|z_t]=\epsvar$
+(hypothèse implicite dans l'énoncé), et l'on utilise les espérances itérées~:
+\[
+  s^2 = \mathbb E\left[(z_t-\mu_z)^2\varepsilon_t^2\right]
+  = \mathbb E\left[(z_t-\mu_z)^2\,\mathbb E\left[\varepsilon_t^2|z_t\right]\right]
+  = \epsvar\,\mathbb V[z]
+\]
+Par Slutsky en loi~:
+\[
+  \sqrt T\left(\hat b_{\textsc{vi}}-\beta\right) \dlimT \normal{0}{\frac{\epsvar\,\mathbb V[z]}{\mathrm{cov}(z,x)^2}}
+\]
+\textbf{Comparaison avec les MCO.} Si $x$ était exogène, le même raisonnement
+(avec $z=x$) donnerait la variance asymptotique des MCO,
+$\epsvar\mathbb V[x]/\mathbb V[x]^2 = \epsvar/\mathbb V[x]$. Le rapport des deux
+vaut~:
+\[
+  \frac{\epsvar\,\mathbb V[z]/\mathrm{cov}(z,x)^2}{\epsvar/\mathbb V[x]}
   = \frac{\mathbb V[z]\,\mathbb V[x]}{\mathrm{cov}(z,x)^2}
   = \frac{1}{\rho_{xz}^2} > 1
 \]
-puisque $\rho_{xz}\in\left]-1,1\right[$. \textbf{Interprétation.} L'estimateur à
-variables instrumentales est \emph{toujours} moins précis que les MCO, et
-d'autant plus que l'instrument est faiblement corrélé au régresseur. C'est le
-prix de la convergence~: on n'exploite que la part de la variation de $x$
-qu'explique $z$. On y reviendra à l'exercice~\ref{ex:instruments-faibles}.
+où $\rho_{xz}$ est le coefficient de corrélation entre $x$ et $z$, strictement
+compris entre $-1$ et $1$ (sinon $z$ serait une fonction affine de $x$, donc
+endogène comme lui). \textbf{Interprétation.} L'estimateur à variables
+instrumentales est \emph{toujours} moins précis que les MCO, et d'autant plus que
+l'instrument est faiblement corrélé au régresseur. C'est le prix de la
+convergence~: on n'exploite que la part de la variation de $x$ qu'explique $z$.
+On y reviendra à l'exercice~\ref{ex:instruments-faibles}.
 
 \nouvelexercice\label{ex:vi-matriciel}
 
-\question On impose les $K$ conditions de moments empiriques
-$Z'\left(\mathbf y - X\hat{\mathbf b}_{\textsc{vi}}\right) = 0$, soit
-$Z'X\hat{\mathbf b}_{\textsc{vi}} = Z'\mathbf y$. Comme $Z'X$ est carrée
+\methode On traduit en matrices la démarche de l'exercice précédent~:
+conditions de moments, résolution, puis loi des grands nombres et TCL appliqués
+à des \emph{sommes} que l'on fait apparaître à partir des produits matriciels.
+
+\begin{rappel}
+  Si $Z$ est la matrice $T\times K$ dont la ligne $t$ est $Z_t$ et $X$ celle
+  dont la ligne $t$ est $X_t$, alors
+  $Z'X = \sum_{t=1}^T Z_t'X_t$ et $Z'\mathbf y = \sum_{t=1}^T Z_t'y_t$
+  (produit «~colonnes de $Z'$ par lignes de $X$~», chapitre~I). Ainsi $Z'X/T$
+  et $Z'\varepsilon/T$ sont des \emph{moyennes empiriques}, auxquelles
+  s'appliquent la loi des grands nombres et le TCL.
+\end{rappel}
+
+\question \textbf{L'estimateur.} Les $K$ conditions de moments de population
+$\mathbb E[Z_t'\varepsilon_t]=0$ ont pour contreparties empiriques
+\[
+  \frac1T\sum_t Z_t'\left(y_t-X_t\hat{\mathbf b}_{\textsc{vi}}\right) = 0
+  \ \Longleftrightarrow\
+  Z'\left(\mathbf y - X\hat{\mathbf b}_{\textsc{vi}}\right) = 0
+  \ \Longleftrightarrow\
+  Z'X\,\hat{\mathbf b}_{\textsc{vi}} = Z'\mathbf y
+\]
+C'est un système de $K$ équations à $K$ inconnues. Comme $Z'X$ est carrée
 ($K\times K$) et supposée inversible~:
 \[
   \hat{\mathbf b}_{\textsc{vi}} = \left(Z'X\right)^{-1}Z'\mathbf y
 \]
-On retrouve les MCO en prenant $Z=X$.
+Avec $Z=X$, on retrouve les MCO~: les MCO sont l'estimateur à variables
+instrumentales qui utilise chaque régresseur comme son propre instrument.
 
-\question Les deux conditions du théorème principal sont~: \emph{(i)}
-\textbf{pertinence}, $\frac{Z'X}{T}\plimT Q_{ZX}$ finie et non singulière~;
-\emph{(ii)} \textbf{exogénéité}, $\frac{Z'\varepsilon}{T}\plimT 0$. En
-substituant le DGP~:
+\question \textbf{Les conditions et la convergence.}
+\begin{itemize}
+\item \textbf{Pertinence}~: $\frac{Z'X}{T} = \frac1T\sum_tZ_t'X_t\plimT Q_{ZX}$,
+  matrice finie et \emph{non singulière}. Les instruments doivent être corrélés
+  aux régresseurs, et apporter une information non redondante (une colonne de
+  $Q_{ZX}$ ne doit pas être combinaison linéaire des autres).
+\item \textbf{Exogénéité}~: $\frac{Z'\varepsilon}{T} = \frac1T\sum_tZ_t'\varepsilon_t\plimT 0$.
+  Par la loi des grands nombres, c'est le cas si $\mathbb E[Z_t'\varepsilon_t]=0$
+  (et si ce moment existe).
+\end{itemize}
+On substitue le DGP $\mathbf y = X\beta+\varepsilon$~:
 \[
-  \hat{\mathbf b}_{\textsc{vi}} = \beta + \left(\frac{Z'X}{T}\right)^{-1}\frac{Z'\varepsilon}{T}
-  \plimT \beta + Q_{ZX}^{-1}\cdot 0 = \beta
+  \hat{\mathbf b}_{\textsc{vi}}
+  = \left(Z'X\right)^{-1}Z'\left(X\beta+\varepsilon\right)
+  = \beta + \left(Z'X\right)^{-1}Z'\varepsilon
+  = \beta + \left(\frac{Z'X}{T}\right)^{-1}\frac{Z'\varepsilon}{T}
 \]
-en utilisant le théorème de Slutsky (l'inversion matricielle étant continue au
-voisinage d'une matrice non singulière).
+(on a multiplié par $T$ puis divisé par $T$~: $(Z'X)^{-1} = \frac1T\left(\frac{Z'X}{T}\right)^{-1}$).
+Par le théorème de Slutsky, l'inversion matricielle étant continue au voisinage
+d'une matrice non singulière~:
+\[
+  \hat{\mathbf b}_{\textsc{vi}} \plimT \beta + Q_{ZX}^{-1}\cdot 0 = \beta
+\]
 
-\question Si de plus $\frac{Z'\varepsilon}{\sqrt T}\dlimT\normal{0}{\Psi}$,
-alors~:
+\question \textbf{Distribution asymptotique.} On multiplie par $\sqrt T$~:
+\[
+  \sqrt T\left(\hat{\mathbf b}_{\textsc{vi}}-\beta\right)
+  = \left(\frac{Z'X}{T}\right)^{-1}\frac{Z'\varepsilon}{\sqrt T}
+  = \left(\frac{Z'X}{T}\right)^{-1}\frac{1}{\sqrt T}\sum_t Z_t'\varepsilon_t
+\]
+Le TCL multivarié s'applique à $\frac{1}{\sqrt T}\sum_tZ_t'\varepsilon_t$~: les
+vecteurs $Z_t'\varepsilon_t$ sont i.i.d., d'espérance nulle (exogénéité), de
+matrice de variance $\Psi = \mathbb E\left[\varepsilon_t^2Z_t'Z_t\right]$, donc
+$\frac{Z'\varepsilon}{\sqrt T}\dlimT\normal{0}{\Psi}$.
+\begin{rappel}
+  Si $W\sim\normal{0}{\Psi}$ et $A$ est une matrice fixe, alors
+  $AW\sim\normal{0}{A\Psi A'}$ (règle $\mathbb V[AW]=A\,\mathbb V[W]\,A'$). Par
+  Slutsky, on peut remplacer $A$ par une matrice aléatoire qui converge en
+  probabilité vers $A$.
+\end{rappel}
+Avec $A = Q_{ZX}^{-1}$ et $\left(Q_{ZX}^{-1}\right)' = \left(Q_{ZX}'\right)^{-1}$~:
 \[
   \sqrt T\left(\hat{\mathbf b}_{\textsc{vi}}-\beta\right)\dlimT\normal{0}{Q_{ZX}^{-1}\Psi\left(Q_{ZX}'\right)^{-1}}
 \]
-Dans le cas usuel où les erreurs sont i.i.d.\ et homoscédastiques,
-$\Psi = \epsvar Q_{ZZ}$, et la variance asymptotique se simplifie. En pratique on
-l'estime par
-$\hat\sigma^2(Z'X)^{-1}Z'Z(X'Z)^{-1}$, et les tests de Student et de Fisher ne
-valent plus qu'\emph{asymptotiquement}.
+\emph{Cas homoscédastique.} Si $\mathbb E[\varepsilon_t^2|Z_t]=\epsvar$, les
+espérances itérées donnent
+$\Psi = \mathbb E\left[Z_t'Z_t\,\mathbb E[\varepsilon_t^2|Z_t]\right] = \epsvar Q_{ZZ}$,
+avec $Q_{ZZ} = \mathbb E[Z_t'Z_t] = \mathrm{plim}\,Z'Z/T$. La variance
+asymptotique devient $\epsvar Q_{ZX}^{-1}Q_{ZZ}\left(Q_{ZX}'\right)^{-1}$.
 
-\question Avec $L>K$ instruments, le système $Z'(\mathbf y - X\mathbf b) = 0$
-compte $L$ équations pour $K$ inconnues~: il est sur-déterminé et n'admet en
-général aucune solution exacte. On ne peut donc plus annuler toutes les
-conditions de moments~; on cherche à les rendre \emph{aussi petites que
-possible} en minimisant une forme quadratique~:
+\emph{En pratique}, on remplace chaque limite par son équivalent empirique
+($Q_{ZX}$ par $Z'X/T$, $Q_{ZZ}$ par $Z'Z/T$) et $\epsvar$ par
+$\hat\sigma^2 = \frac1T\sum_t\left(y_t-X_t\hat{\mathbf b}_{\textsc{vi}}\right)^2$,
+puis on divise par $T$ pour obtenir une variance approchée de
+$\hat{\mathbf b}_{\textsc{vi}}$ lui-même~:
+\[
+  \widehat{\mathbb V}\left[\hat{\mathbf b}_{\textsc{vi}}\right]
+  = \frac{\hat\sigma^2}{T}\left(\frac{Z'X}{T}\right)^{-1}\frac{Z'Z}{T}\left(\frac{X'Z}{T}\right)^{-1}
+  = \hat\sigma^2\left(Z'X\right)^{-1}Z'Z\left(X'Z\right)^{-1}
+\]
+(les facteurs $T$ se simplifient~: $\frac1T\cdot T\cdot\frac1T\cdot T = 1$).
+Les tests de Student et de Fisher construits avec cette variance ne valent plus
+qu'\emph{asymptotiquement}~: aucune loi exacte n'est disponible à distance
+finie.
+
+\attention Les résidus servant à estimer $\epsvar$ sont calculés avec $X$, et
+non avec les instruments~: $y_t-X_t\hat{\mathbf b}_{\textsc{vi}}$.
+
+\question \textbf{Plus d'instruments que de régresseurs.} Avec $L>K$
+instruments, $Z$ est $T\times L$ et le système
+$Z'(\mathbf y - X\mathbf b) = 0$ compte $L$ équations pour $K$ inconnues~: il est
+sur-déterminé et n'admet en général aucune solution exacte. On ne peut donc plus
+annuler toutes les conditions de moments~; on cherche à les rendre \emph{aussi
+petites que possible} en minimisant une forme quadratique, pour une matrice de
+poids $W$ ($L\times L$, symétrique définie positive)~:
 \[
   \hat{\mathbf b} = \arg\min_{\mathbf b}\ \left(Z'\left(\mathbf y-X\mathbf b\right)\right)'W\left(Z'\left(\mathbf y-X\mathbf b\right)\right)
 \]
-C'est la méthode des moments généralisée. Le choix $W = (Z'Z)^{-1}$ conduit à
+C'est la méthode des moments généralisée. \emph{Résolution.} En développant, la
+fonction objectif vaut
+$\mathbf y'ZWZ'\mathbf y - 2\mathbf b'X'ZWZ'\mathbf y + \mathbf b'X'ZWZ'X\mathbf b$~;
+sa dérivée par rapport à $\mathbf b$ (règles de dérivation matricielle du
+chapitre~I) s'annule en~:
+\[
+  -2X'ZWZ'\mathbf y + 2X'ZWZ'X\hat{\mathbf b} = 0
+  \quad\Longrightarrow\quad
+  \hat{\mathbf b} = \left(X'ZWZ'X\right)^{-1}X'ZWZ'\mathbf y
+\]
+Le choix $W = (Z'Z)^{-1}$, qui est optimal lorsque les erreurs sont
+homoscédastiques (la variance des moments $Z'\varepsilon$ est alors
+$\epsvar Z'Z$, et l'on pondère par l'inverse de cette variance), conduit à
 l'estimateur des \textbf{doubles moindres carrés}~:
 \[
   \hat{\mathbf b}_{\textsc{dmc}} = \left(X'P_ZX\right)^{-1}X'P_Z\mathbf y,
   \qquad P_Z = Z(Z'Z)^{-1}Z'
 \]
+puisque $X'Z(Z'Z)^{-1}Z'X = X'P_ZX$ et $X'Z(Z'Z)^{-1}Z'\mathbf y = X'P_Z\mathbf y$.
 
 \nouvelexercice\label{ex:ar1-biais}
 
-\question Le régresseur $y_{t-1}$ n'est manifestement \textbf{pas
-déterministe}~: c'est une variable aléatoire, fonction des chocs passés. Il est
-\textbf{indépendant de $\varepsilon_t$}, puisque
-$y_{t-1} = \sum_{j\geq0}\rho^j\varepsilon_{t-1-j}$ ne fait intervenir que les
-innovations antérieures à $t$. En revanche il n'est \textbf{pas indépendant de
-$\varepsilon_{t-1}$}, qui figure explicitement dans son écriture. La matrice $X$
-des régresseurs et le vecteur $\varepsilon$ ne sont donc pas indépendants~: on
-n'est pas dans le «~cas 1~» du cours.
+\methode Il faut distinguer soigneusement deux propriétés~: l'\emph{absence de
+biais}, qui demande l'exogénéité stricte (erreur non corrélée au régresseur à
+toutes les dates, exercice~\ref{ex:lie}), et la \emph{convergence}, qui ne
+demande que l'orthogonalité contemporaine
+($\mathbb E[\text{régresseur}_t\times\text{erreur}_t]=0$). Le modèle
+autorégressif satisfait la seconde mais pas la première.
 
-\question L'orthogonalité contemporaine découle de l'indépendance~:
-$\mathbb E[y_{t-1}\varepsilon_t] = \mathbb E[y_{t-1}]\mathbb E[\varepsilon_t] = 0$.
-Pourtant~:
+\question \textbf{Nature du régresseur.} En substituant de proche en proche
+$y_{t-1} = \rho y_{t-2}+\varepsilon_{t-1}$, puis
+$y_{t-2} = \rho y_{t-3}+\varepsilon_{t-2}$, etc.~:
 \[
-  \hat\rho = \rho + \frac{\sum_t y_{t-1}\varepsilon_t}{\sum_t y_{t-1}^2}
+  y_{t-1} = \varepsilon_{t-1}+\rho\,\varepsilon_{t-2}+\rho^2\varepsilon_{t-3}+\cdots
+  = \sum_{j\geq0}\rho^j\varepsilon_{t-1-j}
 \]
-et $\mathbb E[\hat\rho]\neq\rho$. \textbf{Il n'y a pas de contradiction}~: le
+(la somme converge car $|\rho|<1$). Donc~:
+\begin{itemize}
+\item $y_{t-1}$ n'est \textbf{pas déterministe}~: c'est une variable aléatoire,
+  fonction des chocs passés~;
+\item il est \textbf{indépendant de $\varepsilon_t$}~: il ne fait intervenir que
+  des chocs antérieurs à $t$, et les chocs sont i.i.d.~;
+\item il n'est \textbf{pas indépendant de $\varepsilon_{t-1}$}, qui figure
+  explicitement dans son écriture.
+\end{itemize}
+Le régresseur de la date $t$ est indépendant de l'erreur de la même date, mais
+pas des erreurs passées~: le vecteur des régresseurs $(y_0,\dots,y_{T-1})$ et le
+vecteur des erreurs $(\varepsilon_1,\dots,\varepsilon_T)$ ne sont donc pas
+indépendants. On n'est pas dans le «~cas~1~» du cours.
+
+\question \textbf{Orthogonalité sans absence de biais.} Par indépendance (et
+parce que $\mathbb E[\varepsilon_t]=0$)~:
+$\mathbb E[y_{t-1}\varepsilon_t] = \mathbb E[y_{t-1}]\,\mathbb E[\varepsilon_t] = 0$.
+L'estimateur des MCO (sans constante) s'écrit, en substituant le DGP~:
+\[
+  \hat\rho = \frac{\sum_t y_{t-1}y_t}{\sum_t y_{t-1}^2}
+  = \frac{\sum_t y_{t-1}\left(\rho y_{t-1}+\varepsilon_t\right)}{\sum_t y_{t-1}^2}
+  = \rho + \frac{\sum_t y_{t-1}\varepsilon_t}{\sum_t y_{t-1}^2}
+\]
+\textbf{Il n'y a pas de contradiction} entre
+$\mathbb E[y_{t-1}\varepsilon_t]=0$ et $\mathbb E[\hat\rho]\neq\rho$~: le
 numérateur est bien d'espérance nulle, mais l'estimateur est un \emph{rapport},
 et l'espérance d'un rapport n'est pas le rapport des espérances. Le dénominateur
-$\sum_t y_{t-1}^2$ est aléatoire et corrélé au numérateur --- un choc
-$\varepsilon_{t}$ élevé accroît simultanément le numérateur à la date $t$ et le
-dénominateur à la date $t+1$. C'est précisément l'exogénéité stricte qui fait
-défaut, et elle seule permettrait de sortir le dénominateur de l'espérance.
+$\sum_t y_{t-1}^2$ est aléatoire et corrélé au numérateur~: un choc
+$\varepsilon_{t}$ élevé accroît le numérateur à la date $t$ \emph{et}, via
+$y_t$, le dénominateur à la date $t+1$. Pour sortir le dénominateur de
+l'espérance, il faudrait conditionner par tous les régresseurs
+$(y_0,\dots,y_{T-1})$, ce qui exige $\mathbb E[\varepsilon_t|y_0,\dots,y_{T-1}]=0$~:
+c'est l'exogénéité stricte, qui fait défaut puisque $y_t,\dots,y_{T-1}$
+dépendent de $\varepsilon_t$.
 
-\question En divisant par $T$~:
+\question \textbf{Convergence.} On divise numérateur et dénominateur par $T$~:
 \[
   \hat\rho = \rho + \frac{\frac1T\sum_t y_{t-1}\varepsilon_t}{\frac1T\sum_t y_{t-1}^2}
 \]
-Le processus étant stationnaire, ses moments ne dépendent pas de la date et la
-loi des grands nombres s'applique aux moyennes temporelles~:
-$\frac1T\sum_t y_{t-1}\varepsilon_t\plimT\mathbb E[y_{t-1}\varepsilon_t]=0$ et
-$\frac1T\sum_t y_{t-1}^2\plimT\mathbb E[y_{t-1}^2]=\epsvar/(1-\rho^2)>0$. Par
-Slutsky, $\hat\rho\plimT\rho$~: l'estimateur est \textbf{convergent}. La seule
-condition mobilisée est l'\emph{orthogonalité contemporaine}
-$\mathbb E[y_{t-1}\varepsilon_t]=0$, bien plus faible que l'exogénéité stricte.
+\begin{rappel}
+  La loi des grands nombres ne vaut pas seulement pour des variables i.i.d.~:
+  pour un processus \emph{stationnaire} dont la dépendance s'estompe avec
+  l'écart entre les dates (\emph{ergodique}, ce qui est le cas ici puisque
+  $|\rho|<1$), les moyennes temporelles convergent vers les espérances.
+\end{rappel}
+Pour le numérateur et le dénominateur, respectivement~:
+\[
+  \frac1T\sum_t y_{t-1}\varepsilon_t\plimT\mathbb E\left[y_{t-1}\varepsilon_t\right]=0,
+  \qquad
+  \frac1T\sum_t y_{t-1}^2\plimT\mathbb E\left[y_{t-1}^2\right]
+\]
+Pour
+calculer cette espérance, on note $\gamma_0 = \mathbb V[y_t]$, qui ne dépend pas
+de $t$ par stationnarité, et l'on prend la variance du DGP~:
+\[
+  \gamma_0 = \mathbb V\left[\rho y_{t-1}+\varepsilon_t\right]
+  = \rho^2\gamma_0 + \epsvar + 2\rho\underbrace{\mathrm{cov}(y_{t-1},\varepsilon_t)}_{=0}
+  \quad\Longrightarrow\quad
+  \gamma_0 = \frac{\epsvar}{1-\rho^2} > 0
+\]
+Comme $\mathbb E[y_t]=0$, $\mathbb E[y_{t-1}^2]=\gamma_0$. Par Slutsky,
+$\hat\rho\plimT\rho+0/\gamma_0 = \rho$~: l'estimateur est \textbf{convergent}.
+La seule condition de moment mobilisée est l'\emph{orthogonalité
+contemporaine} $\mathbb E[y_{t-1}\varepsilon_t]=0$, bien plus faible que
+l'exogénéité stricte.
 
-\question Le biais valant approximativement $-2\rho/T$, il est \emph{négatif}
-pour $\rho>0$~: l'estimateur des MCO \textbf{sous-estime} la persistance du
-processus. Le biais est d'autant plus marqué que $\rho$ est grand et que $T$ est
-petit --- ce qui est fâcheux, car c'est justement en présence de forte
-persistance qu'on souhaite mesurer $\rho$ avec précision.
+\question \textbf{Sens du biais.} Le biais valant approximativement $-2\rho/T$,
+il est \emph{négatif} pour $\rho>0$~: l'estimateur des MCO \textbf{sous-estime}
+la persistance du processus. Le biais est d'autant plus marqué que $\rho$ est
+grand et que $T$ est petit --- ce qui est fâcheux, car c'est justement en
+présence de forte persistance qu'on souhaite mesurer $\rho$ avec précision.
 
-\question La simulation confirme l'ordre de grandeur~: pour $\rho=0{,}9$, le
-biais théorique $-2\rho/T$ vaut environ $-0{,}072$ pour $T=25$, $-0{,}036$ pour
-$T=50$, $-0{,}018$ pour $T=100$ et $-0{,}0036$ pour $T=500$. On observe bien une
-moyenne des $\hat\rho$ inférieure à $0{,}9$, l'écart étant divisé par deux
-lorsque $T$ double, et devenant négligeable pour $T=500$.
+\question \textbf{Simulation.} Procédure~: pour chaque $T$, (i) simuler un grand
+nombre d'échantillons (par exemple $10\,000$) en partant de $y_0$ tiré dans la
+loi stationnaire $\normal{0}{\epsvar/(1-\rho^2)}$, puis en itérant
+$y_t=\rho y_{t-1}+\varepsilon_t$~; (ii) calculer $\hat\rho$ sur chacun~;
+(iii) comparer la moyenne des $\hat\rho$ à $\rho$. Le biais théorique
+$-2\rho/T$ vaut, pour $\rho=0{,}9$~:
+\begin{center}
+  \begin{tabular}{lcccc}
+    $T$ & $25$ & $50$ & $100$ & $500$\\
+    \hline
+    $-2\rho/T$ & $-0{,}072$ & $-0{,}036$ & $-0{,}018$ & $-0{,}0036$
+  \end{tabular}
+\end{center}
+On doit observer une moyenne des $\hat\rho$ inférieure à $0{,}9$, l'écart étant
+à peu près divisé par deux lorsque $T$ double, et devenant négligeable pour
+$T=500$. (L'approximation en $1/T$ est moins précise pour les petits
+échantillons~: on ne s'attend pas à retrouver exactement les valeurs du
+tableau pour $T=25$.)
 
 \question C'est le cas \textbf{intermédiaire} entre les deux situations
-extrêmes du chapitre~: le cas~1, où $X$ et $\varepsilon$ sont indépendants et où
-toutes les propriétés du chapitre~I valent conditionnellement à $X$ (absence de
-biais comprise)~; et le cas~2, où $X$ est corrélé contemporainement à
-$\varepsilon$ et où l'estimateur n'est même plus convergent. Ici l'estimateur
-est \emph{biaisé mais convergent}~: on perd les propriétés à distance finie, on
-conserve les propriétés asymptotiques.
+extrêmes du chapitre~:
+\begin{itemize}
+\item le \emph{cas~1}, où $X$ et $\varepsilon$ sont indépendants~: toutes les
+  propriétés du chapitre~I valent conditionnellement à $X$, absence de biais
+  comprise~;
+\item le \emph{cas~2}, où $X$ est corrélé contemporainement à $\varepsilon$~:
+  l'estimateur n'est même plus convergent.
+\end{itemize}
+Ici l'estimateur est \emph{biaisé mais convergent}~: on perd les propriétés à
+distance finie, on conserve les propriétés asymptotiques.
 
-\question Si les $\varepsilon_t$ sont eux-mêmes autocorrélés, alors
+\question \textbf{Erreurs autocorrélées.} Supposons
+$\varepsilon_t = \varphi\varepsilon_{t-1}+\nu_t$ avec $\nu_t$ i.i.d. Alors
 $\varepsilon_t$ est corrélé à $\varepsilon_{t-1}$, donc à $y_{t-1}$ qui en
-dépend~: l'orthogonalité contemporaine $\mathbb E[y_{t-1}\varepsilon_t]=0$
-\textbf{tombe}. On bascule dans le cas~2 et l'estimateur des MCO devient
-\emph{inconvergent}. C'est un point important~: dans un modèle dynamique,
-l'autocorrélation des erreurs n'est plus une simple perte d'efficacité (comme au
-chapitre~II) mais une source d'inconvergence. Il faut alors instrumenter (par
-exemple par $y_{t-2}$) ou modéliser explicitement la dynamique des erreurs.
+dépend~:
+\[
+  \mathbb E\left[y_{t-1}\varepsilon_t\right]
+  = \mathbb E\left[y_{t-1}\left(\varphi\varepsilon_{t-1}+\nu_t\right)\right]
+  = \varphi\,\mathbb E\left[y_{t-1}\varepsilon_{t-1}\right]
+\]
+(le terme en $\nu_t$ est nul, $\nu_t$ étant indépendant du passé). Pour calculer
+$c=\mathbb E[y_{t}\varepsilon_{t}]$, qui ne dépend pas de $t$ par
+stationnarité, on remplace $y_t$ par $\rho y_{t-1}+\varepsilon_t$~:
+\[
+  c = \rho\,\mathbb E\left[y_{t-1}\varepsilon_t\right] + \mathbb E\left[\varepsilon_t^2\right]
+  = \rho\varphi\,c + \mathbb V[\varepsilon_t]
+  \quad\Longrightarrow\quad
+  c = \frac{\mathbb V[\varepsilon_t]}{1-\rho\varphi}
+\]
+Donc $\mathbb E[y_{t-1}\varepsilon_t] = \varphi\,\mathbb V[\varepsilon_t]/(1-\rho\varphi)\neq0$
+dès que $\varphi\neq0$~: l'orthogonalité contemporaine \textbf{tombe}. On bascule
+dans le cas~2 et, par le même calcul qu'à la question~3, $\hat\rho$ converge vers
+$\rho+\mathbb E[y_{t-1}\varepsilon_t]/\mathbb E[y_{t-1}^2]\neq\rho$~:
+l'estimateur des MCO devient \emph{inconvergent}. C'est un point important~:
+dans un modèle dynamique, l'autocorrélation des erreurs n'est plus une simple
+perte d'efficacité (comme au chapitre~II) mais une source d'inconvergence. Il
+faut alors instrumenter, ou modéliser explicitement la dynamique des erreurs.
 
 \nouvelexercice\label{ex:erreurs-mesure}
 
-\question En remplaçant $x_t = x_t^{*}-u_t$ dans le DGP puis en substituant~:
-\[
-  y_t^{*} = y_t + v_t = \alpha + \beta\left(x_t^{*}-u_t\right) + \varepsilon_t + v_t
-          = \alpha + \beta x_t^{*} + w_t
-\]
-avec la perturbation composée $w_t = \varepsilon_t + v_t - \beta u_t$.
+\methode C'est un exercice type d'examen. Le plan est toujours le même~:
+(i) réécrire le modèle en fonction des seules variables \emph{observées}, ce qui
+fait apparaître une perturbation composée~; (ii) calculer la covariance entre le
+régresseur observé et cette perturbation~; (iii) calculer la limite en
+probabilité de l'estimateur des MCO en décomposant chaque moment empirique.
 
-\question Le régresseur observé et la perturbation composée partagent le terme
-$u_t$~:
+\question \textbf{Le modèle en variables observées.} On exprime les variables
+vraies en fonction des variables observées~: $x_t = x_t^{*}-u_t$ et
+$y_t = y_t^{*}-v_t$. On reporte dans le DGP
+$y_t = \alpha+\beta x_t+\varepsilon_t$~:
 \[
-  \mathrm{cov}\left(x_t^{*},w_t\right)
-  = \mathrm{cov}\left(x_t+u_t,\ \varepsilon_t+v_t-\beta u_t\right)
-  = -\beta\,\sigma_u^2
+  y_t^{*}-v_t = \alpha + \beta\left(x_t^{*}-u_t\right) + \varepsilon_t
+  \quad\Longrightarrow\quad
+  y_t^{*} = \alpha + \beta x_t^{*} + w_t
 \]
-tous les autres termes étant nuls par indépendance. Le régresseur est donc
-\textbf{endogène} dès que $\beta\neq0$ et $\sigma_u^2>0$~: l'erreur de mesure sur
-la variable explicative crée mécaniquement une corrélation entre régresseur et
-perturbation.
+avec la perturbation composée $w_t = \varepsilon_t + v_t - \beta u_t$. Elle est
+centrée, comme ses trois composantes.
 
-\question Comme $\mathbb V[x_t^{*}] = \sigma_x^2+\sigma_u^2$~:
+\question \textbf{Endogénéité du régresseur observé.}
+\begin{rappel}
+  La covariance est bilinéaire~:
+  $\mathrm{cov}(A+B,\,C+D) = \mathrm{cov}(A,C)+\mathrm{cov}(A,D)+\mathrm{cov}(B,C)+\mathrm{cov}(B,D)$,
+  et $\mathrm{cov}(A,\lambda C)=\lambda\,\mathrm{cov}(A,C)$. La covariance de
+  deux variables indépendantes est nulle, et $\mathrm{cov}(A,A)=\mathbb V[A]$.
+\end{rappel}
+On développe~:
 \[
-  \mathrm{plim}\ \hat b = \beta + \frac{\mathrm{cov}(x^{*},w)}{\mathbb V[x^{*}]}
-  = \beta - \frac{\beta\sigma_u^2}{\sigma_x^2+\sigma_u^2}
+  \begin{split}
+    \mathrm{cov}\left(x_t^{*},w_t\right)
+    &= \mathrm{cov}\left(x_t+u_t,\ \varepsilon_t+v_t-\beta u_t\right)\\
+    &= \underbrace{\mathrm{cov}(x_t,\varepsilon_t)}_{0}
+      +\underbrace{\mathrm{cov}(x_t,v_t)}_{0}
+      -\beta\underbrace{\mathrm{cov}(x_t,u_t)}_{0}\\
+    &\quad+\underbrace{\mathrm{cov}(u_t,\varepsilon_t)}_{0}
+      +\underbrace{\mathrm{cov}(u_t,v_t)}_{0}
+      -\beta\,\mathrm{cov}(u_t,u_t)\\
+    &= -\beta\,\sigma_u^2
+  \end{split}
+\]
+Tous les termes croisés sont nuls par les hypothèses d'indépendance de
+l'énoncé~; seul subsiste le terme où $u_t$ apparaît des deux côtés. Le
+régresseur observé est donc \textbf{endogène} dès que $\beta\neq0$ et
+$\sigma_u^2>0$~: l'erreur de mesure sur la variable explicative crée
+mécaniquement une corrélation entre régresseur et perturbation, parce que le
+même bruit $u_t$ figure dans les deux.
+
+\question \textbf{Le théorème d'atténuation.} Comme à l'exercice~\ref{ex:vi-simple}
+(question~2), on écrit l'estimateur en fonction des erreurs et l'on divise par
+$T$~:
+\[
+  \hat b = \beta + \frac{\frac1T\sum_t\left(x_t^{*}-\bar x^{*}\right)\left(w_t-\bar w\right)}{\frac1T\sum_t\left(x_t^{*}-\bar x^{*}\right)^2}
+\]
+\emph{Numérateur.} On le décompose en moyennes simples, puis on applique la loi
+des grands nombres à chacune et Slutsky à la combinaison~:
+\[
+  \begin{split}
+    \frac1T\sum_t\left(x_t^{*}-\bar x^{*}\right)\left(w_t-\bar w\right)
+    &= \frac1T\sum_t x_t^{*}w_t - \bar x^{*}\bar w\\
+    &\plimT \mathbb E\left[x^{*}w\right]-\mathbb E\left[x^{*}\right]\mathbb E[w]
+    = \mathrm{cov}(x^{*},w) = -\beta\sigma_u^2
+  \end{split}
+\]
+\emph{Dénominateur.} De même, il converge vers la variance de $x^{*}$, que l'on
+calcule par indépendance de $x$ et $u$~:
+\[
+  \frac1T\sum_t\left(x_t^{*}-\bar x^{*}\right)^2 \plimT \mathbb V\left[x^{*}\right]
+  = \mathbb V[x]+\mathbb V[u] = \sigma_x^2+\sigma_u^2
+\]
+\emph{Rapport.} Par Slutsky (le dénominateur a une limite strictement
+positive)~:
+\[
+  \mathrm{plim}\ \hat b = \beta - \frac{\beta\sigma_u^2}{\sigma_x^2+\sigma_u^2}
+  = \beta\,\frac{\sigma_x^2+\sigma_u^2-\sigma_u^2}{\sigma_x^2+\sigma_u^2}
   = \beta\,\frac{\sigma_x^2}{\sigma_x^2+\sigma_u^2}
 \]
-Le facteur $\sigma_x^2/(\sigma_x^2+\sigma_u^2)$ appartient à $\left]0,1\right[$~:
-la limite est donc de même signe que $\beta$ mais de \textbf{module plus
-petit}. D'où le nom d'\emph{atténuation}~: le biais pousse systématiquement
-l'estimateur \emph{vers zéro}, et l'on sous-estime l'effet en valeur absolue. Le
-cas extrême $\sigma_u^2\gg\sigma_x^2$ donne $\mathrm{plim}\,\hat b\approx0$~: un
-régresseur presque entièrement composé de bruit de mesure paraît sans effet.
+Le facteur $\lambda = \sigma_x^2/(\sigma_x^2+\sigma_u^2)$ appartient à
+$\left]0,1\right[$~: la limite est donc de même signe que $\beta$ mais de
+\textbf{module plus petit}. D'où le nom d'\emph{atténuation}~: le biais pousse
+systématiquement l'estimateur \emph{vers zéro}, et l'on sous-estime l'effet en
+valeur absolue. Le cas extrême $\sigma_u^2\gg\sigma_x^2$ donne
+$\mathrm{plim}\,\hat b\approx0$~: un régresseur presque entièrement composé de
+bruit de mesure paraît sans effet.
 
-\question Si $\sigma_u^2 = 0$, le facteur d'atténuation vaut $1$ et
-$\mathrm{plim}\,\hat b = \beta$. \textbf{L'erreur de mesure sur la seule variable
-expliquée est inoffensive} pour la convergence~: elle se contente de grossir la
-variance de la perturbation ($\epsvar+\sigma_v^2$ au lieu de $\epsvar$), donc
-les écarts-types, sans introduire de biais. C'est une asymétrie remarquable~:
-mal mesurer $y$ coûte de la précision, mal mesurer $x$ coûte la convergence.
+\attention On peut aussi écrire le résultat
+$\beta\left(1-\frac{\sigma_u^2}{\sigma_x^2+\sigma_u^2}\right)$, comme dans
+certains sujets d'examen~: c'est la même expression. Le rapport
+$\sigma_x^2/(\sigma_x^2+\sigma_u^2)$ est la part de la variance du régresseur
+observé qui provient du «~vrai~» signal.
 
-\question Vérifions les deux conditions pour $x^{(2)}_t = x_t+u_t^{(2)}$~:
+\question \textbf{Erreur de mesure sur la seule variable expliquée.} Si
+$\sigma_u^2 = 0$, alors $u_t=0$, $x_t^{*}=x_t$ et $w_t=\varepsilon_t+v_t$. Le
+calcul de la question~2 donne $\mathrm{cov}(x^{*},w)=0$~: le régresseur reste
+exogène, le facteur d'atténuation vaut $1$, et $\mathrm{plim}\,\hat b = \beta$.
+\textbf{L'erreur de mesure sur la variable expliquée est inoffensive} pour la
+convergence~: elle se contente de grossir la variance de la perturbation
+($\mathbb V[w]=\epsvar+\sigma_v^2$ au lieu de $\epsvar$), donc les écarts-types,
+sans introduire de biais. C'est une asymétrie remarquable~: mal mesurer $y$
+coûte de la précision, mal mesurer $x$ coûte la convergence.
+
+\question \textbf{Un instrument~: la seconde mesure.} Vérifions les deux
+conditions pour $x^{(2)}_t = x_t+u_t^{(2)}$, où $u^{(2)}$ est un bruit
+indépendant de $x$, $u$, $v$ et $\varepsilon$. On développe chaque covariance par
+bilinéarité, comme à la question~2~:
 \begin{itemize}
 \item \textbf{Pertinence}~:
-  $\mathrm{cov}\left(x^{(2)},x^{*}\right) = \mathrm{cov}\left(x+u^{(2)},x+u\right) = \sigma_x^2\neq0$.
+  $\mathrm{cov}\left(x^{(2)},x^{*}\right) = \mathrm{cov}\left(x+u^{(2)},\,x+u\right)
+  = \mathrm{cov}(x,x) + 0 + 0 + 0 = \sigma_x^2\neq0$.
   Les deux mesures sont corrélées parce qu'elles mesurent la même grandeur.
 \item \textbf{Exogénéité}~:
   $\mathrm{cov}\left(x^{(2)},w\right) = \mathrm{cov}\left(x+u^{(2)},\ \varepsilon+v-\beta u\right) = 0$,
-  car $u^{(2)}$ est indépendant de $u$, $v$ et $\varepsilon$, et $x$ est
-  indépendant des trois.
+  car chacun des six termes croisés fait intervenir deux variables
+  indépendantes.
 \end{itemize}
-La seconde mesure est donc un \textbf{instrument valide}. C'est un des rares cas
-où la validité de l'instrument se justifie par construction plutôt que par un
-argument économique discutable.
+La seconde mesure est donc un \textbf{instrument valide}. Par le résultat de
+l'exercice~\ref{ex:vi-simple} (question~5)~:
+\[
+  \hat b_{\textsc{vi}} \plimT \frac{\mathrm{cov}\left(x^{(2)},y^{*}\right)}{\mathrm{cov}\left(x^{(2)},x^{*}\right)}
+  = \frac{\beta\sigma_x^2}{\sigma_x^2} = \beta
+\]
+(au numérateur, $\mathrm{cov}(x^{(2)},\alpha+\beta x^{*}+w) = \beta\sigma_x^2+0$).
+C'est un des rares cas où la validité de l'instrument se justifie par
+construction plutôt que par un argument économique discutable.
 
-\question \textbf{Non.} Le résultat d'atténuation est propre à la régression
-simple. En régression multiple, l'erreur de mesure sur une seule variable
-contamine \emph{tous} les coefficients, y compris ceux des variables
-correctement mesurées, par le jeu des corrélations entre régresseurs. De plus le
-sens du biais n'est en général plus prévisible~: on ne peut même plus affirmer
-que le coefficient de la variable mal mesurée est atténué.
+\question \textbf{Régression multiple.} Considérons le modèle
+$y = \beta x + W\gamma + \varepsilon$, où seule $x$ est mal mesurée
+($x^{*}=x+u$) et où $W$ regroupe les autres régresseurs, correctement mesurés.
+Écrivons la projection de $x$ sur $W$~: $x = W\Pi + r$, où $r$ est la partie
+de $x$ non expliquée par $W$, de variance $\sigma_r^2$.
+\begin{itemize}
+\item \emph{Le coefficient de la variable mal mesurée reste atténué.} Par le
+  théorème de Frisch-Waugh (exercice~\ref{ex:fwl}), $\hat b$ est la pente de la
+  régression de $y$ sur la partie de $x^{*}$ non expliquée par $W$, soit
+  asymptotiquement $r+u$. On est ramené à la régression simple de la
+  question~3, avec $r$ à la place de $x$~:
+  \[
+    \mathrm{plim}\ \hat b = \beta\,\frac{\sigma_r^2}{\sigma_r^2+\sigma_u^2}
+  \]
+  L'atténuation est même \emph{plus forte} qu'en régression simple, puisque
+  $\sigma_r^2\leq\sigma_x^2$~: les autres régresseurs «~absorbent~» une partie
+  du signal, et il reste proportionnellement plus de bruit.
+\item \emph{Les autres coefficients sont contaminés.} On montre de la même
+  façon que
+  $\mathrm{plim}\,\hat\gamma = \gamma + \beta\left(1-\lambda_r\right)\Pi$, avec
+  $\lambda_r = \sigma_r^2/(\sigma_r^2+\sigma_u^2)$~: les variables correctement
+  mesurées mais corrélées à $x$ ($\Pi\neq0$) récupèrent une partie de l'effet
+  de $x$ que celle-ci, mal mesurée, ne parvient plus à capter. Le sens de ce
+  biais dépend des signes de $\beta$ et de $\Pi$.
+\end{itemize}
+Le résultat d'atténuation se transpose donc à la variable mal mesurée, mais
+l'erreur de mesure contamine \emph{tous} les coefficients dès que les
+régresseurs sont corrélés.
 
-\question La simulation montre une décroissance monotone de
-$\mathrm{plim}\,\hat b/\beta$ en fonction du rapport bruit sur signal
-$\sigma_u^2/\sigma_x^2$~: le facteur d'atténuation vaut
-$1/\left(1+\sigma_u^2/\sigma_x^2\right)$, soit $0{,}9$ pour un rapport de
-$0{,}11$, $0{,}5$ pour un rapport de $1$, et $0{,}1$ pour un rapport de $9$.
+\question \textbf{Simulation.} Procédure~: fixer $\beta$ (par exemple $1$),
+$\sigma_x^2=1$ et $T$ grand~; pour une grille de valeurs du rapport bruit sur
+signal $\sigma_u^2/\sigma_x^2$, simuler $x$, $\varepsilon$, $u$, construire
+$y$ et $x^{*}$, puis calculer $\hat b$ (en moyennant sur plusieurs
+échantillons). On doit observer une décroissance monotone de
+$\hat b/\beta$, proche du facteur d'atténuation théorique
+$\lambda = 1/\left(1+\sigma_u^2/\sigma_x^2\right)$~:
+\begin{center}
+  \begin{tabular}{lccc}
+    $\sigma_u^2/\sigma_x^2$ & $0{,}11$ & $1$ & $9$\\
+    \hline
+    $\lambda$ & $0{,}9$ & $0{,}5$ & $0{,}1$
+  \end{tabular}
+\end{center}
 
 \nouvelexercice\label{ex:offre-demande}
 
-\question En égalisant offre et demande~:
+\methode Encore un exercice type d'examen. La démarche~: (i) résoudre le système
+pour obtenir le prix d'équilibre en fonction des seules variables exogènes et
+des chocs (forme réduite)~; (ii) lire sur cette forme réduite les corrélations
+entre le prix et les chocs~; (iii) en déduire quels instruments sont valides.
+On suppose, comme il est d'usage, que les chocs $u_t$ et $v_t$ sont non corrélés
+entre eux et avec $R_t$ et $W_t$.
+
+\question \textbf{Prix d'équilibre.} À l'équilibre, $Q_t^d=Q_t^s$~:
 \[
   \alpha_0+\alpha_1P_t+\alpha_2R_t+u_t = \gamma_0+\gamma_1P_t+\gamma_2W_t+v_t
 \]
-soit $\left(\alpha_1-\gamma_1\right)P_t = \left(\gamma_0-\alpha_0\right)+\gamma_2W_t-\alpha_2R_t+\left(v_t-u_t\right)$
-et donc~:
+On regroupe les termes en $P_t$ à gauche et le reste à droite~:
 \[
-  P_t = \frac{\left(\gamma_0-\alpha_0\right)+\gamma_2W_t-\alpha_2R_t+\left(v_t-u_t\right)}{\alpha_1-\gamma_1}
+  \left(\alpha_1-\gamma_1\right)P_t = \left(\gamma_0-\alpha_0\right)+\gamma_2W_t-\alpha_2R_t+\left(v_t-u_t\right)
 \]
-Le prix d'équilibre dépend des \emph{deux} chocs~: c'est la forme réduite.
-
-\question Le prix contient $u_t$, donc~:
+Comme $\alpha_1<0<\gamma_1$, $\alpha_1-\gamma_1<0$ est non nul, et l'on peut
+diviser~:
 \[
-  \mathbb E\left[P_tu_t\right] = \frac{-\sigma_u^2}{\alpha_1-\gamma_1}\neq0
+  P_t = \frac{\gamma_0-\alpha_0}{\alpha_1-\gamma_1}
+  + \frac{\gamma_2}{\alpha_1-\gamma_1}\,W_t
+  - \frac{\alpha_2}{\alpha_1-\gamma_1}\,R_t
+  + \frac{v_t-u_t}{\alpha_1-\gamma_1}
 \]
-Comme $\alpha_1<0<\gamma_1$, on a $\alpha_1-\gamma_1<0$ et cette covariance est
-\emph{positive}. Estimer l'équation de demande par les MCO donne donc un
-estimateur \textbf{inconvergent} de $\alpha_1$, biaisé vers le haut~: la pente
-de la demande paraît moins négative qu'elle ne l'est. \textbf{Intuition}~: un
-choc positif de demande fait monter le prix \emph{et} la quantité, ce qui
-brouille la relation décroissante que l'on cherche à mesurer. C'est le problème
-de \emph{simultanéité}, ou de double causalité.
+Le prix d'équilibre dépend des \emph{deux} chocs~: c'est la forme réduite. Il
+est aléatoire, et il est déterminé \emph{simultanément} avec la quantité.
 
-\question Pour l'\textbf{équation de demande}, il faut un instrument qui déplace
-l'offre sans figurer dans la demande~: c'est $W_t$ (la météo). Pertinence~: $W_t$
-apparaît dans la forme réduite de $P_t$ avec le coefficient
-$\gamma_2/(\alpha_1-\gamma_1)\neq0$. Exogénéité~: $W_t$ n'est pas corrélé à
-$u_t$, le choc de demande. Symétriquement, pour l'\textbf{équation d'offre},
-l'instrument est $R_t$ (le revenu), qui déplace la demande sans figurer dans
-l'offre. Dans les deux cas, la variable exogène propre à l'équation estimée est
-son propre instrument~: pour la demande, $Z_t' = \left(1,\ R_t,\ W_t\right)$.
-\textbf{C'est le déplacement d'une courbe qui permet d'identifier l'autre.}
-
-\question Avec $L$ instruments et $K$ régresseurs~:
+\question \textbf{Corrélation entre le prix et le choc de demande.} On multiplie
+la forme réduite par $u_t$ et l'on prend l'espérance terme à terme. Les termes en
+$W_tu_t$, $R_tu_t$ et $v_tu_t$ sont d'espérance nulle (non-corrélation), le
+terme constant aussi ($\mathbb E[u_t]=0$), et il reste~:
 \[
-  \hat{\mathbf b}_{\textsc{dmc}} = \left(X'P_ZX\right)^{-1}X'P_Z\mathbf y
+  \mathbb E\left[P_tu_t\right] = \frac{\mathbb E\left[(v_t-u_t)u_t\right]}{\alpha_1-\gamma_1}
+  = \frac{0-\sigma_u^2}{\alpha_1-\gamma_1}
+  = \frac{\sigma_u^2}{\gamma_1-\alpha_1} > 0
 \]
-Comme $P_Z$ est un projecteur, $X'P_ZX = \hat X'\hat X$ et
-$X'P_Z\mathbf y = \hat X'\mathbf y$ avec $\hat X = P_ZX = Z\hat\Pi$ et
-$\hat\Pi = (Z'Z)^{-1}Z'X$. D'où la \textbf{lecture en deux étapes}~:
-\emph{(i)} régresser chaque colonne de $X$ sur $Z$ et retenir les valeurs
-ajustées $\hat X$ --- c'est la part de $X$ expliquée par les instruments, donc
-purgée de la corrélation avec $\varepsilon$~; \emph{(ii)} régresser $\mathbf y$
-sur $\hat X$.
+Le régresseur $P_t$ est corrélé à la perturbation $u_t$ de l'équation de
+demande~: il est \textbf{endogène}. Par le résultat de
+l'exercice~\ref{ex:vi-simple} (question~2), l'estimateur des MCO de $\alpha_1$
+est \textbf{inconvergent}. Comme la covariance est positive, il est biaisé
+vers le haut~: la pente de la demande paraît moins négative qu'elle ne l'est.
+\textbf{Intuition}~: un choc positif de demande fait monter le prix \emph{et} la
+quantité, ce qui brouille la relation décroissante que l'on cherche à mesurer.
+C'est le problème de \emph{simultanéité}, ou de double causalité.
 
-\question Si $L=K$, la matrice $Z'X$ est carrée et inversible, et~:
+\begin{rappel}
+  \emph{Le cas des sujets d'examen.} Sans variables exogènes ($\alpha_2=\gamma_2=0$),
+  notons $\beta=\alpha_1$ et $\delta=\gamma_1$ les pentes de demande et
+  d'offre. La forme réduite donne $P_t = c + (v_t-u_t)/(\beta-\delta)$, donc
+  $\mathbb V[P] = (\sigma_u^2+\sigma_v^2)/(\beta-\delta)^2$ et
+  $\mathrm{cov}(P,u) = -\sigma_u^2/(\beta-\delta)$. La régression de $Q$ sur $P$
+  donne
+  \[
+    \mathrm{plim}\ \hat b = \beta + \frac{\mathrm{cov}(P,u)}{\mathbb V[P]}
+    = \beta - \frac{\sigma_u^2(\beta-\delta)}{\sigma_u^2+\sigma_v^2}
+    = \frac{\sigma_v^2\beta+\sigma_u^2\delta}{\sigma_u^2+\sigma_v^2}
+  \]
+  une moyenne pondérée des deux pentes. Si les chocs d'offre dominent
+  ($\sigma_v^2\gg\sigma_u^2$), l'offre se déplace le long d'une demande stable
+  et l'on retrouve la pente de demande~; dans le cas inverse, on estime la pente
+  d'offre.
+\end{rappel}
+
+\question \textbf{Les instruments.} Un instrument pour l'\textbf{équation de
+demande} doit être corrélé au prix (pertinence) mais pas au choc de demande
+$u_t$ (exogénéité), et ne doit pas figurer lui-même dans l'équation de demande.
+\begin{itemize}
+\item $W_t$ (la météo) convient. \emph{Pertinence}~: $W_t$ figure dans la
+  forme réduite de $P_t$ avec le coefficient $\gamma_2/(\alpha_1-\gamma_1)$,
+  non nul si $\gamma_2\neq0$, donc $\mathrm{cov}(W,P)\neq0$. \emph{Exogénéité}~:
+  $W_t$ n'est pas corrélé à $u_t$.
+\item $R_t$ figure déjà dans l'équation de demande comme régresseur exogène~:
+  il est son propre instrument. Pour la demande,
+  $Z_t' = \left(1,\ R_t,\ W_t\right)$ instrumente $X_t' = \left(1,\ P_t,\ R_t\right)$.
+\end{itemize}
+Symétriquement, pour l'\textbf{équation d'offre}, l'instrument est $R_t$ (le
+revenu), qui déplace la demande sans figurer dans l'offre (pertinence si
+$\alpha_2\neq0$), et $Z_t' = (1,\ W_t,\ R_t)$. \textbf{C'est le déplacement
+d'une courbe qui permet d'identifier l'autre}~: les variations de la météo
+déplacent l'offre le long de la demande, et tracent ainsi la courbe de demande.
+
+\question \textbf{Les doubles moindres carrés.} Avec $L$ instruments et $K$
+régresseurs~:
+\[
+  \hat{\mathbf b}_{\textsc{dmc}} = \left(X'P_ZX\right)^{-1}X'P_Z\mathbf y,
+  \qquad P_Z = Z(Z'Z)^{-1}Z'
+\]
+\begin{rappel}
+  $P_Z$ est la matrice de \emph{projection orthogonale} sur l'espace engendré
+  par les colonnes de $Z$~: $P_Z\mathbf a$ est le vecteur des valeurs ajustées
+  de la régression de $\mathbf a$ sur $Z$. Elle est symétrique ($P_Z'=P_Z$) et
+  idempotente ($P_ZP_Z=P_Z$)~: projeter deux fois revient à projeter une fois.
+\end{rappel}
+On utilise ces deux propriétés pour «~dédoubler~» $P_Z$~:
+\begin{gather*}
+  X'P_ZX = X'P_Z'P_ZX = \left(P_ZX\right)'\left(P_ZX\right) = \hat X'\hat X\\
+  X'P_Z\mathbf y = X'P_Z'\mathbf y = \left(P_ZX\right)'\mathbf y = \hat X'\mathbf y
+\end{gather*}
+avec $\hat X = P_ZX = Z\hat\Pi$ et $\hat\Pi = (Z'Z)^{-1}Z'X$. Donc
+$\hat{\mathbf b}_{\textsc{dmc}} = (\hat X'\hat X)^{-1}\hat X'\mathbf y$~: ce sont
+les MCO de $\mathbf y$ sur $\hat X$. D'où la \textbf{lecture en deux étapes}~:
+\begin{enumerate}
+\item régresser chaque colonne de $X$ sur $Z$ (régression de \emph{première
+  étape}) et retenir les valeurs ajustées $\hat X$ --- c'est la part de $X$
+  expliquée par les instruments, donc purgée de la corrélation avec
+  $\varepsilon$ (pour une colonne exogène, qui figure dans $Z$, la valeur
+  ajustée est la colonne elle-même)~;
+\item régresser $\mathbf y$ sur $\hat X$.
+\end{enumerate}
+\attention Si l'on effectue les deux étapes «~à la main~», les écarts-types
+affichés par le logiciel à la seconde étape sont faux~: ils utilisent les
+résidus $\mathbf y-\hat X\hat{\mathbf b}_{\textsc{dmc}}$, alors que la bonne
+estimation de $\epsvar$ utilise $\mathbf y-X\hat{\mathbf b}_{\textsc{dmc}}$.
+
+\question \textbf{Juste identification.}
+\begin{rappel}
+  Pour des matrices carrées inversibles, $(ABC)^{-1} = C^{-1}B^{-1}A^{-1}$~:
+  on inverse chaque facteur \emph{et} on renverse l'ordre.
+\end{rappel}
+Si $L=K$, $Z'X$ et $X'Z$ sont carrées ($K\times K$) et inversibles. On peut donc
+inverser le produit $X'Z\cdot(Z'Z)^{-1}\cdot Z'X$ facteur par facteur~:
 \[
   \begin{split}
     \left(X'P_ZX\right)^{-1}X'P_Z\mathbf y
       &= \left(X'Z(Z'Z)^{-1}Z'X\right)^{-1}X'Z(Z'Z)^{-1}Z'\mathbf y\\
-      &= \left(Z'X\right)^{-1}\left(Z'Z\right)\left(X'Z\right)^{-1}X'Z(Z'Z)^{-1}Z'\mathbf y\\
-      &= \left(Z'X\right)^{-1}Z'\mathbf y = \hat{\mathbf b}_{\textsc{vi}}
+      &= \left(Z'X\right)^{-1}\left(Z'Z\right)\underbrace{\left(X'Z\right)^{-1}X'Z}_{I_K}(Z'Z)^{-1}Z'\mathbf y\\
+      &= \left(Z'X\right)^{-1}\underbrace{\left(Z'Z\right)(Z'Z)^{-1}}_{I_K}Z'\mathbf y
+      = \left(Z'X\right)^{-1}Z'\mathbf y = \hat{\mathbf b}_{\textsc{vi}}
   \end{split}
 \]
 Les doubles moindres carrés généralisent donc bien l'estimateur à variables
 instrumentales~: ils coïncident en juste identification.
 
-\question \textbf{Test de Sargan.} On calcule les résidus des doubles moindres
-carrés $\hat u = \mathbf y - X\hat{\mathbf b}_{\textsc{dmc}}$, on les régresse
-sur l'ensemble des instruments $Z$, et on forme~:
-\[
-  S = T R^2 \dlimT \chi^2(L-K)
-\]
-Un $R^2$ élevé signale que les instruments expliquent encore les résidus, donc
-qu'ils ne sont pas orthogonaux à la perturbation. \textbf{Ce que l'on teste
-exactement}~: seulement les $L-K$ restrictions \emph{sur-identifiantes},
-c'est-à-dire la \emph{cohérence mutuelle} des instruments. Les $K$ conditions
-nécessaires à l'identification ne sont pas testables~: si tous les instruments
-étaient invalides «~de la même façon~», le test ne détecterait rien. D'où les
-$L-K$ degrés de liberté, et l'impossibilité de tester quoi que ce soit en juste
-identification.
+\attention Ce calcul est impossible si $L>K$~: $Z'X$ est alors rectangulaire
+($L\times K$) et n'a pas d'inverse, on ne peut pas «~casser~» le produit.
+
+\question \textbf{Test de Sargan.} La procédure~:
+\begin{enumerate}
+\item estimer le modèle par les doubles moindres carrés et calculer les résidus
+  $\hat u = \mathbf y - X\hat{\mathbf b}_{\textsc{dmc}}$~;
+\item régression auxiliaire~: régresser $\hat u$ sur l'ensemble des $L$
+  instruments $Z$, et noter son $R^2$~;
+\item former la statistique $S = T R^2$, qui suit asymptotiquement, sous
+  l'hypothèse nulle de validité des instruments, une loi $\chi^2(L-K)$.
+\end{enumerate}
+On rejette la validité des instruments si $S$ dépasse le quantile de la loi
+$\chi^2(L-K)$. L'idée~: si les instruments sont exogènes, ils ne doivent pas
+expliquer les résidus, et le $R^2$ doit être proche de zéro.
+
+\textbf{Ce que l'on teste exactement}~: seulement les $L-K$ restrictions
+\emph{sur-identifiantes}, c'est-à-dire la \emph{cohérence mutuelle} des
+instruments. Les $K$ conditions nécessaires à l'identification sont utilisées
+pour estimer $\beta$ et ne sont pas testables~: les résidus sont par
+construction «~presque~» orthogonaux aux instruments dans $K$ directions. Si tous
+les instruments étaient invalides «~de la même façon~», le test ne détecterait
+rien. D'où les $L-K$ degrés de liberté, et l'impossibilité de tester quoi que ce
+soit en juste identification ($L=K$), où les résidus sont exactement orthogonaux
+aux instruments et $R^2=0$.
 
 \question \textbf{Non.} Le test est un test global~: un rejet indique qu'au
 moins une restriction sur-identifiante est violée, sans désigner le coupable. Il
@@ -4328,10 +4842,24 @@ Sargan est un garde-fou, pas une certification.
 
 \nouvelexercice\label{ex:instruments-faibles}
 
-\question En reprenant la question (5) de l'exercice~\ref{ex:vi-simple} et en notant que
-$\mathrm{cov}(z,x) = \pi\sigma_z^2$~:
+\methode Les deux premières questions reprennent les formules de
+l'exercice~\ref{ex:vi-simple} en y faisant apparaître le coefficient $\pi$ de la
+première étape~: tout se lit alors sur la façon dont $\pi$ intervient au
+dénominateur.
+
+\question \textbf{Limite en probabilité.} On calcule d'abord la covariance entre
+instrument et régresseur, par bilinéarité, à partir de la première étape
+$x = \pi_0+\pi z+\eta$ (où $\eta$ n'est pas corrélé à $z$, par construction de
+la projection)~:
 \[
-  \mathrm{plim}\ \hat b_{\textsc{vi}} = \beta + \frac{\mathrm{cov}(z,\varepsilon)}{\pi\,\sigma_z^2}
+  \mathrm{cov}(z,x) = \mathrm{cov}(z,\pi_0) + \pi\,\mathrm{cov}(z,z) + \mathrm{cov}(z,\eta)
+  = 0 + \pi\sigma_z^2 + 0 = \pi\sigma_z^2
+\]
+On reporte dans la limite obtenue à la question~5 de
+l'exercice~\ref{ex:vi-simple}, en ne supposant plus l'exogénéité exacte~:
+\[
+  \mathrm{plim}\ \hat b_{\textsc{vi}} = \beta + \frac{\mathrm{cov}(z,\varepsilon)}{\mathrm{cov}(z,x)}
+  = \beta + \frac{\mathrm{cov}(z,\varepsilon)}{\pi\,\sigma_z^2}
 \]
 Si l'instrument est \emph{exactement} exogène, $\mathrm{cov}(z,\varepsilon)=0$ et
 la limite vaut $\beta$ quel que soit $\pi\neq0$. Mais si l'exogénéité n'est
@@ -4340,16 +4868,34 @@ qu'approximativement satisfaite, le terme de biais est divisé par $\pi$~: il
 démesurément la moindre violation de l'exogénéité --- au point que
 l'estimateur à variables instrumentales peut être plus biaisé que les MCO.
 
-\question La variance asymptotique vaut $\epsvar\mathbb V[z]/\mathrm{cov}(z,x)^2 = \epsvar/(\pi^2\sigma_z^2)$,
-qui diverge en $1/\pi^2$ lorsque $\pi\rightarrow0$. De façon équivalente, le
-rapport $1/\rho_{xz}^2$ de l'exercice~\ref{ex:vi-simple} tend vers l'infini. L'estimateur
-devient donc à la fois très imprécis et très sensible.
+\question \textbf{Variance asymptotique.} D'après la question~6 de
+l'exercice~\ref{ex:vi-simple}, elle vaut $\epsvar\mathbb V[z]/\mathrm{cov}(z,x)^2$.
+En remplaçant $\mathrm{cov}(z,x)$ par $\pi\sigma_z^2$~:
+\[
+  \frac{\epsvar\,\sigma_z^2}{\pi^2\sigma_z^4} = \frac{\epsvar}{\pi^2\sigma_z^2}
+  \xrightarrow[\pi\rightarrow0]{} +\infty
+\]
+La variance diverge en $1/\pi^2$. De façon équivalente, le rapport
+$1/\rho_{xz}^2$ à la variance des MCO (même exercice) tend vers l'infini quand
+la corrélation $\rho_{xz}$ entre $z$ et $x$ tend vers zéro. L'estimateur devient
+donc à la fois très imprécis et très sensible.
 
-\question Le résultat rappelé dans l'énoncé montre que
-$\mathbb E[Z_t\varepsilon_t]=0$ \textbf{n'implique pas} que la moyenne empirique
-$\frac1T\sum_t Z_t\varepsilon_t$ converge vers quoi que ce soit~: dans cet
-exemple, le produit $Z_t\varepsilon_t$ suit une loi de Cauchy, qui n'a pas
-d'espérance, et la loi des grands nombres ne s'applique pas.
+\question \textbf{Non-corrélation et convergence.} Dans l'exemple du cours, $Z_t=1/X_t$
+avec $X_t\sim\normal{0}{\sigma_X^2}$ et, pour des perturbations gaussiennes
+indépendantes de $X_t$, le produit $Z_t\varepsilon_t = \varepsilon_t/X_t$ est le
+rapport de deux variables normales centrées indépendantes~: il suit une
+\emph{loi de Cauchy}.
+\begin{rappel}
+  La loi de Cauchy n'a pas d'espérance (l'intégrale $\int|v|f(v)\,\mathrm dv$
+  diverge, les queues de la densité décroissant trop lentement, en $1/v^2$).
+  Et la moyenne de $T$ variables de Cauchy i.i.d.\ suit \emph{la même} loi de
+  Cauchy que chacune d'elles~: faire la moyenne ne réduit pas la dispersion.
+\end{rappel}
+Ainsi $\frac1T\sum_t Z_t\varepsilon_t$ a la même loi pour tout $T$~: elle ne
+converge vers rien. Pourtant l'instrument est «~exogène~» au sens intuitif~:
+$\varepsilon_t$ est indépendant de $Z_t$, et
+$\mathbb E[\varepsilon_t|Z_t]=0$. La loi des grands nombres ne s'applique pas
+parce que le moment $\mathbb E[Z_t\varepsilon_t]$ \emph{n'existe pas}.
 \textbf{Leçon.} La non-corrélation est un énoncé sur un moment de population~;
 la convergence exige en outre que ce moment \emph{existe} et que la loi des
 grands nombres soit applicable. Les conditions du théorème des variables
@@ -4357,127 +4903,202 @@ instrumentales sont donc formulées en termes de convergence
 ($Z'\varepsilon/T\plimT0$), et non de simple non-corrélation --- ce n'est pas une
 coquetterie de rédaction.
 
-\question \textbf{Non.} En juste identification, l'estimateur à variables
-instrumentales est un rapport de deux formes quadratiques corrélées, et ne
-possède \emph{aucun moment} --- pas même une espérance. Parler de son «~biais~»
-n'a donc littéralement pas de sens à distance finie. C'est une différence
-essentielle avec les MCO, et cela explique que les simulations sur instruments
-faibles produisent des distributions à queues très épaisses, parfois bimodales.
+\question \textbf{Non.} En juste identification et avec des perturbations
+gaussiennes, l'estimateur à variables instrumentales ne possède \emph{pas
+d'espérance}, et ce quelle que soit la force de l'instrument. Plus
+généralement, l'estimateur des doubles moindres carrés n'a de moments que
+jusqu'à l'ordre $L-K$~: en juste identification ($L=K$), aucun. La raison est
+celle de la question précédente~: dans
+$\hat b_{\textsc{vi}}-\beta = \sum_t(z_t-\bar z)\varepsilon_t/\sum_t(z_t-\bar z)(x_t-\bar x)$,
+le dénominateur, aléatoire, a une densité non nulle au voisinage de zéro, ce qui
+épaissit les queues de la loi du rapport comme pour une loi de Cauchy. Parler
+de son «~biais~» n'a donc littéralement pas de sens à distance finie. Avec un
+instrument fort, cela ne se voit pas en pratique (le dénominateur est rarement
+proche de zéro)~; quand l'instrument faiblit, les simulations produisent des
+distributions à queues très épaisses, parfois bimodales.
 
-\question On utilise la statistique de \textbf{Fisher de la première étape},
-testant la nullité conjointe des coefficients des instruments dans la régression
-de $x$ sur $Z$. La règle empirique usuelle est de considérer les instruments
-comme faibles si $F<10$. \textbf{Limites}~: ce seuil provient d'un calcul
-particulier (borner le biais relatif des doubles moindres carrés à $10\,\%$ dans
-un cadre homoscédastique) et n'a aucune validité générale~; il se dégrade
-lorsque les instruments sont nombreux ou les erreurs hétéroscédastiques~; enfin,
-sélectionner le modèle sur la base de $F$ puis conduire l'inférence comme si de
-rien n'était introduit un biais de pré-test.
+\question \textbf{Le diagnostic de la première étape.} On estime par les MCO la
+régression de première étape de $x$ sur les instruments (et les régresseurs
+exogènes), et l'on calcule la statistique de \textbf{Fisher} du test de
+nullité conjointe des coefficients des instruments exclus. Avec un seul
+instrument, c'est le carré de la statistique de Student de $\hat\pi$. La règle
+empirique usuelle (Staiger et Stock, 1997) est de considérer les instruments
+comme faibles si $F<10$. \textbf{Limites}~:
+\begin{itemize}
+\item ce seuil provient d'un calcul particulier (borner approximativement le
+  biais des doubles moindres carrés à $10\,\%$ de celui des MCO, dans un cadre
+  homoscédastique) et n'a aucune validité générale~; des travaux récents
+  montrent que pour qu'un test de Student à $5\,\%$ ait vraiment la bonne
+  taille, il faut un seuil bien plus élevé (de l'ordre de $100$ avec un
+  instrument)~;
+\item il se dégrade lorsque les instruments sont nombreux ou les erreurs
+  hétéroscédastiques~;
+\item sélectionner le modèle sur la base de $F$ puis conduire l'inférence comme
+  si de rien n'était introduit un biais de pré-test.
+\end{itemize}
 
 \question \textbf{Test de Hausman.} L'idée est de comparer deux estimateurs~:
-$\hat{\mathbf b}$ (MCO), efficace mais convergent seulement sous exogénéité, et
-$\hat{\mathbf b}_{\textsc{vi}}$, convergent dans les deux cas mais moins précis.
-Sous $\mathcal H_0$ (exogénéité) les deux convergent vers $\beta$ et leur écart
-tend vers zéro~; sous $\mathcal H_1$ ils divergent. D'où~:
+\begin{itemize}
+\item $\hat{\mathbf b}$ (MCO)~: efficace sous $\mathcal H_0$ (exogénéité), mais
+  inconvergent sous $\mathcal H_1$ (endogénéité)~;
+\item $\hat{\mathbf b}_{\textsc{vi}}$~: convergent dans les deux cas, mais
+  moins précis.
+\end{itemize}
+Sous $\mathcal H_0$ les deux convergent vers $\beta$ et leur écart tend vers
+zéro~; sous $\mathcal H_1$ ils ont des limites différentes. On mesure donc
+l'écart $\hat{\mathbf d} = \hat{\mathbf b}_{\textsc{vi}}-\hat{\mathbf b}$, en le
+normalisant par sa variance.
+\begin{rappel}
+  \emph{Lemme de Hausman.} Si $\hat{\mathbf b}$ est efficace, il n'est pas
+  corrélé à la différence $\hat{\mathbf b}_{\textsc{vi}}-\hat{\mathbf b}$
+  (sinon, en ajoutant à $\hat{\mathbf b}$ une petite fraction de cette
+  différence, on construirait un estimateur encore plus précis). Par
+  conséquent, en écrivant
+  $\hat{\mathbf b}_{\textsc{vi}} = \hat{\mathbf b} + \hat{\mathbf d}$, la
+  variance d'une somme de termes non corrélés donne
+  $\mathbb V[\hat{\mathbf b}_{\textsc{vi}}] = \mathbb V[\hat{\mathbf b}] + \mathbb V[\hat{\mathbf d}]$.
+\end{rappel}
+Sous $\mathcal H_0$, la variance de l'écart est donc simplement la
+\emph{différence} des variances, et l'on forme~:
 \[
-  H = \left(\hat{\mathbf b}_{\textsc{vi}}-\hat{\mathbf b}\right)'
-      \left[\hat{\mathbb V}\left[\hat{\mathbf b}_{\textsc{vi}}\right]-\hat{\mathbb V}\left[\hat{\mathbf b}\right]\right]^{-}
-      \left(\hat{\mathbf b}_{\textsc{vi}}-\hat{\mathbf b}\right)
+  H = \hat{\mathbf d}'
+      \left[\widehat{\mathbb V}\left[\hat{\mathbf b}_{\textsc{vi}}\right]-\widehat{\mathbb V}\left[\hat{\mathbf b}\right]\right]^{-}
+      \hat{\mathbf d}
   \dlimT \chi^2(K_1)
 \]
-où $K_1$ est le nombre de régresseurs dont on teste l'exogénéité.
-\textbf{Pourquoi un inverse généralisé}~: sous $\mathcal H_0$, $\hat{\mathbf b}$
-est efficace, ce qui garantit que la différence des variances est semi-définie
-positive, mais elle est \emph{singulière} --- son rang vaut $K_1$ et non $K$,
-car les composantes correspondant aux régresseurs exogènes sont estimées
-identiquement par les deux méthodes. L'inverse ordinaire n'existe donc pas.
+où $K_1$ est le nombre de régresseurs dont on teste l'exogénéité. On rejette
+l'exogénéité si $H$ dépasse le quantile de la loi $\chi^2(K_1)$.
 
-\question \textbf{Variante de Durbin-Wu.} On régresse $x$ sur l'ensemble des
-instruments et l'on récupère les résidus $\hat{\mathbf v}$ de cette première
-étape~; on ajoute $\hat{\mathbf v}$ comme régresseur supplémentaire dans
-l'équation d'intérêt~:
-\[
-  y_t = a + b\,x_t + c\,\hat v_t + \text{erreur}
-\]
-et l'on teste $\mathcal H_0: c=0$ par un simple $t$ de Student. En effet, $c$ ne
-peut être non nul que si la part de $x$ non expliquée par les instruments est
-corrélée à la perturbation, c'est-à-dire si $x$ est endogène.
+\textbf{Pourquoi un inverse généralisé} (noté $A^{-}$)~: la matrice
+$\mathbb V[\hat{\mathbf b}_{\textsc{vi}}]-\mathbb V[\hat{\mathbf b}]$ est
+semi-définie positive (c'est une variance, d'après le lemme), mais elle est
+\emph{singulière}~: son rang vaut $K_1$ et non $K$. En effet, les $K-K_1$
+régresseurs exogènes sont leurs propres instruments, et l'écart
+$\hat{\mathbf d}$ ne peut varier, asymptotiquement, que dans $K_1$ directions.
+L'inverse ordinaire n'existe donc pas~; l'inverse généralisé joue son rôle sur
+le sous-espace où la matrice est inversible.
+
+\question \textbf{Variante de Durbin-Wu.} La procédure~:
+\begin{enumerate}
+\item régresser $x$ sur l'ensemble des instruments (première étape) et
+  récupérer les résidus $\hat{\mathbf v}$~;
+\item ajouter $\hat{\mathbf v}$ comme régresseur supplémentaire dans l'équation
+  d'intérêt, estimée par les MCO~:
+  \[
+    y_t = a + b\,x_t + c\,\hat v_t + \text{erreur}
+  \]
+\item tester $\mathcal H_0: c=0$ par un simple test de Student.
+\end{enumerate}
+\textbf{Pourquoi cela marche.} La première étape décompose $x$ en une part
+expliquée par les instruments, exogène, et une part résiduelle $v$. Si $x$ est
+endogène, c'est forcément $v$ qui est corrélée à $\varepsilon$~; ajouter
+$\hat v$ dans la régression «~contrôle~» cette corrélation, et $c$ la mesure.
+Donc $c\neq0$ si et seulement si $x$ est endogène.
+
 \textbf{Avantages pratiques}~: le test se ramène à une statistique de Student
-standard, il évite le calcul d'un inverse généralisé, il ne souffre pas du
-problème d'une différence de variances estimée non semi-définie positive en
-petit échantillon (qui rend parfois $H$ négatif), et il se robustifie
-immédiatement à l'hétéroscédasticité en utilisant un écart-type robuste.
+standard~; il évite le calcul d'un inverse généralisé~; il ne souffre pas du
+problème d'une différence de variances estimée qui n'est pas semi-définie
+positive en petit échantillon (ce qui rend parfois $H$ négatif)~; et il se
+robustifie immédiatement à l'hétéroscédasticité en utilisant un écart-type
+robuste.
 
 \nouvelexercice\label{ex:wald}
 
-\question D'après l'exercice~\ref{ex:vi-simple}~:
+\methode Tout l'exercice consiste à transformer des sommes portant sur les
+$N$ observations en sommes portant sur les deux groupes définis par
+l'instrument, puis à faire apparaître les moyennes de groupe.
+
+\question D'après l'exercice~\ref{ex:vi-simple} (question~4), avec $i$ à la
+place de $t$~:
 \[
   \hat b_{\textsc{vi}} = \frac{\sum_i\left(z_i-\bar z\right)\left(y_i-\bar y\right)}{\sum_i\left(z_i-\bar z\right)\left(x_i-\bar x\right)}
 \]
 
-\question Notons $N_1 = Np$ le nombre d'observations telles que $z_i=1$ et
-$N_0 = N(1-p)$ les autres, de sorte que $\bar z = p$. En séparant la somme selon
-les deux groupes, et comme $z_i-\bar z$ vaut $1-p$ sur le premier et $-p$ sur le
-second~:
+\question \textbf{Les sommes en fonction des moyennes de groupe.} Notons
+$N_1 = Np$ le nombre d'observations telles que $z_i=1$ et $N_0 = N(1-p)$ les
+autres. La moyenne de $z$ est la proportion de uns~: $\bar z = N_1/N = p$.
+Donc $z_i-\bar z$ ne prend que deux valeurs, $1-p$ dans le groupe $1$ et $-p$
+dans le groupe $0$.
+
+\emph{Étape 1~: séparer la somme selon les deux groupes}, en sortant le facteur
+constant à l'intérieur de chaque groupe~:
+\[
+  \sum_i\left(z_i-\bar z\right)\left(y_i-\bar y\right)
+  = (1-p)\sum_{i:z_i=1}\left(y_i-\bar y\right) - p\sum_{i:z_i=0}\left(y_i-\bar y\right)
+\]
+\emph{Étape 2~: faire apparaître les moyennes de groupe.} Dans le groupe $1$,
+qui compte $N_1$ observations,
+$\sum_{i:z_i=1}(y_i-\bar y) = \sum_{i:z_i=1}y_i - N_1\bar y = N_1\bar y_1 - N_1\bar y$,
+par définition de $\bar y_1$. De même pour le groupe $0$. D'où~:
+\[
+  \sum_i\left(z_i-\bar z\right)\left(y_i-\bar y\right)
+  = (1-p)N_1\left(\bar y_1-\bar y\right) - pN_0\left(\bar y_0-\bar y\right)
+\]
+\emph{Étape 3~: exprimer $\bar y$.} La moyenne globale est la moyenne des
+moyennes de groupe pondérée par les effectifs~:
+$\bar y = (N_1\bar y_1+N_0\bar y_0)/N = p\bar y_1+(1-p)\bar y_0$. Donc
+\[
+  \bar y_1-\bar y = \bar y_1 - p\bar y_1-(1-p)\bar y_0 = (1-p)\left(\bar y_1-\bar y_0\right),
+  \qquad
+  \bar y_0-\bar y = -p\left(\bar y_1-\bar y_0\right)
+\]
+\emph{Étape 4~: reporter}, avec $N_1=Np$ et $N_0=N(1-p)$~:
 \[
   \begin{split}
     \sum_i\left(z_i-\bar z\right)\left(y_i-\bar y\right)
-      &= (1-p)\sum_{i:z_i=1}\left(y_i-\bar y\right) - p\sum_{i:z_i=0}\left(y_i-\bar y\right)\\
-      &= (1-p)N_1\left(\bar y_1-\bar y\right) - pN_0\left(\bar y_0-\bar y\right)
+    &= \left[(1-p)\cdot Np\cdot(1-p) + p\cdot N(1-p)\cdot p\right]\left(\bar y_1-\bar y_0\right)\\
+    &= Np(1-p)\left[(1-p)+p\right]\left(\bar y_1-\bar y_0\right)\\
+    &= N\,p(1-p)\left(\bar y_1-\bar y_0\right)
   \end{split}
 \]
-Or $\bar y = p\bar y_1+(1-p)\bar y_0$, donc
-$\bar y_1-\bar y = (1-p)(\bar y_1-\bar y_0)$ et
-$\bar y_0-\bar y = -p(\bar y_1-\bar y_0)$. En reportant~:
-\[
-  \sum_i\left(z_i-\bar z\right)\left(y_i-\bar y\right)
-  = \left[(1-p)^2Np + p^2N(1-p)\right]\left(\bar y_1-\bar y_0\right)
-  = N\,p(1-p)\left(\bar y_1-\bar y_0\right)
-\]
-puisque $(1-p)^2p+p^2(1-p) = p(1-p)$. Le même calcul avec $x$ donne
-$N\,p(1-p)\left(\bar x_1-\bar x_0\right)$.
+Le même calcul, avec $x$ à la place de $y$, donne
+$\sum_i(z_i-\bar z)(x_i-\bar x) = N\,p(1-p)\left(\bar x_1-\bar x_0\right)$.
 
 \question Le facteur commun $Np(1-p)$ se simplifie dans le rapport~:
 \[
-  \hat b_{\textsc{vi}} = \frac{\bar y_1-\bar y_0}{\bar x_1-\bar x_0}
+  \hat b_{\textsc{vi}} = \frac{N\,p(1-p)\left(\bar y_1-\bar y_0\right)}{N\,p(1-p)\left(\bar x_1-\bar x_0\right)}
+  = \frac{\bar y_1-\bar y_0}{\bar x_1-\bar x_0}
 \]
 C'est l'\textbf{estimateur de Wald}.
 
-\question L'estimateur est le rapport de deux différences de moyennes~: au
-numérateur, l'écart de $y$ entre les deux groupes définis par l'instrument~; au
-dénominateur, l'écart de $x$ entre ces mêmes groupes. \textbf{Interprétation.}
-L'instrument déplace $x$ d'une quantité $\bar x_1-\bar x_0$, ce qui déplace $y$
-d'une quantité $\bar y_1-\bar y_0$~: le rapport mesure «~combien de $y$ par unité
-de $x$~», en n'utilisant que la variation de $x$ imputable à $z$. La
-\emph{condition de pertinence} $\mathrm{cov}(z,x)\neq0$ devient simplement
-$\bar x_1\neq\bar x_0$~: l'instrument doit effectivement déplacer $x$. On voit
-aussi immédiatement pourquoi la division est dangereuse si ce dénominateur est
-petit.
+\question \textbf{Interprétation.} L'estimateur est le rapport de deux
+différences de moyennes~: au numérateur, l'écart de $y$ entre les deux groupes
+définis par l'instrument~; au dénominateur, l'écart de $x$ entre ces mêmes
+groupes. L'instrument déplace $x$ d'une quantité $\bar x_1-\bar x_0$, ce qui
+déplace $y$ d'une quantité $\bar y_1-\bar y_0$~: le rapport mesure «~combien de
+$y$ par unité de $x$~», en n'utilisant que la variation de $x$ imputable à $z$.
+La \emph{condition de pertinence} $\mathrm{cov}(z,x)\neq0$ devient simplement
+$\bar x_1\neq\bar x_0$ (en population)~: l'instrument doit effectivement
+déplacer $x$. On voit aussi immédiatement pourquoi la division est dangereuse
+si ce dénominateur est petit.
 
-\question Ici $x_i\in\{0,1\}$, donc $\bar x_1$ est le taux de participation
+\question \textbf{Application.} Ici $x_i\in\{0,1\}$~: la moyenne d'une
+indicatrice est une proportion, donc $\bar x_1$ est le taux de participation
 parmi les personnes tirées au sort et $\bar x_0$ celui parmi les autres.
 \begin{itemize}
 \item \textbf{Numérateur}~: $\bar y_1-\bar y_0$ compare le résultat moyen des
   personnes \emph{à qui l'on a proposé} la formation à celui des autres.
   Comme $z$ est tiré au sort, les deux groupes sont comparables~: cette
-  différence est l'effet de l'\emph{intention de traiter}. C'est ce que l'on
-  mesurerait en régressant $y$ sur $z$.
+  différence est l'effet de l'\emph{intention de traiter}. C'est la pente que
+  l'on obtiendrait en régressant $y$ sur $z$ (régression sur une indicatrice,
+  exercice~\ref{ex:indicatrice}).
 \item \textbf{Dénominateur}~: $\bar x_1-\bar x_0$ est l'écart des taux de
   participation effective entre les deux groupes, c'est-à-dire le
-  \emph{taux de conformité} au tirage. C'est la régression de première étape.
+  \emph{taux de conformité} au tirage. C'est la pente de la régression de
+  première étape de $x$ sur $z$.
 \end{itemize}
 L'estimateur de Wald corrige donc l'effet d'intention de traiter par le taux de
-conformité~: si seuls $50\,\%$ des personnes sollicitées participent
-effectivement, l'effet mesuré sur l'ensemble du groupe doit être doublé pour
-retrouver l'effet sur ceux qui participent réellement.
+conformité~: si le tirage n'augmente la participation que de $50$~points, l'effet
+mesuré sur l'ensemble du groupe doit être doublé pour retrouver l'effet sur ceux
+que le tirage a fait participer.
 
-\question Si le taux de conformité est faible, le dénominateur $\bar x_1-\bar x_0$
-est proche de zéro~: l'estimateur devient très instable, sa variance
-asymptotique explose, et le moindre défaut d'exogénéité de $z$ est amplifié dans
-le rapport. C'est exactement la situation d'instruments faibles de
-l'exercice~\ref{ex:instruments-faibles}~: on y voit ici de façon très concrète
-d'où vient le problème, puisqu'il s'agit littéralement d'une division par un
-petit nombre. À la limite $\bar x_1=\bar x_0$ (personne ne modifie son
+\question \textbf{Conformité faible.} Si le taux de conformité est faible, le
+dénominateur $\bar x_1-\bar x_0$ est proche de zéro~: l'estimateur devient très
+instable, sa variance asymptotique explose, et le moindre défaut d'exogénéité de
+$z$ est amplifié dans le rapport. C'est exactement la situation d'instruments
+faibles de l'exercice~\ref{ex:instruments-faibles}~: on y voit ici de façon très
+concrète d'où vient le problème, puisqu'il s'agit littéralement d'une division
+par un petit nombre. À la limite $\bar x_1=\bar x_0$ (personne ne modifie son
 comportement suite au tirage), l'estimateur n'est pas défini~: l'expérience
 n'apporte aucune information sur $\beta$.
 
@@ -4489,10 +5110,11 @@ argument discutable. En revanche $x$, la participation \emph{effective},
 résulte d'une décision individuelle~: les personnes qui acceptent la formation
 sont vraisemblablement les plus motivées, et cette motivation influence aussi
 $y$. Donc $\mathrm{cov}(x,\varepsilon)\neq0$. Régresser $y$ sur $x$ produirait
-un estimateur inconvergent (exercice~\ref{ex:vi-simple}), confondant l'effet de
-la formation avec celui de la motivation~: on attribuerait au programme le mérite
-de sélectionner les meilleurs. Le tirage au sort ne suffit donc pas~: encore
-faut-il l'utiliser comme \emph{instrument} et non comme traitement.
+un estimateur inconvergent (exercice~\ref{ex:vi-simple}, question~2), confondant
+l'effet de la formation avec celui de la motivation~: on attribuerait au
+programme le mérite de sélectionner les meilleurs. Le tirage au sort ne suffit
+donc pas~: encore faut-il l'utiliser comme \emph{instrument} et non comme
+traitement.
 
 \section*{Chapitre IV~-- Hétéroscédasticité}
 
