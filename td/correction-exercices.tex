@@ -23,7 +23,7 @@
 \newcounter{enumber}
 \setcounter{enumber}{0}
 
-\newcommand{\question}{\textbf{(\addtocounter{qnumber}{1}\theqnumber)}\,}
+\newcommand{\question}{\par\medskip\textbf{(\addtocounter{qnumber}{1}\theqnumber)}\,}
 \newcommand{\exercice}{\refstepcounter{enumber}\textbf{\textsc{Exercice} \theenumber}.\,}
 
 % Ouvre un exercice en remettant le compteur de questions à zéro. Les deux
@@ -33,6 +33,17 @@
 \newcommand{\nouvelexercice}{\setcounter{qnumber}{0}\bigskip\exercice}
 
 \setlength{\parindent}{0cm}
+
+% Aides à la lecture autonome des corrections.
+%  - rappel  : résultat de cours ou outil mathématique utilisé dans le calcul ;
+%  - \methode : la démarche à suivre, annoncée avant le calcul ;
+%  - \attention : erreur fréquente ou subtilité.
+\usepackage[most]{tcolorbox}
+\newtcolorbox{rappel}{breakable, colback=black!4, colframe=black!35,
+  boxrule=0.4pt, arc=1mm, left=2mm, right=2mm, top=1mm, bottom=1mm,
+  fontupper=\small, before upper={\textbf{Rappel.}\ }}
+\newcommand{\methode}{\textit{Méthode.}\ }
+\newcommand{\attention}{\textbf{\textit{Attention.}}\ }
 
 % Absorbe les petits dépassements de justification (lignes trop longues) en
 % répartissant l'élasticité sur les espaces plutôt que dans la marge.
@@ -47,7 +58,7 @@
 
 \thispagestyle{empty}
 
-Ce document donne des éléments de correction pour les 35 exercices de la fiche.
+Ce document donne des éléments de correction pour les 43 exercices de la fiche.
 La numérotation des exercices et des questions suit celle de la fiche. On
 respecte la convention du cours~: le modèle de la nature est écrit avec des
 lettres grecques, celui de l'économètre avec des lettres latines, et
@@ -60,44 +71,125 @@ l'estimateur des MCO est noté $\hat{\mathbf b}$.
 \nouvelexercice\label{ex:rupture-fixe} Le modèle empirique ne contient qu'une constante~: la matrice
 des explicatives se réduit au vecteur $\iota=(1,\dots,1)'$.
 
-\question L'estimateur des MCO minimise
-$\mathcal S(c) = \sum_{t=1}^T (y_t-c)^2$. La condition du premier ordre s'écrit
-$-2\sum_{t=1}^T (y_t-\hat c_T) = 0$, d'où~:
+\methode Les quatre questions suivent le même schéma, qu'on retrouvera dans
+presque tous les exercices~: (i) écrire l'estimateur~; (ii) \emph{substituer le
+DGP} dans son expression, pour faire apparaître d'un côté une partie
+déterministe et de l'autre une partie aléatoire (les erreurs)~; (iii) calculer
+espérance, variance ou limite en probabilité de chacune des deux parties.
+
+\question \textbf{L'estimateur.} Les MCO choisissent $c$ pour minimiser la somme
+des carrés des résidus~:
+\[
+  \mathcal S(c) = \sum_{t=1}^T (y_t-c)^2
+\]
+C'est une fonction d'une seule variable réelle. On la dérive (la dérivée de
+$(y_t-c)^2$ par rapport à $c$ est $-2(y_t-c)$) et on annule la dérivée en
+$c=\hat c_T$~:
+\[
+  \mathcal S'(\hat c_T) = -2\sum_{t=1}^T (y_t-\hat c_T) = 0
+  \quad\Longleftrightarrow\quad
+  \sum_{t=1}^T y_t = T\,\hat c_T
+\]
+soit
 \[
   \hat c_T = \frac{1}{T}\sum_{t=1}^T y_t = \bar y
 \]
-On retrouve bien $\hat c_T = (\iota'\iota)^{-1}\iota'\mathbf y$. La condition du
-second ordre est satisfaite ($\mathcal S''=2T>0$)~: il s'agit d'un minimum.
+(on a utilisé $\sum_{t=1}^T \hat c_T = T\hat c_T$~: on somme $T$ fois la même
+quantité). La condition du second ordre est satisfaite, puisque
+$\mathcal S''(c)=2T>0$~: il s'agit bien d'un minimum. On retrouve la formule
+générale $\hat c_T = (\iota'\iota)^{-1}\iota'\mathbf y$, avec
+$\iota'\iota = \sum_t 1 = T$ et $\iota'\mathbf y = \sum_t y_t$.
 
-\question En substituant le DGP et en remarquant que
-$\sum_{t=1}^T\mathbbm{1}_{\{t>\kappa\}}(t) = T-\kappa$ (il y a $T-\kappa$ dates
-postérieures à $\kappa$)~:
+\question \textbf{Espérance.} On substitue le DGP dans $\hat c_T=\bar y$~:
 \[
-  \begin{split}
-    \mathbb E\left[\hat c_T\right]
-    &= \frac{1}{T}\sum_{t=1}^T \mathbb E\left[\mu_1 + \mu_2\mathbbm{1}_{\{t>\kappa\}}(t) + \varepsilon_t\right]\\
-    &= \mu_1 + \frac{\mu_2}{T}\left(T-\kappa\right)
-  \end{split}
+  \hat c_T = \frac{1}{T}\sum_{t=1}^T\left(\mu_1 + \mu_2\mathbbm{1}_{\{t>\kappa\}}(t) + \varepsilon_t\right)
+  = \mu_1 + \frac{\mu_2}{T}\sum_{t=1}^T\mathbbm{1}_{\{t>\kappa\}}(t) + \frac{1}{T}\sum_{t=1}^T\varepsilon_t
 \]
-L'estimateur n'estime donc \emph{ni} $\mu_1$, \emph{ni} $\mu_1+\mu_2$~: il
-estime la moyenne de la série sur la période, c'est-à-dire une moyenne pondérée
-des deux régimes, les poids étant les fréquences $\kappa/T$ et $(T-\kappa)/T$.
-Le biais par rapport à $\mu_1$ vaut $\mu_2(T-\kappa)/T$.
+L'indicatrice vaut $1$ pour les dates $t=\kappa+1,\dots,T$ et $0$ sinon~: sa
+somme compte les dates postérieures à la rupture, soit
+$\sum_{t=1}^T\mathbbm{1}_{\{t>\kappa\}}(t) = T-\kappa$. Donc~:
+\[
+  \hat c_T = \underbrace{\mu_1 + \mu_2\,\frac{T-\kappa}{T}}_{\text{déterministe}}
+  + \underbrace{\bar\varepsilon}_{\text{aléatoire}},
+  \qquad \bar\varepsilon = \frac{1}{T}\sum_{t=1}^T\varepsilon_t
+\]
+\begin{rappel}
+  L'espérance est \emph{linéaire}~: pour des variables aléatoires $Z_t$ et des
+  constantes $a$, $a_t$, on a
+  $\mathbb E\left[a + \sum_t a_tZ_t\right] = a + \sum_t a_t\,\mathbb E[Z_t]$.
+  L'espérance d'une constante est la constante elle-même.
+\end{rappel}
+Comme $\mathbb E[\varepsilon_t]=0$ pour tout $t$,
+$\mathbb E[\bar\varepsilon] = \frac{1}{T}\sum_t\mathbb E[\varepsilon_t] = 0$, et~:
+\[
+  \mathbb E\left[\hat c_T\right] = \mu_1 + \mu_2\,\frac{T-\kappa}{T}
+  = \frac{\kappa}{T}\,\mu_1 + \frac{T-\kappa}{T}\left(\mu_1+\mu_2\right)
+\]
+(la seconde écriture s'obtient en écrivant $\mu_1 = \frac{\kappa}{T}\mu_1 + \frac{T-\kappa}{T}\mu_1$).
+L'estimateur n'estime donc \emph{ni} $\mu_1$ (niveau avant la rupture),
+\emph{ni} $\mu_1+\mu_2$ (niveau après)~: il estime la moyenne de la série sur
+la période, c'est-à-dire une moyenne pondérée des deux régimes, les poids étant
+les fréquences $\kappa/T$ et $(T-\kappa)/T$. Le biais par rapport à $\mu_1$
+vaut $\mu_2(T-\kappa)/T$.
 
-\question La partie déterministe du DGP ne contribue pas à la variance~:
+\question \textbf{Variance.} La partie déterministe ne contribue pas à la
+variance~: $\mathbb V[\hat c_T] = \mathbb V[\bar\varepsilon]$. Il faut deux
+règles, qu'on démontre une fois pour toutes.
+\begin{rappel}
+  \emph{(a) Constante multiplicative.} Pour une constante $a$,
+  $\mathbb V[aZ] = a^2\,\mathbb V[Z]$. En effet, par définition
+  $\mathbb V[Z] = \mathbb E\left[(Z-\mathbb E Z)^2\right]$, donc
+  $\mathbb V[aZ] = \mathbb E\left[(aZ-a\,\mathbb E Z)^2\right] = a^2\,\mathbb E\left[(Z-\mathbb E Z)^2\right]$.
+
+  \emph{(b) Variance d'une somme.} En développant le carré d'une somme,
+  $\left(\sum_t u_t\right)^2 = \sum_t\sum_s u_tu_s$, avec
+  $u_t = Z_t - \mathbb E Z_t$~:
+  \[
+    \mathbb V\left[\sum_{t=1}^T Z_t\right]
+    = \mathbb E\left[\sum_{t=1}^T\sum_{s=1}^T u_tu_s\right]
+    = \sum_{t=1}^T \mathbb V[Z_t] + \sum_{t\neq s}\mathrm{cov}(Z_t,Z_s)
+  \]
+  Si les $Z_t$ sont \emph{non corrélés}, tous les termes croisés sont nuls~: la
+  variance de la somme est la somme des variances.
+\end{rappel}
+Les $\varepsilon_t$ étant indépendants (donc non corrélés), de même
+variance $\epsvar$~:
 \[
   \mathbb V\left[\hat c_T\right]
   = \mathbb V\left[\frac{1}{T}\sum_{t=1}^T \varepsilon_t\right]
-  = \frac{1}{T^2}\sum_{t=1}^T \mathbb V\left[\varepsilon_t\right]
+  \overset{(a)}{=} \frac{1}{T^2}\,\mathbb V\left[\sum_{t=1}^T \varepsilon_t\right]
+  \overset{(b)}{=} \frac{1}{T^2}\sum_{t=1}^T \mathbb V\left[\varepsilon_t\right]
+  = \frac{1}{T^2}\,T\epsvar
   = \frac{\epsvar}{T}
 \]
-en utilisant l'indépendance des $\varepsilon_t$. Cette variance tend vers zéro
-lorsque $T\rightarrow\infty$.
+Cette variance tend vers zéro lorsque $T\rightarrow\infty$.
 
-\question Comme $\kappa$ est \emph{fixe}, $(T-\kappa)/T\rightarrow 1$. Par
-ailleurs $\bar\varepsilon\plimT 0$ (loi des grands nombres). Donc~:
+\question \textbf{Limite en probabilité.}
+\begin{rappel}
+  $Z_T\plimT z$ signifie que, pour tout $\delta>0$,
+  $\mathbb P\left(|Z_T-z|>\delta\right)\rightarrow0$. L'inégalité de
+  Bienaymé-Tchebychev,
+  $\mathbb P\left(|Z-\mathbb E Z|>\delta\right)\leq\mathbb V[Z]/\delta^2$,
+  donne un moyen simple de l'établir~: \emph{si $\mathbb E[Z_T]\rightarrow z$ et
+  $\mathbb V[Z_T]\rightarrow0$, alors $Z_T\plimT z$}. Par ailleurs, si $a_T$ est
+  une suite déterministe qui tend vers $a$ et si $Z_T\plimT z$, alors
+  $a_T+Z_T\plimT a+z$ (et plus généralement $g(a_T,Z_T)\plimT g(a,z)$ pour toute
+  fonction $g$ continue~: c'est le théorème de Slutsky).
+\end{rappel}
+\emph{Partie aléatoire.} D'après les questions 2 et 3,
+$\mathbb E[\bar\varepsilon]=0$ et $\mathbb V[\bar\varepsilon]=\epsvar/T\rightarrow0$.
+Par Bienaymé-Tchebychev,
+$\mathbb P\left(|\bar\varepsilon|>\delta\right)\leq \epsvar/(T\delta^2)\rightarrow0$~:
+$\bar\varepsilon\plimT 0$. (C'est exactement la démonstration de la loi faible
+des grands nombres.)
+
+\emph{Partie déterministe.} Comme $\kappa$ est \emph{fixe},
+$\frac{T-\kappa}{T} = 1-\frac{\kappa}{T}\rightarrow 1$.
+
+En combinant les deux~:
 \[
-  \hat c_T \plimT \mu_1+\mu_2
+  \hat c_T = \underbrace{\mu_1 + \mu_2\,\frac{T-\kappa}{T}}_{\rightarrow\ \mu_1+\mu_2} + \underbrace{\bar\varepsilon}_{\plimT\ 0}
+  \plimT \mu_1+\mu_2
 \]
 \textbf{Interprétation.} Asymptotiquement, la sous-période antérieure à la
 rupture devient négligeable~: elle ne compte que $\kappa$ observations sur $T$.
@@ -106,23 +198,43 @@ régime. L'estimateur converge, mais vers le mauvais paramètre si l'on cherchai
 à estimer $\mu_1$.
 
 \nouvelexercice\label{ex:rupture-proportionnelle} Seule la date de rupture change~: elle est désormais
-proportionnelle à la taille de l'échantillon.
+proportionnelle à la taille de l'échantillon. On reprend donc point par point
+la démarche de l'exercice~\ref{ex:rupture-fixe}, en remplaçant $\kappa$ par
+$[\kappa T]$.
 
-\question Inchangé~: $\hat c_T = \bar y$.
+\question \textbf{L'estimateur.} Le modèle empirique est le même (une
+constante), donc le programme de minimisation et sa solution sont inchangés~:
+$\hat c_T = \bar y$. L'estimateur ne dépend que du modèle empirique et des
+données, pas du DGP.
 
-\question Il y a maintenant $T-[\kappa T]$ dates postérieures à la rupture,
-donc~:
+\question \textbf{Espérance.} En substituant le DGP, l'indicatrice vaut
+maintenant $1$ pour $t=[\kappa T]+1,\dots,T$, soit $T-[\kappa T]$ dates~:
+\[
+  \hat c_T = \mu_1 + \mu_2\,\frac{T-[\kappa T]}{T} + \bar\varepsilon
+\]
+Par linéarité de l'espérance et puisque $\mathbb E[\bar\varepsilon]=0$~:
 \[
   \mathbb E\left[\hat c_T\right] = \mu_1 + \mu_2\,\frac{T-[\kappa T]}{T}
 \]
 
-\question Inchangée également, $\mathbb V[\hat c_T] = \epsvar/T$~: la
-modification ne porte que sur la partie déterministe du DGP, qui est de variance
-nulle.
+\question \textbf{Variance.} Inchangée~: la modification ne porte que sur la
+partie déterministe du DGP, qui est de variance nulle, et la partie aléatoire
+est toujours $\bar\varepsilon$, de variance
+$\frac{1}{T^2}\times T\epsvar = \epsvar/T$ (on sort le facteur $1/T$ au carré,
+puis la variance d'une somme de termes non corrélés est la somme des variances).
 
-\question Comme $[\kappa T]/T \rightarrow \kappa$~:
+\question \textbf{Limite en probabilité.} La partie aléatoire est la même
+qu'à l'exercice~\ref{ex:rupture-fixe}~: $\bar\varepsilon\plimT0$. Pour la partie
+déterministe, il faut la limite de $[\kappa T]/T$. Par définition de la partie
+entière, $\kappa T-1 < [\kappa T]\leq\kappa T$~; en divisant par $T$~:
 \[
-  \hat c_T \plimT \mu_1+(1-\kappa)\mu_2
+  \kappa - \frac{1}{T} < \frac{[\kappa T]}{T} \leq \kappa
+\]
+Les deux bornes tendent vers $\kappa$, donc $[\kappa T]/T\rightarrow\kappa$
+(théorème des gendarmes), et
+$\frac{T-[\kappa T]}{T} = 1-\frac{[\kappa T]}{T}\rightarrow1-\kappa$. Ainsi~:
+\[
+  \hat c_T \plimT \mu_1+(1-\kappa)\mu_2 = \kappa\,\mu_1 + (1-\kappa)\left(\mu_1+\mu_2\right)
 \]
 
 \question \textbf{Comparaison.} Dans l'exercice~\ref{ex:rupture-fixe}, la rupture intervient à une
@@ -136,8 +248,9 @@ l'échantillon, et pas seulement du DGP à $T$ donné.
 
 \nouvelexercice\label{ex:mco-matriciel}
 
-\question On empile les $N$ observations. En posant
-$\mathbf y = (y_1,\dots,y_N)'$, $\bm\epsilon = (\epsilon_1,\dots,\epsilon_N)'$,
+\question \textbf{Écriture matricielle.} On empile les $N$ équations, une par
+ligne. En posant $\mathbf y = (y_1,\dots,y_N)'$,
+$\bm\epsilon = (\epsilon_1,\dots,\epsilon_N)'$,
 $\mathbf b = (b_0,b_1,\dots,b_K)'$ et~:
 \[
   X =
@@ -148,34 +261,96 @@ $\mathbf b = (b_0,b_1,\dots,b_K)'$ et~:
     1 & x_{1,N} & \ldots & x_{K,N}
   \end{pmatrix}
 \]
-$X$ est de dimension $N\times(K+1)$ (chaque ligne rassemble les explicatives
-d'une observation, chaque colonne les $N$ observations d'une variable). Le
-modèle s'écrit $\mathbf y = X\mathbf b + \bm\epsilon$.
+le modèle s'écrit $\mathbf y = X\mathbf b + \bm\epsilon$. Pour le vérifier, on
+calcule la ligne $i$ du produit $X\mathbf b$~: c'est le produit de la ligne $i$
+de $X$ par le vecteur colonne $\mathbf b$, soit
+$1\times b_0 + x_{1,i}b_1 + \dots + x_{K,i}b_K$, qui est bien le membre de droite
+de l'équation $i$ (sans l'erreur). $X$ est de dimension $N\times(K+1)$~: chaque
+ligne rassemble les explicatives d'une observation, chaque colonne les $N$
+observations d'une variable, la première colonne (des uns) correspondant à la
+constante.
 
-\question L'estimateur des MCO minimise la somme des carrés des résidus~:
+\question \textbf{L'estimateur des MCO.}
+
+\emph{(a) La fonction à minimiser.} La somme des carrés des résidus s'écrit
+$\sum_i\epsilon_i^2 = \bm\epsilon'\bm\epsilon$ (produit scalaire d'un vecteur
+avec lui-même), avec $\bm\epsilon = \mathbf y - X\mathbf b$. On la développe en
+utilisant $(AB)'=B'A'$, donc $(X\mathbf b)' = \mathbf b'X'$~:
 \[
   \begin{split}
-    \hat{\mathbf b} &= \arg\min_{\mathbf b}\ (\mathbf y - X\mathbf b)'(\mathbf y - X\mathbf b)\\
-                    &= \arg\min_{\mathbf b}\ \mathbf y'\mathbf y - 2\mathbf b'X'\mathbf y + \mathbf b'X'X\mathbf b
+    \mathcal S(\mathbf b) &= (\mathbf y - X\mathbf b)'(\mathbf y - X\mathbf b)
+    = \mathbf y'\mathbf y - \mathbf y'X\mathbf b - \mathbf b'X'\mathbf y + \mathbf b'X'X\mathbf b\\
+    &= \mathbf y'\mathbf y - 2\mathbf b'X'\mathbf y + \mathbf b'X'X\mathbf b
   \end{split}
 \]
-(les scalaires $\mathbf b'X'\mathbf y$ et $\mathbf y'X\mathbf b$ sont égaux, et
-$\mathbf y'\mathbf y$ ne dépend pas de $\mathbf b$). La condition du premier
-ordre s'écrit~:
+La dernière égalité vient de ce que $\mathbf y'X\mathbf b$ est un scalaire
+($1\times N$ fois $N\times(K+1)$ fois $(K+1)\times1$), donc égal à sa transposée
+$\mathbf b'X'\mathbf y$.
+
+\emph{(b) La dérivation.}
+\begin{rappel}
+  \textbf{Dériver par rapport à un vecteur.} Pour $\mathbf b$ et $\mathbf c$ de
+  dimension $p$, et $A$ matrice $p\times p$ \emph{symétrique}~:
+  \[
+    \frac{\partial\,\mathbf b'\mathbf c}{\partial\mathbf b} = \mathbf c,
+    \qquad
+    \frac{\partial\,\mathbf b'A\mathbf b}{\partial\mathbf b} = 2A\mathbf b
+  \]
+  \emph{Démonstration.} On dérive composante par composante.
+  $\mathbf b'\mathbf c = \sum_k b_kc_k$, dont la dérivée par rapport à $b_m$ est
+  $c_m$. Et $\mathbf b'A\mathbf b = \sum_k\sum_l b_kA_{kl}b_l$~: $b_m$ y
+  apparaît dans les termes où $k=m$ et dans ceux où $l=m$, d'où
+  $\frac{\partial}{\partial b_m} = \sum_l A_{ml}b_l + \sum_k b_kA_{km}
+  = (A\mathbf b)_m + (A'\mathbf b)_m = 2(A\mathbf b)_m$ puisque $A'=A$. Ce sont
+  les analogues des formules $(bc)'=c$ et $(ab^2)'=2ab$ pour des réels.
+\end{rappel}
+$X'X$ est symétrique ($(X'X)'=X'X''=X'X$), donc, $\mathbf y'\mathbf y$ ne
+dépendant pas de $\mathbf b$, la condition du premier ordre s'écrit~:
 \[
-  -2X'\mathbf y + 2X'X\hat{\mathbf b} = 0
+  \frac{\partial\mathcal S}{\partial\mathbf b}(\hat{\mathbf b})
+  = -2X'\mathbf y + 2X'X\hat{\mathbf b} = 0
   \quad\Longleftrightarrow\quad
   X'X\hat{\mathbf b} = X'\mathbf y
 \]
-Ce sont les \emph{équations normales}. Si $X$ est de plein rang colonne, $X'X$
-est inversible et~:
+Ce sont les \emph{équations normales}~: un système de $K+1$ équations
+linéaires à $K+1$ inconnues.
+
+\emph{(c) La résolution.} Si $X$ est de plein rang colonne, $X'X$ est
+inversible et on multiplie à gauche par $(X'X)^{-1}$~:
 \[
   \hat{\mathbf b} = \left(X'X\right)^{-1}X'\mathbf y
 \]
-La condition du second ordre est satisfaite car le hessien $2X'X$ est défini
-positif sous l'hypothèse de plein rang.
+\emph{(d) Le second ordre.} La matrice des dérivées secondes (hessienne) vaut
+$2X'X$. Elle est définie positive~: pour tout vecteur $\mathbf c\neq0$,
+$\mathbf c'X'X\mathbf c = (X\mathbf c)'(X\mathbf c) = \sum_i (X\mathbf c)_i^2\geq0$,
+et cette somme de carrés ne peut être nulle que si $X\mathbf c=0$, ce que le
+plein rang colonne interdit pour $\mathbf c\neq0$. La fonction est donc
+strictement convexe et $\hat{\mathbf b}$ est bien l'unique minimum.
 
-\question En explicitant les produits~:
+\attention L'inversibilité de $X'X$ est une \emph{hypothèse}, pas un résultat~:
+c'est ce qu'il faut expliciter lorsqu'on demande «~les hypothèses nécessaires
+pour que l'estimateur existe~».
+
+\question \textbf{Expliciter $X'X$ et $X'\mathbf y$.}
+\begin{rappel}
+  \textbf{Des matrices aux sommes.} L'élément $(k,l)$ d'un produit $AB$ est
+  $\sum_j A_{kj}B_{jl}$ (ligne $k$ de $A$ fois colonne $l$ de $B$). Pour
+  $A=X'$, on a $(X')_{kj} = X_{jk}$, donc
+  $(X'X)_{kl} = \sum_{i=1}^N X_{ik}X_{il}$~: c'est la somme, sur les
+  observations, du produit des variables $k$ et $l$. De même
+  $(X'\mathbf y)_k = \sum_i X_{ik}y_i$. En notant $\mathbf x_i'$ la ligne $i$
+  de $X$ (un vecteur ligne), cela s'écrit de façon compacte~:
+  \[
+    X'X = \sum_{i=1}^N \mathbf x_i\mathbf x_i',
+    \qquad
+    X'\mathbf y = \sum_{i=1}^N \mathbf x_i\,y_i
+  \]
+  où chaque $\mathbf x_i\mathbf x_i'$ est une matrice carrée (colonne fois
+  ligne) dont l'élément $(k,l)$ est $X_{ik}X_{il}$.
+\end{rappel}
+Ici $\mathbf x_i = (1, x_{1,i},\dots,x_{K,i})'$. La première colonne de $X$
+ne contient que des uns, donc les produits qui la font intervenir se
+simplifient ($1\times1=1$, $1\times x_{k,i} = x_{k,i}$)~:
 \[
   X'X =
   \begin{pmatrix}
@@ -193,16 +368,21 @@ positif sous l'hypothèse de plein rang.
     \sum_i x_{K,i}y_i
   \end{pmatrix}
 \]
-La matrice $X'X$ est symétrique~: c'est (à un facteur $N$ près) la matrice des
-moments d'ordre deux non centrés des explicatives.
+(l'élément $(1,1)$ vaut $\sum_{i=1}^N 1 = N$). La matrice $X'X$ est
+symétrique~: c'est (à un facteur $N$ près) la matrice des moments d'ordre deux
+non centrés des explicatives.
 
-\question Pour $K=1$~:
+\question \textbf{Le cas $K=1$.} Il n'y a plus que la constante et
+$x_i\equiv x_{1,i}$, et la question précédente donne~:
 \[
   X'X = \begin{pmatrix} N & \sum_i x_i\\ \sum_i x_i & \sum_i x_i^2\end{pmatrix},
   \qquad
-  \det(X'X) = N\sum_i x_i^2 - \left(\sum_i x_i\right)^2
+  X'\mathbf y = \begin{pmatrix}\sum_i y_i\\ \sum_i x_iy_i\end{pmatrix}
 \]
-\textit{Démonstration de la stricte positivité du déterminant.} On développe~:
+et le déterminant de $X'X$ vaut
+$\det(X'X) = N\sum_i x_i^2 - \left(\sum_i x_i\right)^2$.
+\emph{Stricte positivité du déterminant.} On développe une double somme de
+carrés (chaque somme porte sur $1,\dots,N$)~:
 \[
   \begin{split}
     \sum_{i=1}^N\sum_{j=1}^N (x_i-x_j)^2
@@ -211,68 +391,147 @@ moments d'ordre deux non centrés des explicatives.
     &= 2N\sum_i x_i^2 - 2\left(\sum_i x_i\right)^2
   \end{split}
 \]
-d'où~:
+(dans le premier terme, $x_i^2$ ne dépend pas de $j$, et sommer sur $j$
+multiplie par $N$~; dans le terme croisé, la double somme d'un produit
+$x_ix_j$ se factorise en produit de deux sommes). D'où~:
 \[
   \det(X'X) = \frac{1}{2}\sum_{i=1}^N\sum_{j=1}^N (x_i-x_j)^2
 \]
 Cette quantité est une somme de carrés, donc positive~; elle est
 \emph{strictement} positive dès que $N>1$ et que les $x_i$ ne sont pas tous
-égaux. C'est exactement la condition de plein rang~: si tous les $x_i$ étaient
-égaux, la seconde colonne de $X$ serait proportionnelle à la première.
+égaux (au moins un terme $(x_i-x_j)^2$ est alors non nul). C'est exactement la
+condition de plein rang~: si tous les $x_i$ étaient égaux, la seconde colonne
+de $X$ serait proportionnelle à la première.
 
-\smallskip
-
-En inversant la matrice $2\times 2$~:
+\emph{L'estimateur.}
+\begin{rappel}
+  Pour une matrice $2\times2$ inversible~:
+  $\begin{pmatrix} a & b\\ c & d\end{pmatrix}^{-1} = \frac{1}{ad-bc}\begin{pmatrix} d & -b\\ -c & a\end{pmatrix}$
+  (on échange les termes diagonaux, on change le signe des autres, on divise
+  par le déterminant).
+\end{rappel}
 \[
   (X'X)^{-1} = \frac{1}{\det(X'X)}\begin{pmatrix}\sum_i x_i^2 & -\sum_i x_i\\ -\sum_i x_i & N\end{pmatrix}
 \]
-et donc~:
+On multiplie par $X'\mathbf y$, ligne par ligne. La seconde ligne donne la
+pente~:
 \[
   \hat b_1 = \frac{N\sum_i x_iy_i - \left(\sum_i x_i\right)\left(\sum_i y_i\right)}{N\sum_i x_i^2 - \left(\sum_i x_i\right)^2}
-           = \frac{\sum_i (x_i-\bar x)(y_i-\bar y)}{\sum_i (x_i-\bar x)^2},
-  \qquad
+\]
+Pour l'écrire avec des écarts à la moyenne, on utilise $\sum_i x_i = N\bar x$,
+$\sum_i y_i = N\bar y$, et les deux identités (obtenues en développant les
+produits)~:
+\[
+  \begin{split}
+    \sum_i (x_i-\bar x)^2 &= \sum_i x_i^2 - N\bar x^2\\
+    \sum_i (x_i-\bar x)(y_i-\bar y) &= \sum_i x_iy_i - N\bar x\bar y
+  \end{split}
+\]
+Comme $\left(\sum_ix_i\right)\left(\sum_iy_i\right) = N^2\bar x\bar y$ et
+$\left(\sum_ix_i\right)^2 = N^2\bar x^2$, le numérateur vaut
+$N\left(\sum_i x_iy_i - N\bar x\bar y\right)$ et le dénominateur
+$N\left(\sum_ix_i^2-N\bar x^2\right)$. Après simplification par $N$~:
+\[
+  \hat b_1 = \frac{\sum_i (x_i-\bar x)(y_i-\bar y)}{\sum_i (x_i-\bar x)^2}
+\]
+La pente est le rapport de la covariance empirique à la variance empirique de
+$x$. Pour la constante, le plus simple est d'utiliser la première équation
+normale, $N\hat b_0 + \hat b_1\sum_i x_i = \sum_i y_i$, qu'on divise par $N$~:
+\[
   \hat b_0 = \bar y - \hat b_1\bar x
 \]
-en utilisant $\sum_i (x_i-\bar x)^2 = \sum_i x_i^2 - N\bar x^2$ et
-$\sum_i (x_i-\bar x)(y_i-\bar y) = \sum_i x_iy_i - N\bar x\bar y$. La pente est
-le rapport de la covariance empirique à la variance empirique de $x$.
+La droite des MCO passe donc par le point moyen $(\bar x,\bar y)$.
 
-\question La première ligne des équations normales $X'\hat\epsilon = 0$
-correspond à la colonne de uns~:
+\question \textbf{Somme des résidus.} Les équations normales s'écrivent
+$X'(\mathbf y - X\hat{\mathbf b}) = 0$, c'est-à-dire $X'\hat\epsilon=0$. D'après
+le rappel de la question~3, la composante $k$ de $X'\hat\epsilon$ est
+$\sum_i X_{ik}\hat\epsilon_i$~; pour $k=1$, la colonne de $X$ est la colonne de
+uns, d'où~:
 \[
-  \iota'\hat\epsilon = \sum_{i=1}^N \hat\epsilon_i = 0
+  \iota'\hat\epsilon = \sum_{i=1}^N 1\times\hat\epsilon_i = \sum_{i=1}^N \hat\epsilon_i = 0
 \]
 La somme des résidus est donc nulle \emph{par construction}, dès lors que le
 modèle contient une constante. C'est une propriété algébrique, vraie pour tout
 échantillon, et non une hypothèse statistique.
 
+\attention Il ne faut pas confondre $\sum_i\hat\epsilon_i=0$ (propriété des
+\emph{résidus}, toujours vraie avec une constante) et $\mathbb E[\varepsilon_i]=0$
+(hypothèse sur les \emph{erreurs} du DGP, qui ne sont jamais observées).
+
 \nouvelexercice\label{ex:tendance}
 
-\question Comme à l'exercice~\ref{ex:rupture-fixe}, $\hat c_T = \bar y$.
+\question Le modèle empirique ne contient qu'une constante~: comme à
+l'exercice~\ref{ex:rupture-fixe}, la minimisation de
+$\sum_t(y_t-c)^2$ donne $\hat c_T = \bar y$.
 
-\question En utilisant $\sum_{t=1}^T t = \frac{T(T+1)}{2}$~:
+\question \textbf{Espérance.} On substitue le DGP~:
+\[
+  \hat c_T = \frac{1}{T}\sum_{t=1}^T\left(\mu_0 + \mu_1 t + \varepsilon_t\right)
+  = \mu_0 + \frac{\mu_1}{T}\sum_{t=1}^T t + \bar\varepsilon
+\]
+\begin{rappel}
+  $\sum_{t=1}^T t = \frac{T(T+1)}{2}$. Pour le retrouver, on écrit la somme
+  deux fois, dans l'ordre croissant puis décroissant, et on additionne terme à
+  terme~: $(1+T)+(2+(T-1))+\dots+(T+1)$, soit $T$ termes égaux à $T+1$. Deux
+  fois la somme vaut donc $T(T+1)$.
+\end{rappel}
+Par linéarité de l'espérance, et puisque $\mathbb E[\bar\varepsilon]=0$~:
 \[
   \mathbb E\left[\hat c_T\right]
-  = \frac{1}{T}\sum_{t=1}^T \left(\mu_0 + \mu_1 t\right)
+  = \mu_0 + \frac{\mu_1}{T}\,\frac{T(T+1)}{2}
   = \mu_0 + \mu_1\,\frac{T+1}{2}
 \]
-L'estimateur est donc \textbf{biaisé}, le biais valant $\mu_1(T+1)/2$.
+L'estimateur est donc \textbf{biaisé} pour $\mu_0$ (sauf si $\mu_1=0$), le
+biais valant $\mu_1(T+1)/2$~: $\hat c_T$ estime la valeur moyenne de la tendance
+sur l'échantillon, atteinte au milieu de la période, en $t=(T+1)/2$.
 
-\question Le biais ne disparaît pas~: il \emph{diverge} avec $T$. C'est la
-différence essentielle avec les exercices 1 et 2, où le biais restait borné par
-$\mu_2$. \textbf{Interprétation.} La variable omise est ici une tendance
-déterministe, non stationnaire~: sa moyenne sur l'échantillon croît sans borne.
-Aucune quantité d'observations ne corrige l'erreur de spécification, au
-contraire. Le cours signale d'ailleurs (chapitre~I, discussion de
-$\mathcal H_2$) que le modèle à tendance déterministe est justement le
-contre-exemple pour lequel $X'X/T$ ne converge pas vers une matrice finie~: les
-énoncés asymptotiques usuels y demandent des normalisations différentes.
+\question \textbf{Le biais quand $T$ augmente.} Le biais ne disparaît pas~: il
+\emph{diverge} (il croît linéairement avec $T$ si $\mu_1\neq0$). Comme la
+variance de $\hat c_T$ est toujours $\epsvar/T$ (même calcul qu'à
+l'exercice~\ref{ex:rupture-fixe}~: seule la partie $\bar\varepsilon$ est
+aléatoire), on a $\hat c_T - \mu_1(T+1)/2\plimT\mu_0$, mais $\hat c_T$
+lui-même ne converge vers rien~: il part à l'infini. C'est la différence
+essentielle avec les exercices~\ref{ex:rupture-fixe}
+et~\ref{ex:rupture-proportionnelle}, où le biais restait borné par $\mu_2$.
+
+\textbf{Au regard de $\mathcal H_2$.} Cette hypothèse demande que $X$ soit de
+plein rang et que $X'X/T$ converge vers une matrice définie positive $Q$. Pour
+le modèle \emph{empirique}, $X=\iota$ et $X'X/T = T/T = 1$~: $\mathcal H_2$ est
+satisfaite. Le problème n'est donc pas là, mais dans la variable \emph{omise}~:
+la tendance $t$. Si on l'incluait dans le modèle, on aurait
+$X = (\iota\ \ \mathbf t)$ avec $\mathbf t=(1,\dots,T)'$, et l'élément
+$\mathbf t'\mathbf t/T = \frac1T\sum_t t^2 = (T+1)(2T+1)/6$ diverge~: la limite
+$Q$ n'existe pas. Le cours signale justement le modèle à tendance déterministe
+comme le contre-exemple de $\mathcal H_2$. \textbf{Interprétation.} La variable
+omise est ici une tendance déterministe, non stationnaire~: sa moyenne sur
+l'échantillon croît sans borne, et aucune quantité d'observations ne corrige
+l'erreur de spécification, au contraire.
 
 \nouvelexercice\label{ex:inversion-blocs}
 
-\question On cherche $\mathcal A^{-1}$ sous forme de blocs
-$\mathcal B = \begin{pmatrix} B_{11} & B_{12}\\ B_{21} & B_{22}\end{pmatrix}$
-et on identifie les blocs de $\mathcal A\mathcal B = I$~:
+\methode On cherche l'inverse sous la même forme par blocs et on écrit que le
+produit vaut l'identité, bloc par bloc. On obtient un système de quatre
+équations matricielles qu'on résout par substitution, comme un système linéaire
+ordinaire --- à ceci près qu'on ne peut pas diviser par une matrice, seulement
+multiplier par son inverse, et du bon côté.
+
+\begin{rappel}
+  Le produit de deux matrices partitionnées en blocs (de tailles compatibles) se
+  calcule comme un produit de matrices $2\times2$, en traitant les blocs comme
+  des nombres~:
+  $\begin{pmatrix} A_{11} & A_{12}\\ A_{21} & A_{22}\end{pmatrix}
+  \begin{pmatrix} B_{11} & B_{12}\\ B_{21} & B_{22}\end{pmatrix}
+  = \begin{pmatrix} A_{11}B_{11}+A_{12}B_{21} & A_{11}B_{12}+A_{12}B_{22}\\
+    A_{21}B_{11}+A_{22}B_{21} & A_{21}B_{12}+A_{22}B_{22}\end{pmatrix}$,
+  \emph{en respectant l'ordre des facteurs} (le produit matriciel n'est pas
+  commutatif). Pour une matrice carrée, il suffit de vérifier
+  $\mathcal A\mathcal B=I$ pour conclure que $\mathcal B=\mathcal A^{-1}$.
+\end{rappel}
+
+\question On cherche $\mathcal A^{-1}$ sous la forme
+$\mathcal B = \begin{pmatrix} B_{11} & B_{12}\\ B_{21} & B_{22}\end{pmatrix}$,
+partitionnée comme $\mathcal A$. D'après le rappel, $\mathcal A\mathcal B = I$
+équivaut aux quatre équations~:
 \[
   \begin{cases}
     A_{11}B_{11} + A_{12}B_{21} = I & (a)\\
@@ -281,24 +540,30 @@ et on identifie les blocs de $\mathcal A\mathcal B = I$~:
     A_{21}B_{12} + A_{22}B_{22} = I & (d)
   \end{cases}
 \]
-De $(b)$ on tire $B_{12} = -A_{11}^{-1}A_{12}B_{22}$. En reportant dans
-$(d)$~:
+\emph{Colonne de droite~: $(b)$ et $(d)$.} De $(b)$, en multipliant à gauche
+par $A_{11}^{-1}$ (qui existe par hypothèse)~:
+$B_{12} = -A_{11}^{-1}A_{12}B_{22}$. En reportant dans $(d)$ et en mettant
+$B_{22}$ en facteur \emph{à droite}~:
 \[
+  -A_{21}A_{11}^{-1}A_{12}B_{22} + A_{22}B_{22} = I
+  \quad\Longleftrightarrow\quad
   \left(A_{22}-A_{21}A_{11}^{-1}A_{12}\right)B_{22} = I
-  \quad\Longleftrightarrow\quad
-  B_{22} = B \equiv \left(A_{22}-A_{21}A_{11}^{-1}A_{12}\right)^{-1}
 \]
-d'où $B_{12} = -A_{11}^{-1}A_{12}B$. De $(c)$ on tire
-$B_{21} = -A_{22}^{-1}A_{21}B_{11}$, mais il est plus direct de partir de $(a)$~:
-$B_{11} = A_{11}^{-1}\left(I - A_{12}B_{21}\right)$, puis de reporter dans
-$(c)$~:
+La matrice entre parenthèses est inversible par hypothèse, donc
+$B_{22} = B \equiv \left(A_{22}-A_{21}A_{11}^{-1}A_{12}\right)^{-1}$, puis
+$B_{12} = -A_{11}^{-1}A_{12}B$.
+
+\emph{Colonne de gauche~: $(a)$ et $(c)$.} De $(a)$, en multipliant à gauche
+par $A_{11}^{-1}$~: $B_{11} = A_{11}^{-1}\left(I - A_{12}B_{21}\right)$. En
+reportant dans $(c)$~:
 \[
-  A_{21}A_{11}^{-1}\left(I-A_{12}B_{21}\right) + A_{22}B_{21} = 0
-  \quad\Longleftrightarrow\quad
-  \left(A_{22}-A_{21}A_{11}^{-1}A_{12}\right)B_{21} = -A_{21}A_{11}^{-1}
+  \begin{split}
+    &A_{21}A_{11}^{-1}\left(I-A_{12}B_{21}\right) + A_{22}B_{21} = 0\\
+    \Longleftrightarrow\quad&\left(A_{22}-A_{21}A_{11}^{-1}A_{12}\right)B_{21} = -A_{21}A_{11}^{-1}
+  \end{split}
 \]
-soit $B_{21} = -BA_{21}A_{11}^{-1}$, et en reportant dans l'expression de
-$B_{11}$~:
+soit, en multipliant à gauche par $B$, $B_{21} = -BA_{21}A_{11}^{-1}$. En
+reportant dans l'expression de $B_{11}$~:
 \[
   B_{11} = A_{11}^{-1}\left(I + A_{12}BA_{21}A_{11}^{-1}\right)
 \]
@@ -306,151 +571,290 @@ ce qui est bien le résultat annoncé. La matrice
 $A_{22}-A_{21}A_{11}^{-1}A_{12}$ est appelée \emph{complément de Schur} de
 $A_{11}$~; son inversibilité est l'hypothèse faite dans l'énoncé.
 
-\question Si $A_{12}=0$ et $A_{21}=0$, alors $B = A_{22}^{-1}$, $B_{12}=0$,
-$B_{21}=0$ et $B_{11}=A_{11}^{-1}$~:
+\attention On ne suppose pas que $A_{22}$ est inversible~: on n'a donc pas le
+droit de tirer $B_{21}$ de $(c)$ en multipliant par $A_{22}^{-1}$. C'est pour
+cela qu'on passe par $(a)$, qui ne fait intervenir que $A_{11}^{-1}$.
+
+\question Si $A_{12}=0$ et $A_{21}=0$, le complément de Schur se réduit à
+$A_{22}$, donc $B = A_{22}^{-1}$ (son inversibilité est alors l'hypothèse de
+l'énoncé). Tous les termes contenant $A_{12}$ ou $A_{21}$ s'annulent~:
+$B_{12}=0$, $B_{21}=0$ et $B_{11}=A_{11}^{-1}(I+0)=A_{11}^{-1}$~:
 \[
   \mathcal A^{-1} = \begin{pmatrix} A_{11}^{-1} & 0\\ 0 & A_{22}^{-1}\end{pmatrix}
 \]
 L'inverse d'une matrice bloc-diagonale est la matrice bloc-diagonale des
-inverses. C'est ce résultat qui, appliqué à $X'X$, donnera à l'exercice suivant
-la séparabilité des estimateurs sous orthogonalité.
+inverses (on le vérifie directement~: le produit par blocs donne
+$A_{11}A_{11}^{-1}=I$ et $A_{22}A_{22}^{-1}=I$ sur la diagonale, $0$ ailleurs).
+C'est ce résultat qui, appliqué à $X'X$, donnera à l'exercice suivant la
+séparabilité des estimateurs sous orthogonalité.
 
 \nouvelexercice\label{ex:fwl} On note $\hat{\mathbf b} = (\hat{\mathbf b}_1', \hat{\mathbf b}_2')'$
 la partition correspondante de l'estimateur, et $P_1 = X_1(X_1'X_1)^{-1}X_1'$.
 
-\question Si $X_1'X_2 = 0$, la matrice $X'X$ est bloc-diagonale~:
+\methode Tout l'exercice repose sur les équations normales
+$X'X\hat{\mathbf b}=X'\mathbf y$ écrites \emph{par blocs}. Avec
+$X=(X_1\mid X_2)$, on a $X' = \begin{pmatrix}X_1'\\ X_2'\end{pmatrix}$ (la
+transposée d'une matrice juxtaposée en colonnes s'empile en lignes), et le
+produit par blocs (rappel de l'exercice précédent) donne~:
+\[
+  X'X = \begin{pmatrix} X_1'X_1 & X_1'X_2\\ X_2'X_1 & X_2'X_2\end{pmatrix},
+  \qquad
+  X'\mathbf y = \begin{pmatrix} X_1'\mathbf y\\ X_2'\mathbf y\end{pmatrix}
+\]
+Les équations normales se scindent donc en deux «~lignes~» de blocs~:
+\[
+  \begin{cases}
+    X_1'X_1\hat{\mathbf b}_1 + X_1'X_2\hat{\mathbf b}_2 = X_1'\mathbf y & (\text{L}_1)\\
+    X_2'X_1\hat{\mathbf b}_1 + X_2'X_2\hat{\mathbf b}_2 = X_2'\mathbf y & (\text{L}_2)
+  \end{cases}
+\]
+
+\question \textbf{Cas orthogonal.} Si $X_1'X_2 = 0$ (et donc
+$X_2'X_1 = (X_1'X_2)'=0$), la matrice $X'X$ est bloc-diagonale~:
 \[
   X'X = \begin{pmatrix} X_1'X_1 & 0\\ 0 & X_2'X_2\end{pmatrix}
+  \quad\Longrightarrow\quad
+  (X'X)^{-1} = \begin{pmatrix} (X_1'X_1)^{-1} & 0\\ 0 & (X_2'X_2)^{-1}\end{pmatrix}
 \]
-D'après la question (2) de l'exercice précédent, son inverse est
-bloc-diagonale, et comme $X'\mathbf y = (X_1'\mathbf y,\ X_2'\mathbf y)'$~:
+d'après la question (2) de l'exercice~\ref{ex:inversion-blocs}. En
+multipliant par $X'\mathbf y$ bloc par bloc~:
 \[
   \hat{\mathbf b}_1 = (X_1'X_1)^{-1}X_1'\mathbf y,
   \qquad
   \hat{\mathbf b}_2 = (X_2'X_2)^{-1}X_2'\mathbf y
 \]
+(on peut aussi le lire directement sur $(\text{L}_1)$ et $(\text{L}_2)$, où les
+termes croisés disparaissent).
 \textbf{Interprétation.} Sous orthogonalité, la régression multiple se scinde en
-deux régressions séparées~: estimer $\beta_1$ ne demande pas de connaître $X_2$.
-Autrement dit, \emph{omettre} $X_2$ ne biaise pas $\hat{\mathbf b}_1$ lorsque
-$X_2$ est orthogonale à $X_1$ --- c'est le cas particulier sans biais du
-problème de la variable omise (exercice~\ref{ex:variable-omise}).
+deux régressions séparées~: $\hat{\mathbf b}_1$ est exactement l'estimateur
+qu'on obtiendrait en régressant $\mathbf y$ sur $X_1$ seul, et estimer $\beta_1$
+ne demande pas de connaître $X_2$. Autrement dit, \emph{omettre} $X_2$ ne biaise
+pas $\hat{\mathbf b}_1$ lorsque $X_2$ est orthogonale à $X_1$ --- c'est le cas
+particulier sans biais du problème de la variable omise
+(exercice~\ref{ex:variable-omise}).
 
-\question Sans orthogonalité, la première ligne des équations normales
-$X'X\hat{\mathbf b} = X'\mathbf y$ donne~:
+\question \textbf{Cas général.} Sans orthogonalité, on part de $(\text{L}_1)$,
+on fait passer le terme en $\hat{\mathbf b}_2$ à droite et on multiplie à
+gauche par $(X_1'X_1)^{-1}$~:
 \[
-  X_1'X_1\hat{\mathbf b}_1 + X_1'X_2\hat{\mathbf b}_2 = X_1'\mathbf y
-\]
-soit~:
-\[
-  \hat{\mathbf b}_1 = (X_1'X_1)^{-1}X_1'\mathbf y - (X_1'X_1)^{-1}X_1'X_2\hat{\mathbf b}_2
-                    = (X_1'X_1)^{-1}X_1'\left(\mathbf y - X_2\hat{\mathbf b}_2\right)
+  \begin{split}
+    \hat{\mathbf b}_1 &= (X_1'X_1)^{-1}X_1'\mathbf y - (X_1'X_1)^{-1}X_1'X_2\hat{\mathbf b}_2\\
+                      &= (X_1'X_1)^{-1}X_1'\left(\mathbf y - X_2\hat{\mathbf b}_2\right)
+  \end{split}
 \]
 On retrouve l'expression de la question précédente, \emph{corrigée} du terme
-$(X_1'X_1)^{-1}X_1'X_2\hat{\mathbf b}_2$. Ce terme s'annule si et seulement si
-$X_1'X_2 = 0$~: l'estimateur de $\beta_1$ dans la régression courte et dans la
-régression longue coïncident exactement dans ce cas.
+$(X_1'X_1)^{-1}X_1'X_2\hat{\mathbf b}_2$~: $\hat{\mathbf b}_1$ est l'estimateur
+de la régression sur $X_1$ seul, appliqué à $\mathbf y$ \emph{débarrassé de la
+contribution estimée de $X_2$}. Ce terme correctif s'annule si $X_1'X_2 = 0$~:
+l'estimateur de $\beta_1$ dans la régression courte et dans la régression longue
+coïncident exactement dans ce cas (il s'annule aussi, accessoirement, si
+$\hat{\mathbf b}_2=0$).
 
-\question Par définition des résidus estimés~:
+\question \textbf{Résidus.} Par définition, les résidus sont la différence
+entre les observations et la prédiction. En substituant
+$\hat{\mathbf b} = (X'X)^{-1}X'\mathbf y$ et en mettant $\mathbf y$ en facteur à
+droite~:
 \[
   \hat\epsilon = \mathbf y - X\hat{\mathbf b}
                = \mathbf y - X(X'X)^{-1}X'\mathbf y
                = \left(I - X(X'X)^{-1}X'\right)\mathbf y
                = M\mathbf y
 \]
-avec $M = I - X(X'X)^{-1}X'$.
+avec $M = I - X(X'X)^{-1}X'$, matrice $N\times N$ qui ne dépend que de $X$.
 
-\question $M$ est symétrique (car $(X'X)^{-1}$ l'est), et~:
+\question \textbf{$M$ symétrique et idempotente.}
+
+\emph{Symétrie.} La transposée d'un inverse est l'inverse de la transposée, et
+$X'X$ est symétrique, donc $\left((X'X)^{-1}\right)' = \left((X'X)'\right)^{-1} = (X'X)^{-1}$.
+Avec $(ABC)'=C'B'A'$~:
+$\left(X(X'X)^{-1}X'\right)' = X''\,(X'X)^{-1}\,X' = X(X'X)^{-1}X'$, d'où $M'=M$.
+
+\emph{Idempotence.} On développe le produit comme $(1-p)(1-p)=1-2p+p^2$, en
+respectant l'ordre des facteurs~:
 \[
   \begin{split}
     MM &= \left(I-X(X'X)^{-1}X'\right)\left(I-X(X'X)^{-1}X'\right)\\
        &= I - 2X(X'X)^{-1}X' + X\underbrace{(X'X)^{-1}X'X}_{=I}(X'X)^{-1}X'\\
-       &= I - X(X'X)^{-1}X' = M
+       &= I - 2X(X'X)^{-1}X' + X(X'X)^{-1}X' = I - X(X'X)^{-1}X' = M
   \end{split}
 \]
-$M$ est donc idempotente~: c'est un projecteur. Elle projette sur l'orthogonal
-de l'espace engendré par les colonnes de $X$.
+$M$ est donc idempotente~: c'est un projecteur (l'appliquer deux fois revient à
+l'appliquer une fois). Elle projette sur l'orthogonal de l'espace engendré par
+les colonnes de $X$.
 
-\question
+\question \textbf{$M$ et $X$ orthogonales.} On simplifie de la même façon~:
 \[
   MX = \left(I-X(X'X)^{-1}X'\right)X = X - X\underbrace{(X'X)^{-1}X'X}_{=I} = X - X = 0
 \]
-Les résidus sont donc orthogonaux aux explicatives~:
-$X'\hat\epsilon = X'M\mathbf y = (MX)'\mathbf y = 0$.
+Par symétrie de $M$, on a aussi $X'M = (MX)' = 0$. Les résidus sont donc
+orthogonaux aux explicatives~: $X'\hat\epsilon = X'M\mathbf y = 0$. On retrouve
+les équations normales.
 
-\question
+\question \textbf{La matrice $H$.}
 \[
   \hat{\mathbf y} = X\hat{\mathbf b} = X(X'X)^{-1}X'\mathbf y = H\mathbf y
 \]
-avec $H = X(X'X)^{-1}X' = I-M$. Un calcul identique à celui de la question (4)
-donne $HH = H$~: $H$ est également idempotente. Elle projette sur l'espace
-engendré par les colonnes de $X$. On a de plus $HM = MH = 0$ et
-$\mathbf y = \hat{\mathbf y} + \hat\epsilon$~: les MCO décomposent $\mathbf y$
-en deux composantes orthogonales.
+avec $H = X(X'X)^{-1}X' = I-M$. Le calcul de la question (4) l'a déjà montré
+en passant~: $X(X'X)^{-1}X'X(X'X)^{-1}X' = X(X'X)^{-1}X'$, soit $HH = H$. $H$
+est donc également idempotente (on peut aussi écrire
+$HH=(I-M)(I-M) = I-2M+MM = I-M = H$). Elle projette sur l'espace engendré par
+les colonnes de $X$. On a de plus $HM = (I-M)M = M-MM = 0$, et de même
+$MH=0$, et $\mathbf y = H\mathbf y + M\mathbf y = \hat{\mathbf y} + \hat\epsilon$~:
+les MCO décomposent $\mathbf y$ en deux composantes orthogonales,
+$\hat{\mathbf y}'\hat\epsilon = \mathbf y'HM\mathbf y = 0$.
 
-\question La seconde ligne des équations normales s'écrit~:
-\[
-  X_2'X_1\hat{\mathbf b}_1 + X_2'X_2\hat{\mathbf b}_2 = X_2'\mathbf y
-\]
-En y reportant l'expression de $\hat{\mathbf b}_1$ obtenue à la question (2)~:
+\question \textbf{Éliminer $\hat{\mathbf b}_1$.} On reporte l'expression de
+$\hat{\mathbf b}_1$ obtenue à la question (2) dans $(\text{L}_2)$~:
 \[
   X_2'X_1(X_1'X_1)^{-1}X_1'\left(\mathbf y - X_2\hat{\mathbf b}_2\right) + X_2'X_2\hat{\mathbf b}_2 = X_2'\mathbf y
 \]
-soit, en regroupant et en reconnaissant $P_1$~:
+On reconnaît $P_1 = X_1(X_1'X_1)^{-1}X_1'$ au milieu du premier terme~:
+$X_2'P_1\mathbf y - X_2'P_1X_2\hat{\mathbf b}_2 + X_2'X_2\hat{\mathbf b}_2 = X_2'\mathbf y$.
+On regroupe les termes en $\hat{\mathbf b}_2$ à gauche et les autres à droite~:
 \[
-  X_2'\left(I-P_1\right)X_2\,\hat{\mathbf b}_2 = X_2'\left(I-P_1\right)\mathbf y
+  \begin{split}
+    &X_2'X_2\hat{\mathbf b}_2 - X_2'P_1X_2\hat{\mathbf b}_2 = X_2'\mathbf y - X_2'P_1\mathbf y\\
+    \Longleftrightarrow\quad&X_2'\left(I-P_1\right)X_2\,\hat{\mathbf b}_2 = X_2'\left(I-P_1\right)\mathbf y
+  \end{split}
 \]
 c'est-à-dire, avec $M_1 = I-P_1$~:
 \[
   \hat{\mathbf b}_2 = \left(X_2'M_1X_2\right)^{-1}X_2'M_1\mathbf y
 \]
-Comme $M_1$ est symétrique et idempotente, on peut écrire
-$X_2'M_1X_2 = (M_1X_2)'(M_1X_2)$ et $X_2'M_1\mathbf y = (M_1X_2)'(M_1\mathbf y)$,
-d'où, en posant $\tilde X_2 = M_1X_2$ et $\tilde{\mathbf y} = M_1\mathbf y$~:
+$M_1$ est la matrice $M$ des questions 3 à 5 construite avec $X_1$ au lieu de
+$X$~: elle est donc symétrique et idempotente (mêmes calculs). On peut alors
+écrire $X_2'M_1X_2 = X_2'M_1'M_1X_2 = (M_1X_2)'(M_1X_2)$ et de même
+$X_2'M_1\mathbf y = (M_1X_2)'(M_1\mathbf y)$, d'où, en posant
+$\tilde X_2 = M_1X_2$ et $\tilde{\mathbf y} = M_1\mathbf y$~:
 \[
   \hat{\mathbf b}_2 = \left(\tilde X_2'\tilde X_2\right)^{-1}\tilde X_2'\tilde{\mathbf y}
 \]
-\textbf{Interprétation (théorème de Frisch-Waugh-Lovell).} $\hat{\mathbf b}_2$
-s'obtient en trois étapes~: (i) régresser $X_2$ sur $X_1$ et garder les résidus
-$\tilde X_2$~; (ii) régresser $\mathbf y$ sur $X_1$ et garder les résidus
-$\tilde{\mathbf y}$~; (iii) régresser $\tilde{\mathbf y}$ sur $\tilde X_2$. Le
-coefficient $\hat{\mathbf b}_2$ mesure donc l'effet de $X_2$ \emph{une fois
-retiré de $X_2$ et de $\mathbf y$ tout ce que $X_1$ explique}. C'est le sens
-précis de l'expression «~à autres variables contrôlées~». L'intérêt pratique est
-double~: on n'inverse que des matrices de taille $K_2$, et les propriétés
-statistiques de $\hat{\mathbf b}_2$ sont inchangées.
+\textbf{Interprétation (théorème de Frisch-Waugh-Lovell).} D'après la
+question~3 appliquée à $X_1$, $M_1\mathbf y$ est le vecteur des résidus de la
+régression de $\mathbf y$ sur $X_1$, et chaque colonne de $M_1X_2$ est le
+vecteur des résidus de la régression de la colonne correspondante de $X_2$ sur
+$X_1$. Donc $\hat{\mathbf b}_2$ s'obtient en trois étapes~: (i) régresser $X_2$
+sur $X_1$ et garder les résidus $\tilde X_2$~; (ii) régresser $\mathbf y$ sur
+$X_1$ et garder les résidus $\tilde{\mathbf y}$~; (iii) régresser
+$\tilde{\mathbf y}$ sur $\tilde X_2$. Le coefficient $\hat{\mathbf b}_2$ mesure
+donc l'effet de $X_2$ \emph{une fois retiré de $X_2$ et de $\mathbf y$ tout ce
+que $X_1$ explique}. C'est le sens précis de l'expression «~à autres variables
+contrôlées~». L'intérêt pratique est double~: on n'inverse que des matrices de
+taille $K_2$, et les propriétés statistiques de $\hat{\mathbf b}_2$ sont
+inchangées.
 
 \nouvelexercice\label{ex:mc-convergence} \textit{Exercice de simulation. On donne ici les résultats
 attendus et leur lecture~; les scripts correspondants figurent dans
 \texttt{exercices/E00.py} et \texttt{exercices/E01.py}.}
 
-\question Pour $N=10$, la moyenne empirique des $50\,000$ valeurs de $\hat b$
-est très proche de $\beta = \frac12$, et leur variance empirique est proche de
-$\epsvar/\sum_i (x_i-\bar x)^2$. Ces deux quantités sont des estimations
+\methode Pour interpréter les simulations, il faut savoir ce que la théorie
+prédit~: on établit d'abord l'espérance et la variance de $\hat b$ lorsque les
+$x_i$ sont fixés, puis on compare aux moyennes et variances empiriques des
+$50\,000$ estimations.
+
+\question \textbf{Ce que prédit la théorie.} Sous forme matricielle, on
+note $\bm\theta=(\alpha,\beta)'$ le vecteur des vraies valeurs et on substitue
+le DGP $\mathbf y = X\bm\theta+\varepsilon$ dans l'estimateur~:
+\[
+  \hat{\mathbf b} = (X'X)^{-1}X'(X\bm\theta+\varepsilon)
+  = \bm\theta + (X'X)^{-1}X'\varepsilon
+\]
+car $(X'X)^{-1}X'X = I$. Il faut maintenant calculer l'espérance et la variance
+d'un vecteur de la forme $A\varepsilon$, avec $A=(X'X)^{-1}X'$ déterministe.
+\begin{rappel}
+  Si $A$ est une matrice déterministe et $Z$ un vecteur aléatoire~:
+  \[
+    \mathbb E[AZ] = A\,\mathbb E[Z],
+    \qquad
+    \mathbb V[AZ] = A\,\mathbb V[Z]\,A'
+  \]
+  \emph{Démonstration.} La composante $k$ de $AZ$ est $\sum_jA_{kj}Z_j$, dont
+  l'espérance est $\sum_jA_{kj}\mathbb E[Z_j]$ par linéarité~: c'est la
+  composante $k$ de $A\,\mathbb E[Z]$. Pour la variance, on part de la
+  définition $\mathbb V[Z] = \mathbb E\left[(Z-\mathbb EZ)(Z-\mathbb EZ)'\right]$
+  (matrice dont l'élément $(j,l)$ est $\mathrm{cov}(Z_j,Z_l)$). Comme
+  $AZ-\mathbb E[AZ] = A(Z-\mathbb EZ)$ et $(AU)' = U'A'$~:
+  \[
+    \begin{split}
+      \mathbb V[AZ]
+      &= \mathbb E\left[A(Z-\mathbb EZ)(Z-\mathbb EZ)'A'\right]\\
+      &= A\,\mathbb E\left[(Z-\mathbb EZ)(Z-\mathbb EZ)'\right]A'
+      = A\,\mathbb V[Z]\,A'
+    \end{split}
+  \]
+  où l'on a sorti $A$ et $A'$ de l'espérance par linéarité (ce sont des
+  constantes). C'est la généralisation de $\mathbb V[aZ]=a^2\,\mathbb V[Z]$~:
+  le carré devient «~$A$ à gauche, $A'$ à droite~».
+\end{rappel}
+Avec $\mathbb E[\varepsilon]=0$ et $\mathbb V[\varepsilon]=\epsvar I_N$~:
+$\mathbb E\left[\hat{\mathbf b}\right] = \bm\theta$ et
+\[
+  \begin{split}
+    \mathbb V\left[\hat{\mathbf b}\right]
+    &= (X'X)^{-1}X'\,\epsvar I_N\,X(X'X)^{-1}\\
+    &= \epsvar(X'X)^{-1}\underbrace{X'X(X'X)^{-1}}_{=I}
+    = \epsvar (X'X)^{-1}
+  \end{split}
+\]
+(la transposée de $(X'X)^{-1}X'$ est $X(X'X)^{-1}$, car $(X'X)^{-1}$ est
+symétrique). Pour la pente, on lit l'élément $(2,2)$ de $(X'X)^{-1}$, calculée
+à l'exercice~\ref{ex:mco-matriciel}~: $N/\det(X'X)$. Or
+$\det(X'X) = N\sum_ix_i^2-(\sum_ix_i)^2 = N\sum_i(x_i-\bar x)^2$, d'où~:
+\[
+  \mathbb V\left[\hat b\right] = \frac{\epsvar}{\sum_{i=1}^N (x_i-\bar x)^2}
+\]
+\textbf{Les résultats.} Pour $N=10$, la moyenne empirique des $50\,000$ valeurs
+de $\hat b$ est très proche de $\beta = \frac12$, et leur variance empirique est
+proche de $\epsvar/\sum_i (x_i-\bar x)^2$ (ici $\epsvar=1$), calculée sur les
+$x_i$ tirés une fois pour toutes. Ces deux quantités sont des estimations
 Monte-Carlo de $\mathbb E[\hat b]$ et $\mathbb V[\hat b]$~: on simule la
 distribution d'échantillonnage de l'estimateur en répétant l'expérience que
 l'économètre, lui, ne réalise qu'une fois. La première illustre l'absence de
 biais, la seconde la formule de variance du cours.
 
-\question Lorsque $N$ passe de $10$ à $10\,000$, la moyenne reste centrée sur
-$\frac12$ --- l'absence de biais ne dépend pas de la taille de l'échantillon ---
-tandis que la variance est divisée par un facteur voisin de $10$ à chaque fois
-que $N$ est multiplié par $10$. C'est la convergence~: $\mathbb V[\hat b]$ est
-d'ordre $1/N$, donc $\hat b\plimN\beta$. La distribution se concentre autour de
-la vraie valeur.
+\question \textbf{Quand $N$ augmente.} Lorsque $N$ passe de $10$ à $10\,000$, la
+moyenne reste centrée sur $\frac12$ --- l'absence de biais ne dépend pas de la
+taille de l'échantillon --- tandis que la variance est divisée par un facteur
+voisin de $10$ à chaque fois que $N$ est multiplié par $10$. On le comprend en
+faisant apparaître une moyenne~:
+\[
+  \mathbb V\left[\hat b\right] = \frac{\epsvar}{N}\times\frac{1}{\frac1N\sum_i(x_i-\bar x)^2}
+  \simeq \frac{\epsvar}{N\sigma_x^2}
+\]
+puisque la variance empirique $\frac1N\sum_i(x_i-\bar x)^2$ des $x_i$ tirés est
+proche de $\sigma_x^2=2$ pour $N$ grand. C'est la convergence~:
+$\mathbb V[\hat b]$ est d'ordre $1/N$ et $\hat b$ est sans biais, donc (par
+Bienaymé-Tchebychev, comme à l'exercice~\ref{ex:rupture-fixe})
+$\hat b\plimN\beta$. La distribution se concentre autour de la vraie valeur.
 
-\question Avec une variable explicative stochastique, l'estimateur reste sans
-biais~: puisque $\mathbb E[\varepsilon_i\mid x] = 0$, la loi des espérances
-itérées donne
-$\mathbb E[\hat b] = \mathbb E\left[\mathbb E[\hat b\mid x]\right] = \beta$
-(c'est l'objet de l'exercice~\ref{ex:lie}). Les variances sont très légèrement
-supérieures à celles du cas déterministe pour les petits $N$, car
-$\mathbb V[\hat b] = \epsvar\,\mathbb E\left[\left(\sum_i(x_i-\bar x)^2\right)^{-1}\right]$
-et la fonction $u\mapsto 1/u$ est convexe (inégalité de Jensen). L'écart
-s'estompe quand $N$ croît.
+\question \textbf{Explicative stochastique.} L'estimateur reste sans
+biais~: puisque $\mathbb E[\varepsilon_i\mid x] = 0$, les calculs de la
+question~1 restent valables \emph{conditionnellement} aux $x_i$, et la loi des
+espérances itérées donne
+$\mathbb E[\hat b] = \mathbb E\left[\mathbb E[\hat b\mid x]\right] = \mathbb E[\beta]=\beta$
+(c'est l'objet de l'exercice~\ref{ex:lie}). Pour la variance, on moyenne la
+variance conditionnelle sur les tirages des $x$ (la variance de
+$\mathbb E[\hat b\mid x]=\beta$ étant nulle)~:
+\[
+  \mathbb V\left[\hat b\right] = \epsvar\,\mathbb E\left[\frac{1}{\sum_i(x_i-\bar x)^2}\right]
+  \geq \frac{\epsvar}{\mathbb E\left[\sum_i(x_i-\bar x)^2\right]} = \frac{\epsvar}{(N-1)\sigma_x^2}
+\]
+L'inégalité est celle de Jensen ($u\mapsto 1/u$ est convexe, donc
+$\mathbb E[1/U]\geq 1/\mathbb E[U]$). Le membre de droite est l'ordre de
+grandeur obtenu avec des $x$ fixes «~typiques~». Les variances sont donc
+supérieures à celles du cas déterministe, et l'écart n'est pas négligeable pour
+les petits $N$~: avec des $x_i$ gaussiens, $\sum_i(x_i-\bar x)^2/\sigma_x^2$
+suit une loi du khi-deux à $N-1$ degrés de liberté, d'espérance inverse
+$1/(N-3)$, si bien que
+$\mathbb V[\hat b] = \epsvar/\left((N-3)\sigma_x^2\right)$, soit environ
+$29\,\%$ de plus que $\epsvar/((N-1)\sigma_x^2)$ pour $N=10$. L'écart s'estompe
+quand $N$ croît (le rapport $(N-1)/(N-3)$ tend vers $1$).
 
-\question La variance de $\hat b$ est approximativement
-$\epsvar/(N\sigma_x^2)$. En passant de $\sigma_x^2 = 2$ à $0{,}2$, la variance
-est multipliée par $10$~; en passant à $20$, elle est divisée par $10$.
+\question \textbf{Variance de l'explicative.} D'après la question~2, la variance
+de $\hat b$ est approximativement $\epsvar/(N\sigma_x^2)$~: elle est
+inversement proportionnelle à $\sigma_x^2$. En passant de $\sigma_x^2 = 2$ à
+$0{,}2$, la variance est multipliée par $10$~; en passant à $20$, elle est
+divisée par $10$. L'absence de biais, elle, n'est pas affectée.
 \textbf{Interprétation.} Plus la variable explicative est dispersée, plus
 l'estimation de la pente est précise~: on dispose d'un «~bras de levier~» plus
 long pour identifier la droite. C'est le rapport signal sur bruit du chapitre~I.
@@ -459,68 +863,124 @@ aussi, en germe, le problème de la multicolinéarité (exercice~\ref{ex:multico
 
 \nouvelexercice\label{ex:mc-distribution} \textit{Exercice de simulation.}
 
-\smallskip
-
-La distribution de $\hat b - \frac12$ se concentre autour de zéro à mesure que
-$N$ croît~: l'intervalle dans lequel tombent les valeurs simulées se resserre, et
-à la limite toute la masse se retrouve concentrée au point $0$. Représentée telle
-quelle, cette distribution ne renseigne donc que sur la convergence.
+\methode Il s'agit de savoir \emph{quelle} loi on doit voir sur les
+histogrammes. Deux résultats du cours suffisent~: la variance de $\hat b$ est
+d'ordre $1/N$ (exercice précédent), et $\hat b$ est gaussien quand les erreurs
+le sont et que $x$ est déterministe.
 
 \smallskip
 
-En revanche, la distribution de
-$\sqrt N\left(\hat b-\frac12\right)$ est \emph{stable}~: les histogrammes
-obtenus pour $N=10,\,100,\,1000,\,10\,000$ se superposent, et convergent vers
-une loi normale centrée de variance $\epsvar/\sigma_x^2$. La normalisation par
-$\sqrt N$ est exactement celle qui compense la décroissance en $1/N$ de la
-variance~: elle rend visible la forme limite de la distribution.
+\textbf{Distribution de $\hat b-\frac12$.} D'après l'exercice précédent,
+$\hat b-\frac12$ est d'espérance nulle et de variance approximativement
+$\epsvar/(N\sigma_x^2)$, qui tend vers zéro. La distribution se concentre donc
+autour de zéro à mesure que $N$ croît~: l'intervalle dans lequel tombent les
+valeurs simulées se resserre, et à la limite toute la masse se retrouve
+concentrée au point $0$. Représentée telle quelle, cette distribution ne
+renseigne donc que sur la convergence.
+
+\smallskip
+
+\textbf{Distribution de $\sqrt N\left(\hat b-\frac12\right)$.} Multiplier une
+variable par $\sqrt N$ multiplie sa variance par $(\sqrt N)^2 = N$ (rappel~:
+$\mathbb V[aZ]=a^2\,\mathbb V[Z]$). Donc~:
+\[
+  \mathbb V\left[\sqrt N\left(\hat b-\tfrac12\right)\right]
+  = N\,\mathbb V\left[\hat b\right]
+  \simeq N\,\frac{\epsvar}{N\sigma_x^2} = \frac{\epsvar}{\sigma_x^2}
+\]
+qui ne dépend plus de $N$. La distribution renormalisée est donc
+\emph{stable}~: les histogrammes obtenus pour $N=10,\,100,\,1000,\,10\,000$ se
+superposent, et convergent vers une loi normale centrée de variance
+$\epsvar/\sigma_x^2$ (soit $1/2$ avec les valeurs de l'énoncé). La
+normalisation par $\sqrt N$ est exactement celle qui compense la décroissance en
+$1/N$ de la variance~: elle rend visible la forme limite de la distribution.
 
 \smallskip
 
 \textbf{Deux remarques.} \emph{(i)} Lorsque la variable explicative est
 déterministe et les erreurs gaussiennes, $\hat b$ est \emph{exactement} gaussien
-pour tout $N$ (c'est le théorème du cours sur la loi de $\hat{\mathbf b}$)~:
-l'histogramme est gaussien dès $N=10$. \emph{(ii)} Lorsque la variable
-explicative est stochastique, la loi exacte à distance finie n'est plus
-gaussienne, mais le théorème central limite rétablit la normalité
-asymptotique~: c'est ce que montre la superposition des histogrammes
-renormalisés. L'exercice~\ref{ex:tcl} reprend ce point avec des erreurs non gaussiennes.
+pour tout $N$ (c'est le théorème du cours sur la loi de $\hat{\mathbf b}$~:
+$\hat{\mathbf b}-\beta = (X'X)^{-1}X'\varepsilon$ est une combinaison linéaire
+déterministe d'erreurs gaussiennes)~: l'histogramme est gaussien dès $N=10$.
+\emph{(ii)} Lorsque la variable explicative est stochastique, $\hat b$ n'est
+gaussien que \emph{conditionnellement} aux $x$, avec une variance qui change
+d'un tirage à l'autre~: sa loi exacte est un mélange de lois normales, aux
+queues plus épaisses qu'une gaussienne (sensiblement pour $N=10$). Le théorème
+central limite rétablit la normalité asymptotique~: c'est ce que montre la
+superposition des histogrammes renormalisés. L'exercice~\ref{ex:tcl} reprend ce
+point avec des erreurs non gaussiennes.
 
 \nouvelexercice\label{ex:normale-bivariee}
 \setcounter{qnumber}{-1}
-On pose $z_i = (x_i-\mu_i)/\sigma_i$ pour $i=1,2$.
+On pose $z_i = (x_i-\mu_i)/\sigma_i$ pour $i=1,2$ (variables centrées
+réduites).
 
 \question Le paramètre $\rho$ est le coefficient de corrélation linéaire entre
-$X_1$ et $X_2$~: $\rho = \mathrm{cov}(X_1,X_2)/(\sigma_1\sigma_2)$. Il mesure
-l'intensité \emph{et} le sens de la dépendance linéaire. Dans le cas gaussien,
-et seulement dans ce cas, $\rho=0$ équivaut à l'indépendance.
+$X_1$ et $X_2$~: la covariance vaut $\rho\sigma_1\sigma_2$ (terme hors
+diagonale de la matrice de variance), donc
+$\rho = \mathrm{cov}(X_1,X_2)/(\sigma_1\sigma_2)$. Il est compris entre $-1$ et
+$1$ et mesure l'intensité \emph{et} le sens de la dépendance linéaire. Dans le
+cas gaussien, et seulement dans ce cas, $\rho=0$ équivaut à l'indépendance.
 
-\question La matrice de variance-covariance et son déterminant valent~:
-\[
-  \Sigma = \begin{pmatrix}\sigma_1^2 & \rho\sigma_1\sigma_2\\ \rho\sigma_1\sigma_2 & \sigma_2^2\end{pmatrix},
-  \qquad
-  \det\Sigma = \sigma_1^2\sigma_2^2\left(1-\rho^2\right)
-\]
+\question \textbf{Densité jointe.}
+\begin{rappel}
+  La densité d'un vecteur gaussien $X\sim\normal{\mu}{\Sigma}$ de dimension $p$
+  est
+  $f(x) = (2\pi)^{-p/2}\left(\det\Sigma\right)^{-1/2}
+  \exp\left\{-\frac12(x-\mu)'\Sigma^{-1}(x-\mu)\right\}$.
+  Pour $p=1$, on retrouve la densité usuelle
+  $\frac{1}{\sqrt{2\pi}\sigma}\exp\left\{-\frac{(x-\mu)^2}{2\sigma^2}\right\}$.
+\end{rappel}
+Il faut donc le déterminant et l'inverse de
+$\Sigma = \begin{pmatrix}\sigma_1^2 & \rho\sigma_1\sigma_2\\ \rho\sigma_1\sigma_2 & \sigma_2^2\end{pmatrix}$.
+Le déterminant vaut
+$\sigma_1^2\sigma_2^2-\rho^2\sigma_1^2\sigma_2^2 = \sigma_1^2\sigma_2^2\left(1-\rho^2\right)$,
+strictement positif puisque $0<\rho<1$. Pour l'inverse d'une matrice
+$2\times2$, on échange les termes diagonaux, on change le signe des termes hors
+diagonale et on divise par le déterminant~:
 \[
   \Sigma^{-1} = \frac{1}{\sigma_1^2\sigma_2^2(1-\rho^2)}
   \begin{pmatrix}\sigma_2^2 & -\rho\sigma_1\sigma_2\\ -\rho\sigma_1\sigma_2 & \sigma_1^2\end{pmatrix}
 \]
-La forme quadratique de l'exposant se développe en~:
+\emph{La forme quadratique.} Avec $u=(x_1-\mu_1,\,x_2-\mu_2)'$, on a
+$u'Su = S_{11}u_1^2 + 2S_{12}u_1u_2 + S_{22}u_2^2$ pour $S$ symétrique.
+Ici~:
 \[
-  Q = (x-\mu)'\Sigma^{-1}(x-\mu) = \frac{1}{1-\rho^2}\left( z_1^2 - 2\rho z_1z_2 + z_2^2 \right)
+  \begin{split}
+    Q &= (x-\mu)'\Sigma^{-1}(x-\mu)\\
+    &= \frac{\sigma_2^2(x_1-\mu_1)^2 - 2\rho\sigma_1\sigma_2(x_1-\mu_1)(x_2-\mu_2) + \sigma_1^2(x_2-\mu_2)^2}{\sigma_1^2\sigma_2^2(1-\rho^2)}\\
+    &= \frac{1}{1-\rho^2}\left( z_1^2 - 2\rho z_1z_2 + z_2^2 \right)
+  \end{split}
 \]
-d'où la densité jointe~:
+(on divise chaque terme du numérateur par $\sigma_1^2\sigma_2^2$~: par exemple
+$\sigma_2^2(x_1-\mu_1)^2/(\sigma_1^2\sigma_2^2) = z_1^2$). Avec
+$(2\pi)^{-1}\left(\det\Sigma\right)^{-1/2} = \frac{1}{2\pi\sigma_1\sigma_2\sqrt{1-\rho^2}}$,
+la densité jointe est~:
 \[
   f(x_1,x_2) = \frac{1}{2\pi\sigma_1\sigma_2\sqrt{1-\rho^2}}
   \exp\left\{-\frac{1}{2\left(1-\rho^2\right)}\left( z_1^2 - 2\rho z_1z_2 + z_2^2 \right)\right\}
 \]
 
-\question On complète le carré en $z_1$. En écrivant
-$z_1^2-2\rho z_1z_2+z_2^2 = \left(z_1-\rho z_2\right)^2 + \left(1-\rho^2\right)z_2^2$,
-l'exposant devient~:
+\question \textbf{Factorisation.}
+\begin{rappel}
+  Par définition, la densité conditionnelle est
+  $f_{X_1|X_2}(x_1|x_2) = f(x_1,x_2)/f_{X_2}(x_2)$, de sorte que
+  $f(x_1,x_2) = f_{X_1|X_2}(x_1|x_2)\times f_{X_2}(x_2)$. Pour identifier les
+  deux facteurs, il suffit d'écrire $f$ comme le produit d'une densité en $x_2$
+  seul et d'une fonction de $x_1$ qui, pour chaque $x_2$, intègre à $1$ en
+  $x_1$.
+\end{rappel}
+On «~complète le carré~» en $z_1$~: en développant,
+$\left(z_1-\rho z_2\right)^2 + \left(1-\rho^2\right)z_2^2
+= z_1^2 - 2\rho z_1z_2 + \rho^2z_2^2 + z_2^2 - \rho^2z_2^2
+= z_1^2-2\rho z_1z_2+z_2^2$. L'exposant devient donc~:
 \[
-  -\frac{\left(z_1-\rho z_2\right)^2}{2\left(1-\rho^2\right)} - \frac{z_2^2}{2}
+  -\frac{\left(z_1-\rho z_2\right)^2 + \left(1-\rho^2\right)z_2^2}{2\left(1-\rho^2\right)}
+  = -\frac{\left(z_1-\rho z_2\right)^2}{2\left(1-\rho^2\right)} - \frac{z_2^2}{2}
 \]
+On répartit la constante,
+$\frac{1}{2\pi\sigma_1\sigma_2\sqrt{1-\rho^2}}
+= \frac{1}{\sqrt{2\pi}\,\sigma_1\sqrt{1-\rho^2}}\times\frac{1}{\sqrt{2\pi}\,\sigma_2}$,
 et, comme $e^{A+B}=e^Ae^B$, la densité jointe se factorise~:
 \[
   f(x_1,x_2) =
@@ -528,13 +988,24 @@ et, comme $e^{A+B}=e^Ae^B$, la densité jointe se factorise~:
   \times
   \underbrace{\frac{1}{\sqrt{2\pi}\,\sigma_2}\exp\left\{-\frac{z_2^2}{2}\right\}}_{f_{X_2}(x_2)}
 \]
-Le second facteur est la densité d'une loi $\normal{\mu_2}{\sigma_2^2}$~: c'est
-bien la marginale de $X_2$. Le premier, qui intègre à $1$ en $x_1$, est donc la
-densité conditionnelle. En réécrivant
-$z_1-\rho z_2 = \frac{1}{\sigma_1}\left(x_1 - \mu_1 - \rho\frac{\sigma_1}{\sigma_2}(x_2-\mu_2)\right)$,
-on reconnaît une densité gaussienne. Les deux densités sont donc gaussiennes.
+Le second facteur est la densité d'une loi $\normal{\mu_2}{\sigma_2^2}$ (rappel
+de la question~1 avec $p=1$)~: c'est bien la marginale de $X_2$. Pour le
+premier, on réécrit
+\[
+  z_1-\rho z_2 = \frac{1}{\sigma_1}\left(x_1 - \mu_1 - \rho\frac{\sigma_1}{\sigma_2}(x_2-\mu_2)\right)
+\]
+donc
+\[
+  \frac{\left(z_1-\rho z_2\right)^2}{1-\rho^2}
+  = \frac{\left(x_1 - m(x_2)\right)^2}{\sigma_1^2\left(1-\rho^2\right)}
+\]
+avec $m(x_2) = \mu_1 + \rho\frac{\sigma_1}{\sigma_2}(x_2-\mu_2)$. On reconnaît,
+en $x_1$, la densité d'une loi normale d'espérance $m(x_2)$ et de variance
+$\sigma_1^2(1-\rho^2)$~: elle intègre à $1$ en $x_1$, c'est donc la densité
+conditionnelle. Les deux densités sont gaussiennes.
 
-\question De la forme obtenue à la question précédente~:
+\question \textbf{Moments conditionnels.} On les lit sur la densité
+conditionnelle obtenue à la question précédente~:
 \[
   \mathbb E\left[X_1|X_2=x_2\right] = \mu_1 + \rho\frac{\sigma_1}{\sigma_2}\left(x_2-\mu_2\right),
   \qquad
@@ -547,21 +1018,27 @@ $x_2$ (homoscédasticité) et est strictement inférieure à $\sigma_1^2$ dès q
 $\rho\neq0$~: conditionner, c'est-à-dire disposer de l'information $X_2=x_2$,
 réduit l'incertitude sur $X_1$, et d'autant plus que $|\rho|$ est grand.
 
-\question $X_1$ est une combinaison linéaire de deux gaussiennes
-indépendantes, donc gaussienne~:
+\question \textbf{Loi de $X_1 = a+bX_2+\varepsilon$.} Une combinaison linéaire
+de variables gaussiennes \emph{indépendantes} est gaussienne~; il suffit donc
+d'en calculer l'espérance et la variance. Par linéarité de l'espérance,
+$\mathbb E[X_1] = a + b\mu_2 + 0$. Pour la variance, la constante $a$ ne
+contribue pas, $\mathbb V[bX_2] = b^2\sigma_2^2$, et la variance d'une somme de
+variables indépendantes (donc non corrélées) est la somme des variances~:
 \[
   X_1 = a + bX_2 + \varepsilon \sim \normal{a+b\mu_2}{b^2\sigma_2^2+\epsvar}
 \]
 
-\question Conditionnellement à $X_2=x_2$, le terme $a+bx_2$ est déterministe et
-seul $\varepsilon$ reste aléatoire~:
+\question \textbf{Loi conditionnelle.} Conditionnellement à $X_2=x_2$, le terme
+$a+bx_2$ est une constante et seul $\varepsilon$ reste aléatoire~; comme
+$\varepsilon$ est indépendant de $X_2$, sa loi n'est pas modifiée par le
+conditionnement~:
+$X_1|X_2=x_2 \sim \normal{a+bx_2}{\epsvar}$, soit
 \[
-  X_1|X_2=x_2 \sim \normal{a+bx_2}{\epsvar}
-  \qquad\text{soit}\qquad
   f_{X_1|X_2}(x_1|x_2) = \frac{1}{\sqrt{2\pi}\,\sigma_{\varepsilon}}\exp\left\{-\frac{\left(x_1-a-bx_2\right)^2}{2\epsvar}\right\}
 \]
-En identifiant avec la question (3), on retrouve
-$b = \rho\sigma_1/\sigma_2$, $a = \mu_1-b\mu_2$ et
+En identifiant avec la question (3) (même espérance conditionnelle pour tout
+$x_2$, donc même pente et même ordonnée à l'origine, et même variance), on
+retrouve $b = \rho\sigma_1/\sigma_2$, $a = \mu_1-b\mu_2$ et
 $\epsvar = \sigma_1^2(1-\rho^2)$~: le modèle de régression linéaire simple
 \emph{est} la loi conditionnelle du couple gaussien. Les deux points de vue
 coïncident.
@@ -569,15 +1046,17 @@ coïncident.
 \question \textbf{Galton et la régression vers la moyenne.} Notons $X_2$ la
 taille des parents et $X_1$ celle des enfants. Si la distribution des tailles
 est stationnaire d'une génération à l'autre, alors $\mu_1=\mu_2=\mu$ et
-$\sigma_1=\sigma_2$. La question (3) donne alors~:
+$\sigma_1=\sigma_2$, donc $\sigma_1/\sigma_2=1$. La question (3) donne alors~:
 \[
   \mathbb E\left[X_1|X_2=x_2\right] = \mu + \rho\left(x_2-\mu\right) = (1-\rho)\mu + \rho\,x_2
 \]
 L'espérance de la taille de l'enfant est une moyenne pondérée de la taille des
 parents et de la moyenne de la population, les poids étant $\rho$ et $1-\rho$.
 Comme $0<\rho<1$, l'enfant de parents très grands ($x_2>\mu$) est \emph{en
-moyenne} plus petit que ses parents, mais reste plus grand que la moyenne~; et
-symétriquement pour des parents très petits.
+moyenne} plus petit que ses parents, mais reste plus grand que la moyenne~: en
+effet $\mathbb E[X_1|X_2=x_2]-\mu = \rho(x_2-\mu)$ est du même signe que
+$x_2-\mu$ mais plus petit en valeur absolue. Symétriquement pour des parents
+très petits.
 
 \smallskip
 
@@ -586,68 +1065,152 @@ médiocrité~»~: le phénomène est un pur artefact statistique de la corrélat
 imparfaite. Dès que $\rho<1$, l'espérance conditionnelle est nécessairement plus
 proche de la moyenne que la valeur conditionnante. Le raisonnement est d'ailleurs
 symétrique --- les parents d'enfants très grands sont eux aussi, en moyenne,
-plus petits que leurs enfants --- ce qui interdit toute lecture causale. C'est de
-cette étude que le mot «~régression~» est resté attaché à la méthode.
+plus petits que leurs enfants --- ce qui interdit toute lecture causale. Et la
+dispersion des tailles ne diminue pas pour autant d'une génération à l'autre~:
+la question (4) montre que la variance $\rho^2\sigma_2^2 + \sigma_1^2(1-\rho^2)$
+de $X_1$ reste égale à $\sigma^2$, la régression vers la moyenne étant
+compensée par la variance conditionnelle. C'est de cette étude que le mot
+«~régression~» est resté attaché à la méthode.
 
 \nouvelexercice\label{ex:r2}
 
-\question La première équation normale donne $\sum_t\hat\epsilon_t = 0$
-(exercice~\ref{ex:mco-matriciel}), donc $\sum_t \hat y_t = \sum_t y_t$ et $\bar{\hat y} = \bar y$. En
-écrivant $y_t-\bar y = (\hat y_t-\bar y) + \hat\epsilon_t$ et en élevant au
-carré~:
-\[
-  SST = \sum_t (\hat y_t-\bar y)^2 + 2\sum_t(\hat y_t-\bar y)\hat\epsilon_t + \sum_t\hat\epsilon_t^{\,2}
-\]
-Le double produit est nul~:
-$\sum_t \hat y_t\hat\epsilon_t = (X\hat{\mathbf b})'\hat\epsilon = \hat{\mathbf b}'\underbrace{X'\hat\epsilon}_{=0} = 0$
-et $\bar y\sum_t\hat\epsilon_t = 0$. D'où $SST = SSR+SSE$. \textbf{La constante
-intervient deux fois}~: pour garantir $\sum_t\hat\epsilon_t=0$ (donc
-$\bar{\hat y}=\bar y$) et pour annuler le second terme du double produit.
+\methode Tout l'exercice repose sur deux propriétés des résidus des MCO, qui
+découlent des équations normales $X'\hat\epsilon = 0$~: (i) si $X$ contient une
+constante, les résidus sont de somme nulle~; (ii) les résidus sont orthogonaux
+à la prédiction. On les établit d'abord, puis on développe les carrés.
 
-\question $R^2 = 1-SSE/SST = (SST-SSE)/SST = SSR/SST$. Comme $SSR\geq0$ et
-$SSE\geq0$ et que $SST = SSR+SSE$, on a $0\leq SSR\leq SST$, d'où
-$0\leq R^2\leq 1$.
+\begin{rappel}
+  \textbf{Équations normales.} La condition du premier ordre des MCO s'écrit
+  $X'X\hat{\mathbf b} = X'\mathbf y$, soit
+  $X'(\mathbf y - X\hat{\mathbf b}) = X'\hat\epsilon = 0$. La ligne $k$ de ce
+  système est $\sum_t x_{k,t}\,\hat\epsilon_t = 0$~: les résidus sont
+  orthogonaux à \emph{chaque} colonne de $X$. Si la première colonne est un
+  vecteur de uns, la première ligne donne $\sum_t\hat\epsilon_t = 0$.
+\end{rappel}
 
-\question En utilisant $y_t-\bar y = (\hat y_t-\bar y)+\hat\epsilon_t$ et
-l'orthogonalité~:
+\question \textbf{Moyenne de la prédiction.} Par définition des résidus,
+$y_t = \hat y_t + \hat\epsilon_t$. En sommant sur $t$ et en utilisant
+$\sum_t\hat\epsilon_t=0$ (constante dans le modèle)~:
 \[
-  \sum_t (y_t-\bar y)(\hat y_t-\bar y) = \sum_t (\hat y_t-\bar y)^2 = SSR
+  \sum_t y_t = \sum_t\hat y_t + \underbrace{\sum_t\hat\epsilon_t}_{=0}
+  \quad\Longrightarrow\quad
+  \bar{\hat y} = \bar y
 \]
-donc~:
+\textbf{Décomposition.} On écrit
+$y_t-\bar y = (\hat y_t-\bar y) + \hat\epsilon_t$, on élève au carré et on
+somme~:
 \[
-  \mathrm{corr}\left(\mathbf y,\hat{\mathbf y}\right)^2
-  = \frac{\left(\sum_t (y_t-\bar y)(\hat y_t-\bar y)\right)^2}{\sum_t (y_t-\bar y)^2\sum_t(\hat y_t-\bar y)^2}
-  = \frac{SSR^2}{SST\cdot SSR} = \frac{SSR}{SST} = R^2
+  SST = \underbrace{\sum_t (\hat y_t-\bar y)^2}_{SSR}
+  + 2\sum_t(\hat y_t-\bar y)\hat\epsilon_t
+  + \underbrace{\sum_t\hat\epsilon_t^{\,2}}_{SSE}
 \]
-Le coefficient de détermination est donc le carré de la corrélation entre la
-variable expliquée et sa prédiction.
+Il reste à montrer que le double produit est nul. On le sépare en deux~:
+\[
+  \sum_t(\hat y_t-\bar y)\hat\epsilon_t = \sum_t\hat y_t\hat\epsilon_t - \bar y\sum_t\hat\epsilon_t
+\]
+Le second terme est nul car $\sum_t\hat\epsilon_t=0$. Pour le premier, on passe
+en écriture matricielle (une somme de produits terme à terme est un produit
+scalaire)~:
+\[
+  \sum_t \hat y_t\hat\epsilon_t = \hat{\mathbf y}'\hat\epsilon
+  = (X\hat{\mathbf b})'\hat\epsilon = \hat{\mathbf b}'\underbrace{X'\hat\epsilon}_{=0} = 0
+\]
+en utilisant $(AB)'=B'A'$ et les équations normales. D'où $SST = SSR+SSE$.
+
+\textbf{La constante intervient deux fois}~: pour garantir
+$\sum_t\hat\epsilon_t=0$ (donc $\bar{\hat y}=\bar y$, ce qui permet de centrer
+$\hat y_t$ sur $\bar y$) et pour annuler le terme $\bar y\sum_t\hat\epsilon_t$
+du double produit. L'orthogonalité $\hat{\mathbf y}'\hat\epsilon=0$, elle, ne
+demande pas de constante.
+
+\question On part de la définition et on utilise la question~1~:
+\[
+  R^2 = 1-\frac{SSE}{SST} = \frac{SST-SSE}{SST} = \frac{SSR}{SST}
+\]
+Les trois sommes de carrés sont positives ou nulles, et $SST=SSR+SSE$ entraîne
+$SSR\leq SST$ (puisque $SSE\geq 0$). Donc $0\leq SSR/SST\leq 1$, c'est-à-dire
+$0\leq R^2\leq 1$ (en supposant $SST>0$, c'est-à-dire que les $y_t$ ne sont pas
+tous égaux).
+
+\question \textbf{Corrélation entre $\mathbf y$ et $\hat{\mathbf y}$.} Le
+coefficient de corrélation empirique est
+\[
+  \mathrm{corr}\left(\mathbf y,\hat{\mathbf y}\right)
+  = \frac{\sum_t (y_t-\bar y)(\hat y_t-\bar{\hat y})}{\sqrt{\sum_t (y_t-\bar y)^2}\sqrt{\sum_t(\hat y_t-\bar{\hat y})^2}}
+\]
+Comme $\bar{\hat y}=\bar y$ (question~1), on peut remplacer $\bar{\hat y}$ par
+$\bar y$ partout. Le numérateur se calcule avec la même décomposition qu'à la
+question~1~:
+\[
+  \sum_t (y_t-\bar y)(\hat y_t-\bar y)
+  = \sum_t \left[(\hat y_t-\bar y)+\hat\epsilon_t\right](\hat y_t-\bar y)
+  = SSR + \underbrace{\sum_t \hat\epsilon_t(\hat y_t-\bar y)}_{=0\ \text{(question 1)}}
+  = SSR
+\]
+Le dénominateur vaut $\sqrt{SST}\sqrt{SSR}$. Donc
+\[
+  \mathrm{corr}\left(\mathbf y,\hat{\mathbf y}\right)
+  = \frac{SSR}{\sqrt{SST\cdot SSR}} = \sqrt{\frac{SSR}{SST}} = \sqrt{R^2}
+\]
+La corrélation est positive (le numérateur $SSR$ l'est)~: le coefficient de
+détermination est le carré de la corrélation entre la variable expliquée et sa
+prédiction.
 
 \question Notons $SSE_K$ le minimum de la somme des carrés des résidus avec $K$
-explicatives, et $SSE_{K+1}$ celui obtenu en ajoutant une variable. L'espace des
-combinaisons linéaires engendré par $K+1$ colonnes \emph{contient} celui
-engendré par les $K$ premières~: le minimum sur le plus grand ensemble ne peut
-pas être plus élevé, donc $SSE_{K+1}\leq SSE_K$. Comme $SST$ ne dépend pas du
-modèle, $R^2$ ne peut pas diminuer. \textbf{Conséquence pratique}~: le $R^2$ ne
-peut pas servir à choisir entre deux modèles emboîtés, puisqu'il désigne
+explicatives, et $SSE_{K+1}$ celui obtenu en ajoutant une variable. Soit
+$\hat{\mathbf b}_K$ la solution du petit modèle. Le vecteur
+$(\hat{\mathbf b}_K', 0)'$ (même coefficients, et $0$ pour la nouvelle
+variable) est un candidat \emph{admissible} du grand problème, et il produit
+exactement les mêmes résidus, donc la même somme $SSE_K$. Le minimum du grand
+problème est inférieur ou égal à la valeur atteinte par n'importe quel
+candidat, en particulier celui-ci~:
+\[
+  SSE_{K+1} \leq SSE_K
+\]
+Comme $SST$ ne dépend pas des explicatives (seulement des $y_t$),
+$R^2 = 1-SSE/SST$ ne peut pas diminuer. \textbf{Conséquence pratique}~: le $R^2$
+ne peut pas servir à choisir entre deux modèles emboîtés, puisqu'il désigne
 toujours le plus grand.
 
-\question Comme $K\geq1$, on a $\frac{T-1}{T-K}\geq 1$, donc
-$(1-R^2)\frac{T-1}{T-K}\geq 1-R^2$ et $\bar R^2\leq R^2$. Le $\bar R^2$ devient
-négatif dès que $R^2 < \frac{K-1}{T-1}$, c'est-à-dire lorsque le modèle explique
-moins qu'un modèle réduit à la constante, compte tenu du nombre de paramètres.
+\question \textbf{$\bar R^2\leq R^2$.} Comme $K\geq1$, on a $T-K\leq T-1$, donc
+$\frac{T-1}{T-K}\geq 1$. En multipliant par $1-R^2\geq0$~:
+\[
+  (1-R^2)\frac{T-1}{T-K}\geq 1-R^2
+  \quad\Longrightarrow\quad
+  \bar R^2 = 1-(1-R^2)\frac{T-1}{T-K}\leq 1-(1-R^2) = R^2
+\]
+\textbf{$\bar R^2$ peut être négatif.} On résout $\bar R^2<0$~:
+\[
+  \begin{split}
+    \bar R^2<0
+    &\iff (1-R^2)\frac{T-1}{T-K}>1
+    \iff (1-R^2)(T-1) > T-K\\
+    &\iff R^2(T-1) < K-1
+    \iff R^2 < \frac{K-1}{T-1}
+  \end{split}
+\]
+Cela arrive dès que le modèle explique moins qu'un modèle réduit à la
+constante, compte tenu du nombre de paramètres. Par exemple, avec $T=21$ et
+$K=3$, il suffit que $R^2<0{,}1$.
+
 \textbf{Ce qu'il corrige}~: ajouter une variable fait mécaniquement croître
-$R^2$ (question 4) mais aussi le facteur de pénalité $\frac{T-1}{T-K}$~; le
+$R^2$ (question~4) mais aussi le facteur de pénalité $\frac{T-1}{T-K}$~; le
 $\bar R^2$ n'augmente donc que si le gain d'ajustement compense le paramètre
 consommé.
 
-\question Sans constante, la première équation normale disparaît~:
-$\sum_t\hat\epsilon_t\neq0$ en général, donc $\bar{\hat y}\neq\bar y$ et le
-double produit de la question (1) ne s'annule plus. La décomposition
-$SST = SSR+SSE$ est fausse. Il en résulte que $1-SSE/SST$ et $SSR/SST$ ne
-coïncident plus, et que le premier peut devenir \emph{négatif} (rien ne borne
-$SSE$ par $SST$). Le $R^2$ perd alors toute interprétation en «~part de variance
-expliquée~», et les $R^2$ de deux modèles dont l'un a une constante et l'autre
-non ne sont pas comparables.
+\question Sans constante, la première équation normale disparaît~: les résidus
+restent orthogonaux aux colonnes de $X$, mais aucune de ces colonnes n'est le
+vecteur de uns, donc $\sum_t\hat\epsilon_t\neq0$ en général. Il s'ensuit que
+$\bar{\hat y}\neq\bar y$ et que le terme $\bar y\sum_t\hat\epsilon_t$ du double
+produit de la question~1 ne s'annule plus~: la décomposition
+$SST = SSR+SSE$ est fausse.
+
+Il en résulte que $1-SSE/SST$ et $SSR/SST$ ne coïncident plus, et que le premier
+peut devenir \emph{négatif}~: rien ne garantit plus $SSE\leq SST$, puisque le
+modèle sans constante ne peut même pas reproduire la moyenne $\bar y$. Le $R^2$
+perd alors toute interprétation en «~part de variance expliquée~», et les $R^2$
+de deux modèles dont l'un a une constante et l'autre non ne sont pas
+comparables.
 
 \question Les quatre jeux d'Anscombe partagent moyennes, variances, corrélation,
 droite de régression et $R^2$, alors que le premier est linéaire avec bruit, le
@@ -655,110 +1218,269 @@ deuxième parfaitement quadratique, le troisième linéaire avec un point aberra
 et le quatrième entièrement déterminé par un unique point à fort levier.
 \textbf{Conclusion}~: le $R^2$ résume la qualité de l'ajustement \emph{linéaire}
 en un seul nombre et ne dit rien de la validité de la spécification. Il ne
-dispense ni de tracer les résidus, ni d'examiner les points influents.
+dispense ni de tracer les résidus, ni d'examiner les points influents
+(exercice~\ref{ex:leave-one-out}).
 
 \nouvelexercice\label{ex:s2}
 
-\question En substituant le DGP dans $\hat\epsilon = M\mathbf y$ et en utilisant
-$MX=0$ (exercice~\ref{ex:fwl})~:
+\methode On exprime tout en fonction du vecteur des erreurs $\varepsilon$~: les
+résidus sont $M\varepsilon$, la somme des carrés des résidus est la forme
+quadratique $\varepsilon'M\varepsilon$, et l'estimateur est
+$\beta+B\varepsilon$. Les propriétés de $s^2$ découlent alors de celles de la
+matrice $M$ et de la normalité de $\varepsilon$.
+
+\question \textbf{Résidus et erreurs.} Les résidus sont
+$\hat\epsilon = \mathbf y - X\hat{\mathbf b} = \mathbf y - X(X'X)^{-1}X'\mathbf y = M\mathbf y$.
+On vérifie d'abord que $MX=0$~:
+\[
+  MX = X - X(X'X)^{-1}X'X = X - X = 0
+\]
+En substituant le DGP~:
 \[
   \hat\epsilon = M\left(X\beta+\varepsilon\right) = \underbrace{MX}_{=0}\beta + M\varepsilon = M\varepsilon
 \]
-$M$ est symétrique et idempotente. Sa trace vaut~:
-\[
-  \trace(M) = \trace(I_T) - \tracarg{X(X'X)^{-1}X'} = T - \tracarg{(X'X)^{-1}X'X} = T-\trace(I_K) = T-K
-\]
-en utilisant $\trace(AB)=\trace(BA)$. Pour une matrice idempotente, trace et
-rang coïncident~: $\mathrm{rang}(M)=T-K$.
+\textbf{Symétrie.} $(X(X'X)^{-1}X')' = X\left((X'X)^{-1}\right)'X' = X(X'X)^{-1}X'$,
+car l'inverse d'une matrice symétrique est symétrique. Donc $M'=M$.
 
-\question Comme $M$ est symétrique idempotente,
-$SSE = \hat\epsilon'\hat\epsilon = \varepsilon'M'M\varepsilon = \varepsilon'M\varepsilon$.
-Donc~:
+\textbf{Idempotence.} En développant, et en notant $P=X(X'X)^{-1}X'$~:
+\[
+  PP = X(X'X)^{-1}\underbrace{X'X(X'X)^{-1}}_{=I_K}X' = P
+\]
+puis
+\[
+  MM = (I-P)(I-P) = I - 2P + PP = I-P = M
+\]
+\textbf{Trace.}
+\begin{rappel}
+  La trace est linéaire et vérifie $\tracarg{AB}=\tracarg{BA}$ dès que les deux
+  produits sont définis, même si $A$ et $B$ ne sont pas carrées.
+\end{rappel}
+On applique cette règle avec $A=X$ (de taille $T\times K$) et
+$B=(X'X)^{-1}X'$ (de taille $K\times T$)~: le produit $AB$ est $T\times T$, le
+produit $BA$ est seulement $K\times K$~:
+\[
+  \begin{split}
+    \trace(M) &= \trace(I_T) - \tracarg{X(X'X)^{-1}X'}\\
+    &= T - \tracarg{(X'X)^{-1}X'X} = T-\trace(I_K) = T-K
+  \end{split}
+\]
+Pour une matrice idempotente, trace et rang coïncident (ses valeurs propres
+valent $0$ ou $1$)~: $\mathrm{rang}(M)=T-K$.
+
+\question \textbf{Espérance de $SSE$.} Comme $M$ est symétrique idempotente,
+\[
+  SSE = \hat\epsilon'\hat\epsilon = (M\varepsilon)'(M\varepsilon) = \varepsilon'M'M\varepsilon = \varepsilon'M\varepsilon
+\]
+On applique l'indication de l'énoncé avec $A=M$, déterministe car $X$ l'est~:
+\begin{rappel}
+  D'où vient $\mathbb E[\varepsilon'A\varepsilon] = \tracarg{A\,\mathbb V[\varepsilon]}$~?
+  Un scalaire est sa propre trace, la trace est invariante par permutation
+  circulaire, et l'espérance passe à l'intérieur de la trace (les deux sont
+  linéaires)~: $\mathbb E[\varepsilon'A\varepsilon] = \mathbb E[\tracarg{A\varepsilon\varepsilon'}] = \tracarg{A\,\mathbb E[\varepsilon\varepsilon']}$,
+  et $\mathbb E[\varepsilon\varepsilon'] = \mathbb V[\varepsilon]$ quand
+  $\mathbb E[\varepsilon]=0$.
+\end{rappel}
 \[
   \mathbb E\left[SSE\right] = \tracarg{M\,\mathbb V[\varepsilon]} = \tracarg{M\,\epsvar I_T} = \epsvar\trace(M) = \epsvar(T-K)
 \]
 d'où $\mathbb E[s^2] = \mathbb E[SSE]/(T-K) = \epsvar$~: l'estimateur $s^2$ est
-sans biais. \textbf{Remarque.} La division par $T-K$ et non par $T$ s'interprète
-ainsi~: les résidus estimés vivent dans un sous-espace de dimension $T-K$, les
-$K$ équations normales ayant consommé $K$ degrés de liberté.
+sans biais. Ce résultat n'utilise pas la normalité, seulement
+$\mathbb E[\varepsilon]=0$ et $\mathbb V[\varepsilon]=\epsvar I_T$.
 
-\question $M$ étant symétrique idempotente de trace $T-K$~:
+\textbf{Remarque.} La division par $T-K$ et non par $T$ s'interprète ainsi~:
+les résidus vérifient les $K$ équations normales $X'\hat\epsilon=0$, ils vivent
+donc dans un sous-espace de dimension $T-K$~; les $K$ paramètres estimés ont
+«~consommé~» $K$ degrés de liberté.
+
+\question \textbf{Loi de $(T-K)s^2/\epsvar$.} Par définition de $s^2$,
+$(T-K)s^2 = SSE = \varepsilon'M\varepsilon$. Le vecteur
+$\varepsilon/\sigma_\varepsilon$ est gaussien centré réduit, et $M$ est
+symétrique idempotente de trace $T-K$, donc d'après le résultat admis par
+l'énoncé~:
 \[
   \frac{(T-K)s^2}{\epsvar} = \frac{\varepsilon'M\varepsilon}{\epsvar} \sim \chi^2(T-K)
 \]
+\begin{rappel}
+  \textbf{Pourquoi ce résultat est vrai.} La loi $\chi^2(k)$ est celle d'une
+  somme de $k$ carrés de lois normales centrées réduites indépendantes. Une
+  matrice symétrique idempotente $M$ de rang $k$ se diagonalise en
+  $M=Q\,\mathrm{diag}(1,\dots,1,0,\dots,0)\,Q'$ avec $Q$ orthogonale et $k$
+  valeurs propres égales à $1$. En posant $\mathbf u = Q'\varepsilon/\sigma_\varepsilon$,
+  qui est encore $\normal{0}{I_T}$ (car $Q'Q=I_T$), on obtient
+  $\varepsilon'M\varepsilon/\epsvar = \sum_{j=1}^k u_j^2$, somme de $k$ carrés
+  de normales indépendantes.
+\end{rappel}
 
-\question La variance d'une loi du khi-deux à $k$ degrés de liberté vaut $2k$,
-donc $\mathbb V\left[(T-K)s^2/\epsvar\right] = 2(T-K)$, soit~:
+\question \textbf{Variance de $s^2$.} Si $U\sim\chi^2(k)$, alors
+$\mathbb V[U]=2k$. (En effet, $U=\sum_{j=1}^k Z_j^2$ avec des $Z_j$
+indépendantes $\normal{0}{1}$, et
+$\mathbb V[Z_j^2] = \mathbb E[Z_j^4]-\left(\mathbb E[Z_j^2]\right)^2 = 3-1 = 2$~;
+les variances s'additionnent par indépendance.) Donc
+$\mathbb V\left[(T-K)s^2/\epsvar\right] = 2(T-K)$. Comme
+$s^2 = \frac{\epsvar}{T-K}\times\frac{(T-K)s^2}{\epsvar}$ et que
+$\mathbb V[aU]=a^2\mathbb V[U]$~:
 \[
-  \mathbb V\left[s^2\right] = \frac{2\sigma_{\varepsilon}^4}{T-K}
+  \mathbb V\left[s^2\right] = \left(\frac{\epsvar}{T-K}\right)^2 2(T-K) = \frac{2\sigma_{\varepsilon}^4}{T-K}
 \]
 
-\question On a $\hat{\mathbf b}-\beta = (X'X)^{-1}X'\varepsilon = B\varepsilon$
-avec $B = (X'X)^{-1}X'$, et $SSE = \varepsilon'M\varepsilon$. Or~:
+\question \textbf{Indépendance de $\hat{\mathbf b}$ et $s^2$.} On écrit
+l'estimateur en fonction des erreurs~:
+$\hat{\mathbf b} = \beta + (X'X)^{-1}X'\varepsilon = \beta + B\varepsilon$
+avec $B = (X'X)^{-1}X'$, et $SSE = \varepsilon'M\varepsilon$. On vérifie la
+condition de l'énoncé~:
 \[
-  BM = (X'X)^{-1}X'M = (X'X)^{-1}\left(MX\right)' = 0
+  BM = (X'X)^{-1}X'M = (X'X)^{-1}X'M' = (X'X)^{-1}\left(MX\right)' = 0
 \]
-puisque $M$ est symétrique et $MX=0$. Pour un vecteur gaussien, $B\varepsilon$
-et $\varepsilon'M\varepsilon$ sont donc indépendants. Comme $s^2$ est fonction
-de $SSE$ seul, $\hat{\mathbf b}$ et $s^2$ sont indépendants.
+en utilisant $M'=M$, puis $(MX)' = X'M'$ et $MX=0$ (question~1). Donc
+$B\varepsilon$ et $\varepsilon'M\varepsilon$ sont indépendants. Comme
+$\hat{\mathbf b}$ est fonction de $B\varepsilon$ seul et $s^2$ de
+$\varepsilon'M\varepsilon$ seul, $\hat{\mathbf b}$ et $s^2$ sont indépendants.
+\begin{rappel}
+  \textbf{Intuition du résultat admis.} $B\varepsilon$ et $M\varepsilon$ sont
+  deux transformations linéaires du même vecteur gaussien~: ils sont
+  conjointement gaussiens, de covariance
+  $\mathbb E[B\varepsilon\varepsilon'M'] = \epsvar BM' = \epsvar BM = 0$. Pour
+  des vecteurs \emph{conjointement gaussiens}, covariance nulle équivaut à
+  indépendance. Et $\varepsilon'M\varepsilon = (M\varepsilon)'(M\varepsilon)$
+  est une fonction de $M\varepsilon$ seul.
+\end{rappel}
 
-\question Une loi de Student à $k$ degrés de liberté est le rapport
-$Z/\sqrt{U/k}$ où $Z\sim\normal{0}{1}$, $U\sim\chi^2(k)$ et $Z\perp U$. Or~:
+\question \textbf{Loi de la statistique de Student.} Une loi de Student à $k$
+degrés de liberté est la loi du rapport $Z/\sqrt{U/k}$ où $Z\sim\normal{0}{1}$,
+$U\sim\chi^2(k)$ et $Z$ et $U$ sont indépendantes.
+
+\emph{Le numérateur.} Sous les conditions idéales,
+$\hat{\mathbf b}\sim\normal{\beta}{\epsvar(X'X)^{-1}}$ (transformation linéaire
+d'un vecteur gaussien). Sa $i$-ème composante est donc gaussienne de variance
+$\epsvar\left[(X'X)^{-1}\right]_{ii}$, et en centrant-réduisant~:
 \[
-  \frac{\hat{\mathbf b}_i-\beta_i}{\sqrt{\epsvar\left[(X'X)^{-1}\right]_{ii}}}\sim\normal{0}{1},
-  \qquad
-  \frac{(T-K)s^2}{\epsvar}\sim\chi^2(T-K)
+  Z = \frac{\hat{\mathbf b}_i-\beta_i}{\sqrt{\epsvar\left[(X'X)^{-1}\right]_{ii}}}\sim\normal{0}{1}
 \]
-et ces deux quantités sont indépendantes par la question (5). En formant le
-rapport, $\epsvar$ disparaît~:
+\emph{Le dénominateur.} $U = (T-K)s^2/\epsvar\sim\chi^2(T-K)$ (question~3),
+et $U$ est indépendante de $Z$ (question~5).
+
+\emph{Le rapport.} En formant $Z/\sqrt{U/(T-K)}$, le facteur $\epsvar$ se
+simplifie~:
 \[
-  t = \frac{\hat{\mathbf b}_i-\beta_i}{\sqrt{s^2\left[(X'X)^{-1}\right]_{ii}}} \sim t(T-K)
+  \frac{Z}{\sqrt{U/(T-K)}}
+  = \frac{\hat{\mathbf b}_i-\beta_i}{\sqrt{\epsvar\left[(X'X)^{-1}\right]_{ii}}}
+    \times\sqrt{\frac{\epsvar}{s^2}}
+  = \frac{\hat{\mathbf b}_i-\beta_i}{\sqrt{s^2\left[(X'X)^{-1}\right]_{ii}}} \sim t(T-K)
 \]
 C'est précisément parce que $\epsvar$ est inconnu et remplacé par $s^2$ que la
-loi n'est pas normale mais de Student.
+loi n'est pas normale mais de Student~: on paie l'estimation de $\epsvar$ par
+des queues de distribution plus épaisses.
 
-\question $s^2$ est sans biais et
+\question \textbf{Convergence de $s^2$.} $s^2$ est sans biais (question~2) et
 $\mathbb V[s^2] = 2\sigma_{\varepsilon}^4/(T-K)\rightarrow0$ lorsque
-$T\rightarrow\infty$ ($K$ fixe). L'erreur quadratique moyenne tend donc vers
-zéro. Or un estimateur sans biais dont la variance tend vers zéro se concentre
-nécessairement autour de sa cible~: $s^2\plimT\epsvar$. (C'est l'inégalité de
-Bienaymé-Tchebychev~: la probabilité de s'écarter de $\epsvar$ de plus de
-$\delta$ est majorée par $\mathbb V[s^2]/\delta^2$, qui tend vers zéro.)
+$T\rightarrow\infty$ ($K$ fixe).
+\begin{rappel}
+  Inégalité de Bienaymé-Tchebychev~: pour tout $\delta>0$,
+  $\mathbb P\left(|Z-\mathbb E[Z]|>\delta\right)\leq \mathbb V[Z]/\delta^2$.
+  Un estimateur sans biais dont la variance tend vers zéro converge donc en
+  probabilité vers sa cible.
+\end{rappel}
+Avec $Z=s^2$, $\mathbb P\left(|s^2-\epsvar|>\delta\right)\leq 2\sigma_\varepsilon^4/\left((T-K)\delta^2\right)\rightarrow0$,
+c'est-à-dire $s^2\plimT\epsvar$. (Sans l'hypothèse de normalité, le résultat
+reste vrai sous des conditions de moments, par la loi des grands nombres.)
 
 \nouvelexercice\label{ex:vraisemblance}
 
-\question Sous $\varepsilon\sim\normal{0}{\epsvar I_T}$, le vecteur $\mathbf y$
-est gaussien d'espérance $X\beta$ et de variance $\epsvar I_T$~:
+\methode La vraisemblance est la densité jointe de l'échantillon, vue comme une
+fonction des paramètres. On la maximise en annulant les dérivées de son
+logarithme (plus simple à dériver qu'un produit), puis on caractérise la
+précision par la matrice d'information, construite à partir des dérivées
+secondes.
+
+\question \textbf{Vraisemblance.} Sous
+$\varepsilon\sim\normal{0}{\epsvar I_T}$, les $\varepsilon_t$ sont gaussiennes
+non corrélées, donc indépendantes (pour des variables conjointement gaussiennes,
+non-corrélation et indépendance coïncident). Les $y_t = \mathbf x_t'\beta+\varepsilon_t$
+sont donc indépendants, de loi $\normal{\mathbf x_t'\beta}{\epsvar}$, et la
+densité jointe est le produit des densités~:
+\[
+  L\left(\beta,\epsvar;\mathbf y\right)
+  = \prod_{t=1}^T \frac{1}{\sqrt{2\pi\epsvar}}\exp\left\{-\frac{\left(y_t-\mathbf x_t'\beta\right)^2}{2\epsvar}\right\}
+\]
+Le produit des exponentielles est l'exponentielle de la somme, et la somme des
+carrés s'écrit matriciellement
+$\sum_t (y_t-\mathbf x_t'\beta)^2 = (\mathbf y-X\beta)'(\mathbf y-X\beta)$~:
 \[
   L\left(\beta,\epsvar;\mathbf y\right)
   = \left(2\pi\epsvar\right)^{-T/2}\exp\left\{-\frac{\left(\mathbf y-X\beta\right)'\left(\mathbf y-X\beta\right)}{2\epsvar}\right\}
 \]
+En prenant le logarithme ($\log$ d'un produit = somme des $\log$)~:
 \[
   \ell\left(\beta,\epsvar;\mathbf y\right)
   = -\frac{T}{2}\log(2\pi) - \frac{T}{2}\log\epsvar - \frac{1}{2\epsvar}\left(\mathbf y-X\beta\right)'\left(\mathbf y-X\beta\right)
 \]
 
-\question Pour $\epsvar$ fixé, maximiser $\ell$ en $\beta$ revient à
-\emph{minimiser} $(\mathbf y-X\beta)'(\mathbf y-X\beta)$~: c'est exactement le
-programme des MCO. D'où $\hat\beta_{\textsc{mv}} = (X'X)^{-1}X'\mathbf y = \hat{\mathbf b}$.
-Puis~:
+\question \textbf{Estimateur de $\beta$.} Seul le dernier terme de $\ell$
+dépend de $\beta$, et il est précédé du signe moins et du facteur positif
+$1/(2\epsvar)$. Pour tout $\epsvar$ fixé, maximiser $\ell$ en $\beta$ revient
+donc à \emph{minimiser} $(\mathbf y-X\beta)'(\mathbf y-X\beta)$~: c'est
+exactement le programme des MCO, et la solution ne dépend pas de $\epsvar$~:
+\[
+  \hat\beta_{\textsc{mv}} = (X'X)^{-1}X'\mathbf y = \hat{\mathbf b}
+\]
+\textbf{Estimateur de $\epsvar$.} On dérive $\ell$ par rapport à $\epsvar$,
+traité comme une variable à part entière (on dérive par rapport à la variance,
+pas à l'écart-type), en évaluant en $\beta=\hat{\mathbf b}$, ce qui fait
+apparaître $SSE = (\mathbf y-X\hat{\mathbf b})'(\mathbf y-X\hat{\mathbf b})$~:
 \[
   \frac{\partial\ell}{\partial\epsvar} = -\frac{T}{2\epsvar} + \frac{SSE}{2\sigma_{\varepsilon}^4} = 0
   \quad\Longleftrightarrow\quad
   \hat\sigma^2_{\varepsilon} = \frac{SSE}{T}
 \]
-\textbf{Remarque.} L'équivalence MCO/MV n'a rien d'automatique~: elle tient à la
-normalité. Les MCO ne supposent pas de loi, le MV en suppose une.
+(on a multiplié par $2\sigma_\varepsilon^4$~: $-T\epsvar + SSE = 0$).
 
-\question D'après l'exercice~\ref{ex:s2}, $\mathbb E[SSE]=\epsvar(T-K)$, donc~:
+\textbf{Remarque.} L'équivalence MCO/MV n'a rien d'automatique~: elle tient à la
+normalité, qui fait apparaître la somme des carrés dans l'exponentielle. Les MCO
+ne supposent pas de loi, le MV en suppose une.
+
+\question \textbf{Biais.} D'après l'exercice~\ref{ex:s2} (question~2),
+$\mathbb E[SSE]=\epsvar(T-K)$. Par linéarité de l'espérance~:
 \[
-  \mathbb E\left[\hat\sigma^2_{\varepsilon}\right] = \frac{T-K}{T}\epsvar = \epsvar - \frac{K}{T}\epsvar
+  \mathbb E\left[\hat\sigma^2_{\varepsilon}\right] = \frac{\mathbb E[SSE]}{T} = \frac{T-K}{T}\epsvar = \epsvar - \frac{K}{T}\epsvar
 \]
 L'estimateur du maximum de vraisemblance est \textbf{biaisé}, et sous-estime
-systématiquement $\epsvar$. Le biais, $-K\epsvar/T$, tend vers zéro quand
-$T\rightarrow\infty$~: l'estimateur est asymptotiquement sans biais.
+systématiquement $\epsvar$~: il divise par $T$ alors que les résidus n'ont que
+$T-K$ degrés de liberté. Le biais, $-K\epsvar/T$, tend vers zéro quand
+$T\rightarrow\infty$ ($K$ fixe)~: l'estimateur est asymptotiquement sans biais.
 
-\question En dérivant une seconde fois et en prenant l'opposé de l'espérance~:
+\question \textbf{Matrice d'information de Fisher.}
+\begin{rappel}
+  La matrice d'information de Fisher est l'opposé de l'espérance de la matrice
+  des dérivées secondes de la log-vraisemblance~:
+  $\mathcal I(\theta) = -\mathbb E\left[\partial^2\ell/\partial\theta\,\partial\theta'\right]$.
+  Elle mesure la courbure moyenne de $\ell$~: plus la log-vraisemblance est
+  «~pointue~» autour de son maximum, plus les données sont informatives sur
+  $\theta$.
+\end{rappel}
+On calcule d'abord les dérivées premières. En développant
+$(\mathbf y-X\beta)'(\mathbf y-X\beta) = \mathbf y'\mathbf y - 2\beta'X'\mathbf y + \beta'X'X\beta$
+et en dérivant par rapport à $\beta$ ($\partial(\beta'\mathbf a)/\partial\beta = \mathbf a$,
+$\partial(\beta'A\beta)/\partial\beta = 2A\beta$ pour $A$ symétrique)~:
+\[
+  \frac{\partial\ell}{\partial\beta} = \frac{X'\left(\mathbf y-X\beta\right)}{\epsvar},
+  \qquad
+  \frac{\partial\ell}{\partial\epsvar} = -\frac{T}{2\epsvar} + \frac{\left(\mathbf y-X\beta\right)'\left(\mathbf y-X\beta\right)}{2\sigma_{\varepsilon}^4}
+\]
+Puis les dérivées secondes, évaluées au vrai paramètre où
+$\mathbf y-X\beta=\varepsilon$~:
+\[
+  \begin{split}
+    \frac{\partial^2\ell}{\partial\beta\,\partial\beta'} &= -\frac{X'X}{\epsvar},
+    \qquad
+    \frac{\partial^2\ell}{\partial\beta\,\partial\epsvar} = -\frac{X'\varepsilon}{\sigma_{\varepsilon}^4},\\
+    \frac{\partial^2\ell}{\partial\left(\epsvar\right)^2} &= \frac{T}{2\sigma_{\varepsilon}^4} - \frac{\varepsilon'\varepsilon}{\sigma_{\varepsilon}^6}
+  \end{split}
+\]
+On prend les espérances~: $X'X$ est déterministe~;
+$\mathbb E[X'\varepsilon] = X'\mathbb E[\varepsilon]=0$~; et
+$\mathbb E[\varepsilon'\varepsilon] = \sum_t\mathbb E[\varepsilon_t^2] = T\epsvar$,
+d'où $\mathbb E\left[\partial^2\ell/\partial(\epsvar)^2\right] = \frac{T}{2\sigma_\varepsilon^4}-\frac{T}{\sigma_\varepsilon^4} = -\frac{T}{2\sigma_\varepsilon^4}$.
+En changeant de signe~:
 \[
   \mathcal I(\theta) =
   \begin{pmatrix}
@@ -766,16 +1488,22 @@ $T\rightarrow\infty$~: l'estimateur est asymptotiquement sans biais.
     0 & \dfrac{T}{2\sigma_{\varepsilon}^4}
   \end{pmatrix}
 \]
-Le bloc croisé est nul car
-$\mathbb E\left[\partial^2\ell/\partial\beta\,\partial\epsvar\right]
-= -\mathbb E\left[X'\varepsilon\right]/\sigma_{\varepsilon}^4 = 0$.
 \textbf{Interprétation.} La bloc-diagonalité signifie que les deux paramètres
 sont \emph{orthogonaux} au sens de l'information~: connaître ou ignorer
 $\epsvar$ ne change pas la précision asymptotique avec laquelle on estime
-$\beta$, et réciproquement. On retrouvera cette propriété au chapitre~IV.
+$\beta$, et réciproquement. On retrouvera cette propriété au chapitre~IV
+(exercice~\ref{ex:mv-recap}).
 
-\question Les bornes de Cramer-Darmois-Fréchet-Rao sont les blocs diagonaux de
-$\mathcal I(\theta)^{-1}$~:
+\question \textbf{Bornes de Cramer-Darmois-Fréchet-Rao.}
+\begin{rappel}
+  Pour tout estimateur sans biais $\tilde\theta$ de $\theta$,
+  $\mathbb V[\tilde\theta]\succeq\mathcal I(\theta)^{-1}$~: aucun estimateur
+  sans biais ne peut être plus précis que l'inverse de l'information. Un
+  estimateur sans biais dont la variance égale cette borne est dit efficace.
+\end{rappel}
+L'inverse d'une matrice bloc-diagonale est la matrice bloc-diagonale des
+inverses des blocs (cas particulier de l'exercice~\ref{ex:inversion-blocs},
+question~2). Les bornes sont donc
 \[
   \epsvar (X'X)^{-1}
   \qquad\text{et}\qquad
@@ -784,182 +1512,340 @@ $\mathcal I(\theta)^{-1}$~:
 L'estimateur des MCO de $\beta$ a exactement pour variance $\epsvar(X'X)^{-1}$~:
 il \textbf{atteint} la borne, il est donc efficace parmi \emph{tous} les
 estimateurs sans biais (et pas seulement parmi les estimateurs linéaires, comme
-l'assure Gauss-Markov). En revanche
+l'assure Gauss-Markov). En revanche, d'après l'exercice~\ref{ex:s2},
 $\mathbb V[s^2] = 2\sigma_{\varepsilon}^4/(T-K) > 2\sigma_{\varepsilon}^4/T$~:
-$s^2$ n'atteint pas sa borne à distance finie, mais s'en approche
-asymptotiquement.
+$s^2$ n'atteint pas sa borne à distance finie, mais le rapport
+$T/(T-K)$ tend vers $1$~: il l'atteint asymptotiquement.
 
-\question Posons $m = T-K$. On a $\mathbb E[SSE] = m\epsvar$ et
-$\mathbb V[SSE] = 2m\sigma_{\varepsilon}^4$ (loi du khi-deux). Pour
-$\sigma^2_{(c)} = SSE/c$~:
+\question \textbf{Erreur quadratique moyenne.}
+\begin{rappel}
+  $\mathrm{EQM}(\tilde\theta) = \mathbb E\left[(\tilde\theta-\theta)^2\right]
+  = \mathbb V[\tilde\theta] + \left(\mathbb E[\tilde\theta]-\theta\right)^2$~:
+  variance plus carré du biais (on ajoute et retranche $\mathbb E[\tilde\theta]$
+  dans le carré~; le double produit est d'espérance nulle).
+\end{rappel}
+Posons $m = T-K$. D'après l'exercice~\ref{ex:s2}, $SSE/\epsvar\sim\chi^2(m)$,
+donc $\mathbb E[SSE] = m\epsvar$ et $\mathbb V[SSE] = 2m\sigma_{\varepsilon}^4$.
+Pour $\sigma^2_{(c)} = SSE/c$~:
+\[
+  \mathbb E\left[\sigma^2_{(c)}\right] = \frac{m}{c}\,\epsvar,
+  \qquad
+  \mathbb V\left[\sigma^2_{(c)}\right] = \frac{2m}{c^2}\,\sigma_{\varepsilon}^4
+\]
+d'où, en divisant par $\sigma_\varepsilon^4$ pour alléger~:
 \[
   \frac{\mathrm{EQM}\left(\sigma^2_{(c)}\right)}{\sigma_{\varepsilon}^4}
   = \underbrace{\frac{2m}{c^2}}_{\text{variance}} + \underbrace{\left(\frac{m}{c}-1\right)^2}_{\text{biais}^2}
   = \frac{2m+m^2}{c^2} - \frac{2m}{c} + 1
 \]
-En annulant la dérivée par rapport à $c$~:
+(en développant $(m/c-1)^2 = m^2/c^2-2m/c+1$). On annule la dérivée par
+rapport à $c$~:
 \[
   -\frac{2\left(2m+m^2\right)}{c^3} + \frac{2m}{c^2} = 0
-  \quad\Longleftrightarrow\quad
-  c = \frac{2m+m^2}{m} = m+2 = T-K+2
+  \iff m\,c = 2m+m^2
+  \iff c = m+2 = T-K+2
 \]
-La dérivée seconde est positive en ce point~: il s'agit bien d'un minimum.
+(on a multiplié par $c^3/2$). Pour vérifier qu'il s'agit d'un minimum, on
+remarque que la dérivée, égale à $\frac{2m}{c^3}\left(c-(m+2)\right)$, est
+négative pour $c<m+2$ et positive au-delà.
 
-\question Ni $s^2$ ($c=T-K$) ni $\hat\sigma^2_{\varepsilon}$ ($c=T$) ne sont
-optimaux au sens de l'erreur quadratique moyenne, puisque l'optimum est
-$c = T-K+2$. En comparant les deux~:
+\question \textbf{Comparaison de $s^2$ et de $\hat\sigma^2_{\varepsilon}$.} Ni
+$s^2$ ($c=m=T-K$) ni $\hat\sigma^2_{\varepsilon}$ ($c=T=m+K$) ne sont optimaux,
+puisque l'optimum est $c = T-K+2$. On calcule les deux erreurs quadratiques
+avec la formule de la question précédente~:
 \[
-  \mathrm{EQM}\left(\hat\sigma^2_{\varepsilon}\right) < \mathrm{EQM}\left(s^2\right)
-  \quad\Longleftrightarrow\quad
-  (T-K)(K-4) < 2K
+  \frac{\mathrm{EQM}(s^2)}{\sigma_\varepsilon^4} = \frac{2}{m},
+  \qquad
+  \frac{\mathrm{EQM}(\hat\sigma^2_\varepsilon)}{\sigma_\varepsilon^4}
+  = \frac{2m}{T^2} + \left(\frac{m-T}{T}\right)^2 = \frac{2m+K^2}{T^2}
 \]
-condition satisfaite en particulier pour $K\leq4$, quelle que soit la taille de
-l'échantillon. \textbf{Interprétation.} L'absence de biais n'est pas un
-critère d'optimalité~: l'estimateur du maximum de vraisemblance, pourtant
-biaisé, bat souvent l'estimateur sans biais en erreur quadratique moyenne, parce
-qu'il échange un peu de biais contre une réduction de variance. C'est
-l'arbitrage biais-variance, dont on retrouvera une autre illustration à
+(pour $s^2$ le biais est nul~; pour $\hat\sigma^2_\varepsilon$, $m-T=-K$). Donc,
+en multipliant par $mT^2>0$ et en remplaçant $T$ par $m+K$~:
+\[
+  \begin{split}
+    \mathrm{EQM}\left(\hat\sigma^2_{\varepsilon}\right) < \mathrm{EQM}\left(s^2\right)
+    &\iff m(2m+K^2) < 2(m+K)^2\\
+    &\iff mK^2 < 4mK + 2K^2\\
+    &\iff (T-K)(K-4) < 2K
+  \end{split}
+\]
+(la dernière équivalence s'obtient en divisant par $K>0$). Cette condition est
+satisfaite en particulier pour $K\leq4$, quelle que soit la taille de
+l'échantillon, puisque le membre de gauche est alors négatif ou nul.
+
+\textbf{Interprétation.} L'absence de biais n'est pas un critère
+d'optimalité~: l'estimateur du maximum de vraisemblance, pourtant biaisé, bat
+souvent l'estimateur sans biais en erreur quadratique moyenne, parce qu'il
+échange un peu de biais contre une réduction de variance. C'est l'arbitrage
+biais-variance, dont on retrouvera une autre illustration à
 l'exercice~\ref{ex:contraintes}.
 
 \nouvelexercice\label{ex:tests}
 
-\question Sous les conditions idéales,
-$\hat{\mathbf b}\sim\normal{\beta}{\epsvar(X'X)^{-1}}$. Comme $R$ est
-déterministe, $R\hat{\mathbf b}$ est gaussien, et sous
-$\mathcal H_0: R\beta = r$~:
+\methode Toutes les statistiques de test se construisent de la même façon~: on
+part d'une quantité gaussienne dont la loi dépend de $\epsvar$, on la normalise,
+puis on remplace $\epsvar$ par $s^2$ en exploitant l'indépendance de
+$\hat{\mathbf b}$ et $s^2$ (exercice~\ref{ex:s2}). Le rapport fait disparaître
+$\epsvar$ et produit une loi de Student ou de Fisher.
+
+\question \textbf{Loi de $R\hat{\mathbf b}-r$.} Sous les conditions idéales,
+$\hat{\mathbf b} = \beta+(X'X)^{-1}X'\varepsilon$ est une transformation
+linéaire du vecteur gaussien $\varepsilon$, donc
+$\hat{\mathbf b}\sim\normal{\beta}{\epsvar(X'X)^{-1}}$.
+\begin{rappel}
+  Pour une matrice déterministe $R$, l'espérance et la variance d'une
+  transformation linéaire se calculent par
+  $\mathbb E[R\mathbf Z] = R\,\mathbb E[\mathbf Z]$ et
+  $\mathbb V[R\mathbf Z] = R\,\mathbb V[\mathbf Z]\,R'$~; une transformation
+  linéaire (ou affine) d'un vecteur gaussien est gaussienne.
+\end{rappel}
+Ici $\mathbb E[R\hat{\mathbf b}-r] = R\beta-r = 0$ sous $\mathcal H_0$, et
+$\mathbb V[R\hat{\mathbf b}-r] = R\,\mathbb V[\hat{\mathbf b}]\,R' = \epsvar R(X'X)^{-1}R'$
+(soustraire la constante $r$ ne change pas la variance). D'où~:
 \[
   R\hat{\mathbf b}-r \sim \normal{0}{\epsvar R(X'X)^{-1}R'}
 \]
+La matrice $R(X'X)^{-1}R'$, de taille $m\times m$, est définie positive car $R$
+est de rang $m$~: elle est donc inversible, ce qui servira à la question~4.
 
-\question Pour $m=1$, $R(X'X)^{-1}R'$ est un scalaire strictement positif et~:
+\question \textbf{Cas $m=1$.} $R$ est alors un vecteur ligne et
+$R(X'X)^{-1}R'$ un scalaire strictement positif. En centrant-réduisant~:
 \[
   \frac{R\hat{\mathbf b}-r}{\sqrt{\epsvar R(X'X)^{-1}R'}}\sim\normal{0}{1}
 \]
-Cette statistique n'est pas utilisable~: elle dépend de $\epsvar$, inconnu. On le
-remplace par $s^2$. Par l'exercice~\ref{ex:s2}, $(T-K)s^2/\epsvar\sim\chi^2(T-K)$
-indépendamment de $\hat{\mathbf b}$, de sorte que~:
+Cette statistique n'est pas utilisable~: elle dépend de $\epsvar$, inconnu. On
+le remplace par $s^2$. On applique alors exactement le raisonnement de
+l'exercice~\ref{ex:s2} (question~6)~: $(T-K)s^2/\epsvar\sim\chi^2(T-K)$,
+indépendamment de $\hat{\mathbf b}$, donc de $R\hat{\mathbf b}$~; le rapport de
+la normale centrée réduite et de la racine du khi-deux divisé par ses degrés de
+liberté suit une loi de Student, et $\epsvar$ se simplifie~:
 \[
   t = \frac{R\hat{\mathbf b}-r}{\sqrt{s^2 R(X'X)^{-1}R'}} \sim t(T-K)
 \]
 
-\question Il suffit de prendre $R = (0,\dots,0,1,0,\dots,0)$, le $1$ étant en
-$i$-ème position, et $r=0$. Alors $R(X'X)^{-1}R' = \left[(X'X)^{-1}\right]_{ii}$
-et~:
+\question \textbf{Significativité individuelle.} Il suffit de prendre $r=0$
+et pour $R$ le vecteur ligne
+\[
+  R = (0,\dots,0,1,0,\dots,0)
+\]
+dont le $1$ est en $i$-ème position. Alors $R\hat{\mathbf b} = \hat{\mathbf b}_i$, et $R(X'X)^{-1}R'$ sélectionne la
+ligne $i$ puis la colonne $i$ de $(X'X)^{-1}$~: c'est l'élément diagonal
+$\left[(X'X)^{-1}\right]_{ii}$. D'où~:
 \[
   t = \frac{\hat{\mathbf b}_i}{\sqrt{s^2\left[(X'X)^{-1}\right]_{ii}}} = \frac{\hat{\mathbf b}_i}{s_{\hat{\mathbf b}_i}}
 \]
-C'est la statistique de Student imprimée par les logiciels.
+C'est la statistique de Student imprimée par les logiciels~: l'estimation
+divisée par son écart-type estimé.
 
-\question Sous $\mathcal H_0$, le vecteur $R\hat{\mathbf b}-r$ est gaussien
-centré de variance $\epsvar R(X'X)^{-1}R'$, donc la forme quadratique~:
+\question \textbf{Cas général $m\geq1$.}
+\begin{rappel}
+  Si $\mathbf Z\sim\normal{0}{\Sigma}$ est un vecteur gaussien de dimension $m$
+  avec $\Sigma$ inversible, alors $\mathbf Z'\Sigma^{-1}\mathbf Z\sim\chi^2(m)$.
+  (On «~blanchit~» $\mathbf Z$~: avec $\Sigma = CC'$ (Cholesky),
+  $\mathbf u = C^{-1}\mathbf Z\sim\normal{0}{I_m}$, et
+  $\mathbf Z'\Sigma^{-1}\mathbf Z = \mathbf u'\mathbf u$ est une somme de $m$
+  carrés de normales indépendantes.)\newline
+  Une loi de Fisher $\mathcal F(m,k)$ est la loi de $\frac{U_1/m}{U_2/k}$ avec
+  $U_1\sim\chi^2(m)$ et $U_2\sim\chi^2(k)$ indépendantes.
+\end{rappel}
+On applique le premier point avec $\mathbf Z = R\hat{\mathbf b}-r$ et
+$\Sigma = \epsvar R(X'X)^{-1}R'$ (question~1)~:
 \[
-  \frac{\left(R\hat{\mathbf b}-r\right)'\left(R(X'X)^{-1}R'\right)^{-1}\left(R\hat{\mathbf b}-r\right)}{\epsvar}\sim\chi^2(m)
+  U_1 = \frac{\left(R\hat{\mathbf b}-r\right)'\left(R(X'X)^{-1}R'\right)^{-1}\left(R\hat{\mathbf b}-r\right)}{\epsvar}\sim\chi^2(m)
 \]
-Elle est indépendante de $(T-K)s^2/\epsvar\sim\chi^2(T-K)$. Le rapport de deux
-khi-deux indépendants divisés par leurs degrés de liberté suit une loi de
-Fisher~; $\epsvar$ se simplifie~:
+$U_1$ est une fonction de $\hat{\mathbf b}$, donc elle est indépendante de
+$U_2 = (T-K)s^2/\epsvar = SSE/\epsvar\sim\chi^2(T-K)$ (exercice~\ref{ex:s2}). En
+formant le rapport de Fisher, $\epsvar$ apparaît au numérateur et au
+dénominateur et se simplifie~:
 \[
-  F \sim \mathcal F(m,\,T-K)
+  \begin{split}
+    \frac{U_1/m}{U_2/(T-K)}
+    &= \frac{\left(R\hat{\mathbf b}-r\right)'\left(R(X'X)^{-1}R'\right)^{-1}\left(R\hat{\mathbf b}-r\right)/m}{SSE/(T-K)}\\
+    &= F \sim \mathcal F(m,\,T-K)
+  \end{split}
 \]
 
-\question Pour $m=1$, la forme quadratique se réduit à
-$\left(R\hat{\mathbf b}-r\right)^2/\left(R(X'X)^{-1}R'\right)$ et $m=1$ au
-dénominateur, de sorte que $F = t^2$. C'est cohérent avec le fait qu'une loi
-$\mathcal F(1,k)$ est la loi du carré d'une $t(k)$. Les deux tests sont donc
-équivalents pour une restriction unique --- à ceci près que le test de Student
-permet une alternative unilatérale, ce que le test de Fisher ne permet pas.
+\question \textbf{$F=t^2$ pour $m=1$.} Quand $m=1$, $R(X'X)^{-1}R'$ est un
+scalaire, son inverse est $1/\left(R(X'X)^{-1}R'\right)$, et la forme
+quadratique devient un simple carré~:
+\[
+  F = \frac{\left(R\hat{\mathbf b}-r\right)^2/\left(R(X'X)^{-1}R'\right)}{SSE/(T-K)}
+  = \frac{\left(R\hat{\mathbf b}-r\right)^2}{s^2\,R(X'X)^{-1}R'} = t^2
+\]
+puisque $SSE/(T-K)=s^2$. C'est cohérent avec le fait qu'une loi
+$\mathcal F(1,k)$ est la loi du carré d'une $t(k)$ (le carré d'une normale
+centrée réduite est un $\chi^2(1)$). Les deux tests sont donc équivalents pour
+une restriction unique --- à ceci près que le test de Student permet une
+alternative unilatérale, ce que le test de Fisher ne permet pas.
 
-\question On prend $R = \left(0\ \vdots\ I_{K-1}\right)$ et $r=0$, soit $m=K-1$.
-Le modèle contraint se réduit à la seule constante, dont l'estimateur est
-$\bar y$~: sa somme des carrés des résidus vaut donc $SST$. En utilisant la
-formulation du test par comparaison des sommes de carrés~:
+\question \textbf{Significativité jointe des pentes.} On prend
+$R = \left(0\ \vdots\ I_{K-1}\right)$ (une colonne de zéros pour la constante,
+puis l'identité) et $r=0$, soit $m=K-1$ restrictions.
+
+\emph{Étape 1~: la forme quadratique est un écart de sommes de carrés.} On
+admet ici le résultat de l'exercice~\ref{ex:contraintes} (question~2), qui donne
+l'estimateur contraint $\tilde{\mathbf b} = \hat{\mathbf b} - (X'X)^{-1}R'\left(R(X'X)^{-1}R'\right)^{-1}(R\hat{\mathbf b}-r)$.
+Les résidus contraints sont
+$\tilde\epsilon = \mathbf y - X\tilde{\mathbf b} = \hat\epsilon + X(\hat{\mathbf b}-\tilde{\mathbf b})$,
+et comme $X'\hat\epsilon=0$ le double produit disparaît~:
 \[
-  F = \frac{\left(SST-SSE\right)/(K-1)}{SSE/(T-K)}
-    = \frac{SSR/(K-1)}{SSE/(T-K)}
+  SSE_{\text{c}} = \tilde\epsilon'\tilde\epsilon
+  = SSE + (\hat{\mathbf b}-\tilde{\mathbf b})'X'X(\hat{\mathbf b}-\tilde{\mathbf b})
 \]
-En divisant numérateur et dénominateur par $SST$ et en utilisant
-$R^2 = SSR/SST$ et $1-R^2 = SSE/SST$~:
+En reportant l'expression de $\hat{\mathbf b}-\tilde{\mathbf b}$ et en notant
+$P=(X'X)^{-1}$, on a
+$(\hat{\mathbf b}-\tilde{\mathbf b})'X'X(\hat{\mathbf b}-\tilde{\mathbf b})
+= (R\hat{\mathbf b}-r)'(RPR')^{-1}RP\,X'X\,PR'(RPR')^{-1}(R\hat{\mathbf b}-r)$,
+et comme $P\,X'X\,P = P$, le milieu vaut $RPR'$ qui se simplifie avec l'un des
+deux inverses~:
 \[
-  F = \frac{R^2}{1-R^2}\,\frac{T-K}{K-1}
+  SSE_{\text{c}}-SSE = \left(R\hat{\mathbf b}-r\right)'\left(R(X'X)^{-1}R'\right)^{-1}\left(R\hat{\mathbf b}-r\right)
 \]
+La statistique de Fisher s'écrit donc
+$F = \frac{(SSE_{\text{c}}-SSE)/m}{SSE/(T-K)}$.
+
+\emph{Étape 2~: le modèle contraint.} Sous $\mathcal H_0$, il ne reste que la
+constante, dont l'estimateur des MCO est $\bar y$ (exercice~\ref{ex:rupture-fixe}).
+Ses résidus sont $y_t-\bar y$, donc $SSE_{\text{c}} = SST$, et
+$SSE_{\text{c}}-SSE = SST-SSE = SSR$ (exercice~\ref{ex:r2}, question~1)~:
+\[
+  F = \frac{SSR/(K-1)}{SSE/(T-K)}
+\]
+\emph{Étape 3~: faire apparaître $R^2$.} On divise numérateur et dénominateur par
+$SST$, et on utilise $SSR/SST=R^2$ et $SSE/SST=1-R^2$~:
+\[
+  F = \frac{R^2/(K-1)}{(1-R^2)/(T-K)} = \frac{R^2}{1-R^2}\,\frac{T-K}{K-1}
+\]
+La statistique est une fonction croissante de $R^2$~: le test de significativité
+globale revient à demander si le $R^2$ est «~assez grand~» compte tenu de $T$ et
+de $K$.
 
 \question \textbf{Oui}, et c'est une situation classique. Elle survient lorsque
 les explicatives sont fortement corrélées entre elles~: chaque coefficient est
 alors estimé très imprécisément (variances individuelles élevées), de sorte
 qu'aucun $t$ n'est significatif~; mais les variables expliquent conjointement
-une part importante de la variance de $\mathbf y$, et le test joint rejette
-nettement. Techniquement, le test de Fisher tient compte des \emph{covariances}
-entre estimateurs, que les tests de Student pris isolément ignorent. C'est le
-symptôme le plus caractéristique de la multicolinéarité (exercice~\ref{ex:multicolinearite}).
+une part importante de la variance de $\mathbf y$ ($R^2$ élevé), et le test
+joint rejette nettement. Techniquement, le test de Fisher tient compte des
+\emph{covariances} entre estimateurs, à travers la matrice
+$\left(R(X'X)^{-1}R'\right)^{-1}$ tout entière, que les tests de Student pris
+isolément ignorent (ils n'utilisent que les éléments diagonaux). C'est le
+symptôme le plus caractéristique de la multicolinéarité
+(exercice~\ref{ex:multicolinearite}).
 
-\nouvelexercice\label{ex:contraintes} On note $P = (X'X)^{-1}$ pour alléger.
+\nouvelexercice\label{ex:contraintes} On note $P = (X'X)^{-1}$ pour alléger
+(attention~: ici $P$ ne désigne pas le projecteur $X(X'X)^{-1}X'$).
 
-\question Le lagrangien s'écrit~:
+\methode On résout un problème d'optimisation sous contraintes d'égalité par la
+méthode du lagrangien, puis on exprime l'estimateur contraint comme une
+transformation linéaire de l'estimateur libre $\hat{\mathbf b}$~: son espérance
+et sa variance s'en déduisent par les règles habituelles.
+
+\question \textbf{Lagrangien.}
+\begin{rappel}
+  Pour minimiser $f(\mathbf b)$ sous les $m$ contraintes $R\mathbf b=r$, on
+  introduit un vecteur $\bm\lambda$ de $m$ multiplicateurs (un par contrainte)
+  et le lagrangien $\mathcal L = f(\mathbf b)+\bm\lambda'(R\mathbf b-r)$. À
+  l'optimum, les dérivées de $\mathcal L$ par rapport à $\mathbf b$ et à
+  $\bm\lambda$ sont nulles~; la seconde condition restitue la contrainte.
+\end{rappel}
 \[
   \mathcal L(\mathbf b,\bm\lambda) = \left(\mathbf y-X\mathbf b\right)'\left(\mathbf y-X\mathbf b\right) + \bm\lambda'\left(R\mathbf b-r\right)
 \]
-et les conditions du premier ordre~:
+On développe le premier terme,
+$\mathbf y'\mathbf y - 2\mathbf b'X'\mathbf y + \mathbf b'X'X\mathbf b$, et on
+dérive avec les règles $\partial(\mathbf b'\mathbf a)/\partial\mathbf b = \mathbf a$
+et $\partial(\mathbf b'A\mathbf b)/\partial\mathbf b = 2A\mathbf b$ ($A$
+symétrique)~; le terme $\bm\lambda'R\mathbf b = \mathbf b'R'\bm\lambda$ donne
+$R'\bm\lambda$. Les conditions du premier ordre sont~:
 \[
   \begin{cases}
-    \dfrac{\partial\mathcal L}{\partial\mathbf b} = -2X'\left(\mathbf y-X\tilde{\mathbf b}\right) + R'\bm\lambda = 0\\[3mm]
+    \dfrac{\partial\mathcal L}{\partial\mathbf b} = -2X'\mathbf y + 2X'X\tilde{\mathbf b} + R'\bm\lambda = 0\\[3mm]
     \dfrac{\partial\mathcal L}{\partial\bm\lambda} = R\tilde{\mathbf b}-r = 0
   \end{cases}
 \]
 
-\question La première condition donne
-$2X'X\tilde{\mathbf b} = 2X'\mathbf y - R'\bm\lambda$, soit~:
+\question \textbf{Résolution.} \emph{Étape 1~: exprimer $\tilde{\mathbf b}$ en
+fonction de $\bm\lambda$.} La première condition donne
+$2X'X\tilde{\mathbf b} = 2X'\mathbf y - R'\bm\lambda$. En prémultipliant par
+$\frac12 P = \frac12(X'X)^{-1}$ et en reconnaissant $PX'\mathbf y=\hat{\mathbf b}$~:
 \[
   \tilde{\mathbf b} = \hat{\mathbf b} - \tfrac{1}{2}PR'\bm\lambda
 \]
-En prémultipliant par $R$ et en imposant la contrainte $R\tilde{\mathbf b}=r$~:
+\emph{Étape 2~: déterminer $\bm\lambda$ grâce à la contrainte.} On prémultiplie
+par $R$ et on impose $R\tilde{\mathbf b}=r$~:
 \[
   r = R\hat{\mathbf b} - \tfrac{1}{2}RPR'\bm\lambda
   \quad\Longleftrightarrow\quad
   \tfrac{1}{2}\bm\lambda = \left(RPR'\right)^{-1}\left(R\hat{\mathbf b}-r\right)
 \]
-En reportant~:
+La matrice $RPR'$ ($m\times m$) est inversible car $P$ est définie positive et
+$R$ de rang $m$.
+
+\emph{Étape 3~: reporter.}
 \[
   \tilde{\mathbf b} = \hat{\mathbf b} - PR'\left(RPR'\right)^{-1}\left(R\hat{\mathbf b}-r\right)
 \]
 L'estimateur contraint corrige l'estimateur libre proportionnellement à la
-violation observée de la contrainte.
+violation observée de la contrainte, $R\hat{\mathbf b}-r$~: si
+$\hat{\mathbf b}$ satisfait déjà la contrainte, aucune correction.
 
-\question En prenant l'espérance et en utilisant
-$\mathbb E[\hat{\mathbf b}]=\beta$~:
+\question \textbf{Espérance.} $P$, $R$ et $r$ sont déterministes, donc par
+linéarité de l'espérance, et en utilisant $\mathbb E[\hat{\mathbf b}]=\beta$~:
 \[
   \mathbb E\left[\tilde{\mathbf b}\right] = \beta - PR'\left(RPR'\right)^{-1}\left(R\beta-r\right)
 \]
 L'estimateur contraint est sans biais \textbf{si et seulement si} la contrainte
-est vraie, c'est-à-dire $R\beta=r$. Sinon le biais est proportionnel à l'erreur
-de spécification $R\beta-r$.
+est vraie, c'est-à-dire $R\beta=r$. (Le «~seulement si~» vient de ce que
+$PR'(RPR')^{-1}$ est de rang $m$~: il ne peut annuler un vecteur
+$R\beta-r$ non nul.) Sinon, le biais est proportionnel à l'erreur de
+spécification $R\beta-r$.
 
-\question Posons $A = PR'\left(RPR'\right)^{-1}R$. On a
-$\tilde{\mathbf b}-\mathbb E[\tilde{\mathbf b}] = (I-A)\left(\hat{\mathbf b}-\beta\right)$,
-donc $\mathbb V[\tilde{\mathbf b}] = \epsvar (I-A)P(I-A)'$. En développant, et
-en remarquant que $AP = PR'(RPR')^{-1}RP$ est symétrique et que
-$APA' = AP$~:
+\question \textbf{Variance.} Posons $A = PR'\left(RPR'\right)^{-1}R$
+(matrice $K\times K$ déterministe). On peut réécrire
+$\tilde{\mathbf b} = (I-A)\hat{\mathbf b} + PR'(RPR')^{-1}r$~: le second terme
+est constant, donc
 \[
-  (I-A)P(I-A)' = P - AP - PA' + APA' = P - PR'\left(RPR'\right)^{-1}RP
+  \tilde{\mathbf b}-\mathbb E[\tilde{\mathbf b}] = (I-A)\left(\hat{\mathbf b}-\beta\right)
 \]
-d'où~:
+donc
+\[
+  \mathbb V[\tilde{\mathbf b}] = (I-A)\,\mathbb V[\hat{\mathbf b}]\,(I-A)' = \epsvar (I-A)P(I-A)'
+\]
+(règle $\mathbb V[A\mathbf Z]=A\,\mathbb V[\mathbf Z]\,A'$ pour $A$
+déterministe). On développe~:
+$(I-A)P(I-A)' = P - AP - PA' + APA'$. Trois remarques permettent de simplifier~:
+\begin{itemize}
+\item $AP = PR'(RPR')^{-1}RP$ est symétrique (elle est égale à sa transposée,
+  puisque $P$ et $(RPR')^{-1}$ le sont)~;
+\item donc $PA' = (AP)' = AP$~;
+\item $APA' = A(PA') = A\,AP = PR'(RPR')^{-1}\underbrace{RPR'(RPR')^{-1}}_{=I_m}RP = AP$.
+\end{itemize}
+Il reste $(I-A)P(I-A)' = P - AP - AP + AP = P-AP$, d'où~:
 \[
   \mathbb V\left[\hat{\mathbf b}\right]-\mathbb V\left[\tilde{\mathbf b}\right]
-  = \epsvar\, PR'\left(RPR'\right)^{-1}RP
+  = \epsvar AP = \epsvar\, PR'\left(RPR'\right)^{-1}RP
 \]
-Cette matrice est semi-définie positive~: pour tout vecteur $u$, en posant
-$w = RPu$, la forme quadratique vaut $\epsvar\,w'(RPR')^{-1}w\geq0$ puisque
-$RPR'$ est définie positive. La contrainte réduit donc toujours la variance.
+\textbf{Semi-définie positivité.} Pour tout vecteur $\mathbf u$, on pose
+$\mathbf w = RP\mathbf u$~; alors $\mathbf u'PR' = (RP\mathbf u)' = \mathbf w'$
+(car $P$ est symétrique), et la forme quadratique vaut
+$\epsvar\,\mathbf w'(RPR')^{-1}\mathbf w\geq0$, puisque $(RPR')^{-1}$ est
+définie positive. La contrainte réduit donc toujours la variance (au sens
+large) de chaque combinaison linéaire des coefficients.
 
 \question L'information apportée par la contrainte est utilisée par
 l'estimateur, ce qui réduit sa variance --- \emph{que la contrainte soit vraie
-ou fausse}, puisque le calcul de la question (4) ne fait pas intervenir
-$R\beta-r$. Si la contrainte est fausse, on introduit un biais. L'erreur
-quadratique moyenne de $\tilde{\mathbf b}$ peut néanmoins rester inférieure à
-celle de $\hat{\mathbf b}$ lorsque le biais est petit devant le gain de
-variance. C'est le même arbitrage qu'à l'exercice~\ref{ex:vraisemblance}~: une information
+ou fausse}, puisque le calcul de la question~4 ne fait pas intervenir
+$R\beta-r$. Si la contrainte est fausse, on introduit un biais
+(question~3). L'erreur quadratique moyenne (variance plus carré du biais) de
+$\tilde{\mathbf b}$ peut néanmoins rester inférieure à celle de
+$\hat{\mathbf b}$ lorsque le biais est petit devant le gain de variance. C'est
+le même arbitrage qu'à l'exercice~\ref{ex:vraisemblance}~: une information
 approximative vaut parfois mieux que pas d'information du tout.
 
-\question Les rendements d'échelle sont constants si $\beta_2+\beta_3=1$, soit~:
+\question \textbf{Application à la Cobb-Douglas.} Les rendements d'échelle sont
+constants si multiplier $K$ et $L$ par $\lambda$ multiplie $Q$ par $\lambda$,
+c'est-à-dire si $\beta_2+\beta_3=1$. Avec $\mathbf b=(b_1,b_2,b_3)'$, cette
+contrainte s'écrit $0\cdot b_1+1\cdot b_2+1\cdot b_3 = 1$, soit~:
 \[
   R = \left(0\quad 1\quad 1\right), \qquad r = 1, \qquad m=1
 \]
@@ -967,78 +1853,140 @@ Sous la contrainte, $\beta_3 = 1-\beta_2$ et~:
 \[
   \log Q_t = \beta_1 + \beta_2\log K_t + \left(1-\beta_2\right)\log L_t + \varepsilon_t
 \]
-soit, en retranchant $\log L_t$ des deux côtés~:
+On retranche $\log L_t$ des deux côtés, et on regroupe les termes en $\beta_2$
+($\log a - \log b = \log(a/b)$)~:
 \[
-  \log\frac{Q_t}{L_t} = \beta_1 + \beta_2\log\frac{K_t}{L_t} + \varepsilon_t
+  \log\frac{Q_t}{L_t} = \beta_1 + \beta_2\left(\log K_t - \log L_t\right) + \varepsilon_t
+  = \beta_1 + \beta_2\log\frac{K_t}{L_t} + \varepsilon_t
 \]
 La contrainte se met donc en œuvre par une simple reparamétrisation~: on régresse
 la productivité du travail sur l'intensité capitalistique. On estime alors deux
 paramètres au lieu de trois, et $\beta_3$ se déduit par $1-\hat\beta_2$.
 
-\question Comme $m=1$, on peut tester par un $t$ de Student sur $\hat\beta_2+\hat\beta_3-1$,
-ou de façon équivalente par un $F$ à $(1,T-3)$ degrés de liberté, les deux étant
-liés par $F=t^2$ (question 5 de l'exercice~\ref{ex:tests}). En pratique, on compare les
-sommes des carrés des résidus des modèles contraint et non contraint~:
+\question \textbf{Test.} Comme $m=1$, on peut tester par un $t$ de Student sur
+$\hat b_2+\hat b_3-1$ (avec $R=(0\ 1\ 1)$ dans la formule de
+l'exercice~\ref{ex:tests}, question~2), ou de façon équivalente par un $F$ à
+$(1,T-3)$ degrés de liberté, les deux étant liés par $F=t^2$ (question~5 de
+l'exercice~\ref{ex:tests}). En pratique, on compare les sommes des carrés des
+résidus des modèles contraint (la régression de $\log(Q/L)$ sur
+$\log(K/L)$) et non contraint~:
 \[
   F = \frac{\left(SSE_{\text{c}}-SSE\right)/m}{SSE/(T-K)}
 \]
-\textbf{Lien avec la vraisemblance.} Le cours établit que cette statistique de
-Fisher \emph{est} un test du rapport des vraisemblances~: sous normalité, la
-log-vraisemblance concentrée est une fonction décroissante de la somme des
-carrés des résidus, de sorte que comparer $SSE_{\text{c}}$ et $SSE$ revient à
-comparer les vraisemblances maximisées sous $\mathcal H_0$ et sous
-$\mathcal H_1$. Le test de Fisher n'est donc pas un test \emph{ad hoc}~: il
-s'inscrit dans la théorie générale du maximum de vraisemblance.
+(exercice~\ref{ex:tests}, question~6, étape~1).
+
+\textbf{Lien avec la vraisemblance.} Sous normalité, la log-vraisemblance
+maximisée (exercice~\ref{ex:vraisemblance}) ne dépend des données qu'à travers
+la somme des carrés des résidus~: en remplaçant $\beta$ par son estimateur et
+$\epsvar$ par $SSE/T$,
+\[
+  \ell_{\max} = -\frac{T}{2}\left(\log(2\pi) + 1 + \log\frac{SSE}{T}\right)
+\]
+La statistique du rapport des vraisemblances vaut donc
+\[
+  LR = 2\left(\ell_{\max}-\ell_{\max,\text{c}}\right) = T\log\frac{SSE_{\text{c}}}{SSE}
+  = T\log\left(1+\frac{m}{T-K}\,F\right)
+\]
+C'est une fonction croissante de $F$~: les deux tests rejettent pour les mêmes
+échantillons (à seuils correspondants). Le test de Fisher n'est donc pas un test
+\emph{ad hoc}~: il s'inscrit dans la théorie générale du maximum de
+vraisemblance, avec l'avantage d'une loi exacte à distance finie sous normalité.
 
 \nouvelexercice\label{ex:indicatrice}
 
-\question La matrice $X$ a deux colonnes~: un vecteur de uns et le vecteur des
-$d_i$. Comme $d_i^2 = d_i$ (une indicatrice est égale à son carré) et que
-$\sum_i d_i = N_1$~:
+\methode On écrit $X'X$ et $X'\mathbf y$ en sommes sur les individus, puis on
+découpe chaque somme selon les deux groupes~: les $d_i$ valent $0$ ou $1$, ce
+qui fait apparaître les effectifs et les moyennes de groupe. Le reste n'est que
+l'inversion d'une matrice $2\times 2$.
+
+\begin{rappel}
+  Si la ligne $i$ de $X$ est $\mathbf x_i'$, alors
+  $X'X = \sum_i\mathbf x_i\mathbf x_i'$ et $X'\mathbf y = \sum_i\mathbf x_i y_i$.
+  Avec deux explicatives, $\mathbf x_i = (1, d_i)'$ et
+  $\mathbf x_i\mathbf x_i' = \begin{pmatrix} 1 & d_i\\ d_i & d_i^2\end{pmatrix}$.
+\end{rappel}
+
+\question \textbf{$X$, $X'X$ et $X'\mathbf y$.} La matrice $X$ a $N$ lignes et
+deux colonnes~: un vecteur de uns et le vecteur des $d_i$. En sommant les
+matrices $\mathbf x_i\mathbf x_i'$ du rappel, on obtient les sommes
+$\sum_i 1 = N$, $\sum_i d_i$ et $\sum_i d_i^2$. Or $d_i$ vaut $1$ pour les
+traités et $0$ sinon, donc $\sum_i d_i = N_1$ (on compte les traités), et
+$d_i^2 = d_i$ (une indicatrice est égale à son carré, car $0^2=0$ et $1^2=1$),
+donc $\sum_i d_i^2 = N_1$. De même, $\sum_i d_iy_i$ ne retient que les
+traités~:
 \[
   X'X = \begin{pmatrix} N & N_1\\ N_1 & N_1\end{pmatrix},
   \qquad
-  X'\mathbf y = \begin{pmatrix} \sum_i y_i\\ \sum_{i\in 1} y_i\end{pmatrix}
+  X'\mathbf y = \begin{pmatrix} \sum_i y_i\\ \sum_i d_iy_i\end{pmatrix}
   = \begin{pmatrix} N_0\bar y_0 + N_1\bar y_1\\ N_1\bar y_1\end{pmatrix}
 \]
+où l'on a découpé $\sum_i y_i$ entre les deux groupes et utilisé
+$\sum_{i\in g}y_i = N_g\bar y_g$ (définition de la moyenne du groupe $g$).
 
-\question Le déterminant vaut $NN_1-N_1^2 = N_1N_0$, d'où~:
+\question \textbf{Estimateur.}
+\begin{rappel}
+  L'inverse d'une matrice $2\times 2$ s'obtient en échangeant les éléments
+  diagonaux, en changeant le signe des éléments hors diagonale, et en divisant
+  par le déterminant~:
+  $\begin{pmatrix} a & b\\ c & d\end{pmatrix}^{-1} = \frac{1}{ad-bc}\begin{pmatrix} d & -b\\ -c & a\end{pmatrix}$.
+\end{rappel}
+Le déterminant vaut $NN_1-N_1^2 = N_1(N-N_1) = N_1N_0$, strictement positif dès
+que les deux groupes sont non vides. D'où~:
 \[
   (X'X)^{-1} = \frac{1}{N_0N_1}\begin{pmatrix} N_1 & -N_1\\ -N_1 & N\end{pmatrix}
 \]
-et en effectuant le produit~:
+On effectue le produit ligne par ligne. Première ligne~:
 \[
-  \hat{\mathbf b} = (X'X)^{-1}X'\mathbf y
-  = \begin{pmatrix} \bar y_0\\ \bar y_1-\bar y_0\end{pmatrix}
+  \hat b_1 = \frac{N_1\left(N_0\bar y_0+N_1\bar y_1\right) - N_1\cdot N_1\bar y_1}{N_0N_1}
+  = \frac{N_1N_0\bar y_0}{N_0N_1} = \bar y_0
+\]
+Seconde ligne, en utilisant $N=N_0+N_1$~:
+\[
+  \begin{split}
+    \hat b_2 &= \frac{-N_1\left(N_0\bar y_0+N_1\bar y_1\right) + N\cdot N_1\bar y_1}{N_0N_1}\\
+    &= \frac{-N_0\bar y_0 - N_1\bar y_1 + (N_0+N_1)\bar y_1}{N_0}
+    = \bar y_1-\bar y_0
+  \end{split}
 \]
 \textbf{Interprétation.} La constante estime la moyenne du groupe de référence,
 et le coefficient de l'indicatrice l'\emph{écart} entre les deux moyennes. Une
 régression sur une indicatrice n'est donc rien d'autre qu'une comparaison de
 deux moyennes --- ce qui donne une lecture très concrète des MCO.
 
-\question La prédiction vaut $\hat y_i = \hat b_1 = \bar y_0$ si $d_i=0$ et
-$\hat y_i = \hat b_1+\hat b_2 = \bar y_1$ si $d_i=1$~: elle ne prend que deux
-valeurs, les deux moyennes de groupe. Les résidus sont donc
-$\hat\epsilon_i = y_i - \bar y_{g(i)}$ et~:
+\question \textbf{Prédiction et $SSE$.} La prédiction vaut
+$\hat y_i = \hat b_1 + \hat b_2 d_i$, donc~:
+\[
+  \hat y_i =
+  \begin{cases}
+    \hat b_1 = \bar y_0 & \text{si } d_i=0\\
+    \hat b_1+\hat b_2 = \bar y_0 + (\bar y_1-\bar y_0) = \bar y_1 & \text{si } d_i=1
+  \end{cases}
+\]
+Elle ne prend que deux valeurs, les deux moyennes de groupe. Le résidu d'un
+individu est donc l'écart à la moyenne de \emph{son} groupe,
+$\hat\epsilon_i = y_i - \bar y_{g(i)}$, et en découpant la somme des carrés des
+résidus selon les groupes~:
 \[
   SSE = \sum_{g\in\{0,1\}}\ \sum_{i\in g}\left(y_i-\bar y_g\right)^2
 \]
 C'est la somme des carrés \emph{intra-groupes}.
 
-\question Ici $K=2$, donc~:
+\question Ici $K=2$ paramètres, donc~:
 \[
   s^2 = \frac{SSE}{N-2} = \frac{\sum_{i\in0}(y_i-\bar y_0)^2 + \sum_{i\in1}(y_i-\bar y_1)^2}{N_0+N_1-2}
 \]
-On reconnaît exactement l'estimateur de variance «~poolée~» du test de
-comparaison de deux moyennes.
+On reconnaît exactement l'estimateur de variance «~poolée~» (ou intra-groupe)
+du test de comparaison de deux moyennes~: chaque groupe contribue ses écarts à
+sa propre moyenne, et on perd un degré de liberté par moyenne estimée.
 
-\question La variance de $\hat b_2$ est $s^2$ multiplié par l'élément $(2,2)$
-de $(X'X)^{-1}$, soit $N/(N_0N_1)$~:
+\question \textbf{Statistique de Student.} L'écart-type estimé de $\hat b_2$
+est $s$ multiplié par la racine de l'élément $(2,2)$ de $(X'X)^{-1}$
+(exercice~\ref{ex:tests}, question~3), soit $N/(N_0N_1)$~:
 \[
-  s_{\hat b_2}^2 = s^2\,\frac{N}{N_0N_1} = s^2\left(\frac{1}{N_0}+\frac{1}{N_1}\right)
+  s_{\hat b_2}^2 = s^2\,\frac{N}{N_0N_1} = s^2\,\frac{N_0+N_1}{N_0N_1} = s^2\left(\frac{1}{N_0}+\frac{1}{N_1}\right)
 \]
-puisque $N/(N_0N_1) = (N_0+N_1)/(N_0N_1) = 1/N_0+1/N_1$. La statistique de
-Student s'écrit donc~:
+(on a séparé la fraction en deux~: $\frac{N_0}{N_0N_1}+\frac{N_1}{N_0N_1}$). La
+statistique de Student de $\mathcal H_0: \beta_2=0$ s'écrit donc~:
 \[
   t = \frac{\hat b_2}{s_{\hat b_2}} = \frac{\bar y_1-\bar y_0}{s\sqrt{\dfrac{1}{N_0}+\dfrac{1}{N_1}}}\ \sim\ t(N-2)
 \]
@@ -1047,76 +1995,138 @@ deux moyennes à variances égales}, degrés de liberté compris. Le test de
 significativité d'un coefficient et le test de comparaison de moyennes sont donc
 le même test~: les MCO généralisent un outil déjà connu.
 
-\question Comme $SST = \sum_i (y_i-\bar y)^2$ et que $SSE$ est la somme
-intra-groupes, $SSR = SST-SSE$ est la somme \emph{inter-groupes}~:
+\question \textbf{$R^2$.} Le modèle contient une constante, donc
+$R^2 = SSR/SST$ avec $SSR = \sum_i(\hat y_i-\bar y)^2$ (exercice~\ref{ex:r2}).
+Comme $\hat y_i$ vaut $\bar y_0$ pour les $N_0$ non traités et $\bar y_1$ pour
+les $N_1$ traités~:
 \[
-  R^2 = \frac{N_0\left(\bar y_0-\bar y\right)^2 + N_1\left(\bar y_1-\bar y\right)^2}{\sum_i\left(y_i-\bar y\right)^2}
-      = \frac{N_0N_1}{N}\,\frac{\left(\bar y_1-\bar y_0\right)^2}{\sum_i\left(y_i-\bar y\right)^2}
+  SSR = N_0\left(\bar y_0-\bar y\right)^2 + N_1\left(\bar y_1-\bar y\right)^2
 \]
-(en utilisant $\bar y = (N_0\bar y_0+N_1\bar y_1)/N$). Le $R^2$ mesure ici la
-part de la variance totale imputable à l'écart entre groupes~: c'est le rapport
-de corrélation de l'analyse de la variance.
+c'est la somme des carrés \emph{inter-groupes}. Pour simplifier, on utilise
+$\bar y = (N_0\bar y_0+N_1\bar y_1)/N$ (la moyenne globale est la moyenne
+pondérée des moyennes de groupe)~:
+\[
+  \bar y_0-\bar y = \frac{N\bar y_0 - N_0\bar y_0 - N_1\bar y_1}{N} = \frac{N_1}{N}\left(\bar y_0-\bar y_1\right),
+  \qquad
+  \bar y_1-\bar y = \frac{N_0}{N}\left(\bar y_1-\bar y_0\right)
+\]
+En reportant~:
+\[
+  \begin{split}
+    SSR &= \left(N_0\frac{N_1^2}{N^2} + N_1\frac{N_0^2}{N^2}\right)\left(\bar y_1-\bar y_0\right)^2\\
+    &= \frac{N_0N_1(N_1+N_0)}{N^2}\left(\bar y_1-\bar y_0\right)^2
+    = \frac{N_0N_1}{N}\left(\bar y_1-\bar y_0\right)^2
+  \end{split}
+\]
+d'où
+\[
+  R^2 = \frac{N_0N_1}{N}\,\frac{\left(\bar y_1-\bar y_0\right)^2}{\sum_i\left(y_i-\bar y\right)^2}
+\]
+Le $R^2$ mesure ici la part de la variance totale imputable à l'écart entre
+groupes~: c'est le rapport de corrélation de l'analyse de la variance.
 
-\question La somme des deux indicatrices vaut $d_i+e_i = 1$ pour tout $i$~:
-elles reconstituent exactement la colonne de constante. La matrice $X$ n'est
-donc pas de plein rang, $X'X$ n'est pas inversible, et l'estimateur des MCO
-n'est pas défini~: c'est un cas de \textbf{colinéarité parfaite}, l'hypothèse
-$\mathcal H_2$ étant violée (exercice~\ref{ex:multicolinearite}, question 5). On
-l'appelle le «~piège des variables indicatrices~». Le remède est d'omettre soit
-la constante, soit l'une des deux indicatrices~: on choisit alors un groupe de
-référence, et les coefficients s'interprètent en écart à ce groupe. Avec $G$
-modalités, on met $G-1$ indicatrices.
+\question \textbf{Deux indicatrices et une constante.} La somme des deux
+indicatrices vaut $d_i+e_i = d_i + (1-d_i) = 1$ pour tout $i$~: elles
+reconstituent exactement la colonne de constante. Les trois colonnes de $X$
+sont donc liées (colonne~2 + colonne~3 $-$ colonne~1 $=0$), $X$ n'est pas de
+plein rang colonne, $X'X$ n'est pas inversible (son déterminant est nul), et
+l'estimateur des MCO n'est pas défini~: c'est un cas de \textbf{colinéarité
+parfaite}, l'hypothèse $\mathcal H_2$ étant violée
+(exercice~\ref{ex:multicolinearite}, question~5). Concrètement, on peut ajouter
+une même constante $c$ à $b_2$ et à $b_3$ et la retrancher à $b_1$ sans changer
+aucune prédiction~: les données ne permettent pas de choisir.
+
+On l'appelle le «~piège des variables indicatrices~». Le remède est d'omettre
+soit la constante, soit l'une des deux indicatrices~: on choisit alors un
+groupe de référence, et les coefficients s'interprètent en écart à ce groupe.
+Avec $G$ modalités, on met $G-1$ indicatrices (en plus de la constante).
 
 \nouvelexercice\label{ex:regression-inverse}
 
-\question En notant $S_{xy} = \sum_i (x_i-\bar x)(y_i-\bar y)$,
-$S_{xx} = \sum_i (x_i-\bar x)^2$ et $S_{yy} = \sum_i (y_i-\bar y)^2$~:
+\methode Tout se ramène à trois sommes~: $S_{xx}$, $S_{yy}$ et $S_{xy}$. Les deux
+pentes ont le même numérateur et des dénominateurs différents~; leur produit est
+le carré du coefficient de corrélation. Le reste est de la géométrie dans le
+plan $(x,y)$.
+
+\question \textbf{Les deux pentes.} Notons
+$S_{xy} = \sum_i (x_i-\bar x)(y_i-\bar y)$, $S_{xx} = \sum_i (x_i-\bar x)^2$ et
+$S_{yy} = \sum_i (y_i-\bar y)^2$.
+\begin{rappel}
+  Dans la régression simple avec constante $y_i = b_0+b_1x_i+\epsilon_i$, les
+  MCO donnent $\hat b_1 = S_{xy}/S_{xx}$ et $\hat b_0 = \bar y-\hat b_1\bar x$
+  (exercice~\ref{ex:mco-matriciel}, question~4~: c'est la formule
+  $(X'X)^{-1}X'\mathbf y$ écrite avec des sommes).
+\end{rappel}
+Pour la régression inverse, on échange simplement les rôles de $x$ et $y$~:
 \[
   \hat b_{y|x} = \frac{S_{xy}}{S_{xx}},
   \qquad
   \hat b_{x|y} = \frac{S_{xy}}{S_{yy}}
 \]
-Les deux pentes ont le même numérateur mais des dénominateurs différents.
+Les deux pentes ont le même numérateur ($S_{xy}$ est symétrique en $x$ et $y$)
+mais des dénominateurs différents.
 
-\question Le produit vaut~:
+\question \textbf{Produit des pentes.} En multipliant~:
 \[
-  \hat b_{y|x}\times\hat b_{x|y} = \frac{S_{xy}^2}{S_{xx}S_{yy}} = r_{xy}^2 = R^2
+  \hat b_{y|x}\times\hat b_{x|y} = \frac{S_{xy}^2}{S_{xx}S_{yy}}
+  = \left(\frac{S_{xy}}{\sqrt{S_{xx}}\sqrt{S_{yy}}}\right)^2 = r_{xy}^2
 \]
-puisque dans une régression simple le coefficient de détermination est le carré
-du coefficient de corrélation empirique (exercice~\ref{ex:r2}, question 3). Les
-deux pentes ont donc le même signe, et leur produit est compris entre $0$ et
-$1$.
+où $r_{xy}$ est le coefficient de corrélation empirique entre $x$ et $y$. Or
+dans une régression simple, la prédiction $\hat y_i = \hat b_0+\hat b_1x_i$ est
+une fonction affine de $x_i$, donc
+$\mathrm{corr}(y,\hat y) = \pm\mathrm{corr}(y,x)$, et d'après
+l'exercice~\ref{ex:r2} (question~3), $R^2 = \mathrm{corr}(y,\hat y)^2 = r_{xy}^2$.
+Comme $r_{xy}^2$ est symétrique en $x$ et $y$, le $R^2$ est le même dans les
+deux régressions. Les deux pentes ont le même signe (celui de $S_{xy}$), et leur
+produit est compris entre $0$ et $1$ puisque $0\leq R^2\leq1$.
 
-\question Si l'on trace les deux droites dans le plan $(x,y)$, la première a
-pour pente $\hat b_{y|x}$ et la seconde $1/\hat b_{x|y}$. Elles coïncident si et
-seulement si $\hat b_{y|x} = 1/\hat b_{x|y}$, c'est-à-dire
-$\hat b_{y|x}\hat b_{x|y} = 1$, soit $R^2=1$~: les points sont alors exactement
-alignés. Par ailleurs les deux droites passent par $(\bar x,\bar y)$, puisque
-chacune vérifie $\hat b_0 = \bar y - \hat b_1\bar x$ (respectivement l'analogue
-en échangeant les rôles)~: elles se coupent donc toujours au point moyen.
+\question \textbf{Les deux droites dans le plan $(x,y)$.} La première droite
+s'écrit $y = \hat b_0 + \hat b_{y|x}\,x$~: sa pente est $\hat b_{y|x}$. La
+seconde s'écrit $x = \hat c_0 + \hat b_{x|y}\,y$~; pour la tracer dans le même
+plan, on l'écrit en $y$ fonction de $x$~:
+$y = (x-\hat c_0)/\hat b_{x|y}$, de pente $1/\hat b_{x|y}$ (si $S_{xy}\neq0$).
 
-\question Comme $\hat b_{y|x}\hat b_{x|y} = R^2\leq1$ et que les deux pentes
-sont positives~:
+\emph{Point commun.} La première droite vérifie $\hat b_0 = \bar y - \hat b_{y|x}\bar x$,
+c'est-à-dire $\bar y = \hat b_0+\hat b_{y|x}\bar x$~: elle passe par
+$(\bar x,\bar y)$. De même $\hat c_0 = \bar x-\hat b_{x|y}\bar y$, donc la
+seconde passe aussi par $(\bar x,\bar y)$. Les deux droites se coupent donc
+toujours au point moyen.
+
+\emph{Coïncidence.} Deux droites ayant un point commun coïncident si et
+seulement si elles ont la même pente~:
+\[
+  \hat b_{y|x} = \frac{1}{\hat b_{x|y}}
+  \iff \hat b_{y|x}\hat b_{x|y} = 1
+  \iff R^2=1
+\]
+Les points sont alors exactement alignés.
+
+\question \textbf{La droite des MCO est plus plate.} Comme
+$\hat b_{y|x}\hat b_{x|y} = R^2\leq1$ et que $\hat b_{x|y}>0$, on peut diviser
+par $\hat b_{x|y}$ sans changer le sens de l'inégalité~:
 \[
   \hat b_{y|x} = \frac{R^2}{\hat b_{x|y}} \leq \frac{1}{\hat b_{x|y}}
 \]
 \textbf{Interprétation.} La droite des MCO de $y$ sur $x$ est toujours moins
 inclinée que celle qu'on obtiendrait en régressant $x$ sur $y$ puis en
 retournant l'axe. La raison est que les MCO minimisent les écarts \emph{dans la
-direction de la variable expliquée}~: le critère n'est pas symétrique, et
-changer de variable expliquée change le problème.
+direction de la variable expliquée} (verticalement pour la première, horizontalement
+pour la seconde)~: le critère n'est pas symétrique, et changer de variable
+expliquée change le problème.
 
 \question C'est exactement le mécanisme de Galton
-(exercice~\ref{ex:normale-bivariee}). Là-bas, avec $\sigma_1=\sigma_2$, la
-pente valait $\rho<1$ dans un sens comme dans l'autre~: la taille des enfants
-«~régresse~» vers la moyenne quand on part de celle des parents, mais aussi
-l'inverse. L'apparente contradiction se dissipe dès qu'on comprend qu'il s'agit
-de deux régressions différentes, et non d'une relation réversible. Ici, le
-produit des deux pentes vaut $R^2 = \rho^2 < 1$, ce qui est la même chose.
+(exercice~\ref{ex:normale-bivariee}). Là-bas, avec $\sigma_1=\sigma_2$, la pente
+de l'espérance conditionnelle valait $\rho<1$ dans un sens comme dans
+l'autre~: la taille des enfants «~régresse~» vers la moyenne quand on part de
+celle des parents, mais aussi l'inverse. L'apparente contradiction se dissipe
+dès qu'on comprend qu'il s'agit de deux régressions différentes, et non d'une
+relation réversible. Ici, le produit des deux pentes vaut $R^2$, version
+empirique de $\rho^2 < 1$~: c'est la même chose.
 
 \question \textbf{Réponse.} Ni l'un ni l'autre n'est «~le bon~» par pure
 algèbre~: les deux calculs répondent à des questions différentes, et l'écart
-entre eux est d'autant plus grand que le $R^2$ est faible. Le choix ne se
+entre eux est d'autant plus grand que le $R^2$ est faible (le rapport des deux
+élasticités vaut précisément $R^2$, d'après la question~2). Le choix ne se
 tranche pas statistiquement mais par un argument \emph{économique}~: il faut
 savoir quelle variable est déterminée par l'autre, et laquelle porte la
 perturbation. Ici, ni l'un ni l'autre ne convient d'ailleurs, puisque prix et
@@ -1131,48 +2141,87 @@ situations typiques~: \emph{(i)} une variable est déterminée en amont
 \emph{(ii)} l'une des deux variables est mesurée avec erreur. Dans ce dernier
 cas, l'exercice~\ref{ex:erreurs-mesure} montre que la régression de $y$ sur un
 $x$ mal mesuré atténue la pente vers zéro, tandis que la régression inverse
-l'exagère~: la vraie pente est \emph{encadrée} par les deux estimations. C'est
-d'ailleurs un usage classique de ce résultat~: à défaut d'instrument, les deux
-régressions fournissent un intervalle.
+l'exagère (si seul $x$ est mal mesuré et $\beta>0$, l'inverse de la pente de
+$x$ sur $y$ converge vers
+$\beta+\epsvar/(\beta\sigma_x^2)\geq\beta$)~: la vraie pente est
+\emph{encadrée} par les deux estimations. C'est d'ailleurs un usage classique
+de ce résultat~: à défaut d'instrument, les deux régressions fournissent un
+intervalle.
 
 \nouvelexercice\label{ex:leave-one-out}
 
-\question \textit{Démonstration.} Il suffit de vérifier que le membre de droite
-est bien l'inverse. En posant $c = 1-\mathbf u'A^{-1}\mathbf u$ et en multipliant~:
+\methode Retirer une observation modifie $X'X$ et $X'\mathbf y$ d'un seul terme
+dans leur écriture en sommes. La formule de mise à jour de rang un permet alors
+d'inverser la nouvelle matrice sans tout recalculer~; le reste est un calcul
+algébrique où il faut reconnaître $\hat{\mathbf b}$, $h_{tt}$ et
+$\hat\epsilon_t$.
+
+\question \textbf{Formule de mise à jour de rang un} (formule de
+Sherman-Morrison). Pour montrer qu'une matrice $B$ est l'inverse d'une matrice
+carrée $C$, il suffit de vérifier que $CB=I$. Posons
+$c = 1-\mathbf u'A^{-1}\mathbf u$, qui est un \emph{scalaire} (non nul par
+hypothèse), et multiplions~:
 \[
   \begin{split}
-    \left(A-\mathbf u\mathbf u'\right)\left(A^{-1}+\frac{A^{-1}\mathbf u\mathbf u'A^{-1}}{c}\right)
-    &= I + \frac{\mathbf u\mathbf u'A^{-1}}{c} - \mathbf u\mathbf u'A^{-1} - \frac{\mathbf u\left(\mathbf u'A^{-1}\mathbf u\right)\mathbf u'A^{-1}}{c}\\
-    &= I + \mathbf u\mathbf u'A^{-1}\left(\frac{1}{c} - 1 - \frac{\mathbf u'A^{-1}\mathbf u}{c}\right)
+    &\left(A-\mathbf u\mathbf u'\right)\left(A^{-1}+\frac{A^{-1}\mathbf u\mathbf u'A^{-1}}{c}\right)\\
+    &\qquad= AA^{-1} + \frac{AA^{-1}\mathbf u\mathbf u'A^{-1}}{c} - \mathbf u\mathbf u'A^{-1} - \frac{\mathbf u\mathbf u'A^{-1}\mathbf u\mathbf u'A^{-1}}{c}\\
+    &\qquad= I + \frac{\mathbf u\mathbf u'A^{-1}}{c} - \mathbf u\mathbf u'A^{-1} - \frac{\mathbf u\left(\mathbf u'A^{-1}\mathbf u\right)\mathbf u'A^{-1}}{c}
   \end{split}
 \]
-et le terme entre parenthèses vaut
-$\frac{1-c-\mathbf u'A^{-1}\mathbf u}{c} = \frac{1-c-(1-c)}{c} = 0$. D'où le
-résultat. (C'est le cas particulier de rang un de la formule d'inversion par
-blocs~: le complément de Schur se réduit ici au scalaire $c$.)
+Dans le dernier terme, $\mathbf u'A^{-1}\mathbf u = 1-c$ est un scalaire~: on
+peut le sortir du produit. Les trois derniers termes sont alors tous des
+multiples de la même matrice $\mathbf u\mathbf u'A^{-1}$~:
+\[
+  I + \mathbf u\mathbf u'A^{-1}\left(\frac{1}{c} - 1 - \frac{1-c}{c}\right)
+  = I + \mathbf u\mathbf u'A^{-1}\,\frac{1 - c - (1-c)}{c} = I
+\]
+D'où le résultat. \textbf{Lien avec l'exercice~\ref{ex:inversion-blocs}.} La
+formule se retrouve en appliquant l'inversion par blocs à
+$\mathcal A = \begin{pmatrix} A & \mathbf u\\ \mathbf u' & 1\end{pmatrix}$ de
+deux façons~: en éliminant d'abord le bloc $A$, le complément de Schur est le
+scalaire $1-\mathbf u'A^{-1}\mathbf u=c$~; en éliminant d'abord le scalaire $1$,
+il vaut $A-\mathbf u\mathbf u'$. Identifier les deux expressions du bloc
+supérieur gauche de $\mathcal A^{-1}$ donne exactement la formule.
 
-\question Retirer l'observation $t$ revient à retrancher sa contribution à la
-matrice des moments~: $X_{(t)}'X_{(t)} = X'X - \mathbf x_t\mathbf x_t'$. En
-appliquant la formule avec $A = X'X$ et $\mathbf u = \mathbf x_t$, et en
-reconnaissant $h_{tt} = \mathbf x_t'(X'X)^{-1}\mathbf x_t$~:
+\question \textbf{Inverse sans l'observation $t$.}
+\begin{rappel}
+  En écriture en sommes, $X'X = \sum_s\mathbf x_s\mathbf x_s'$ et
+  $X'\mathbf y = \sum_s\mathbf x_sy_s$, où $\mathbf x_s'$ est la ligne $s$ de
+  $X$. Chaque observation apporte sa propre contribution.
+\end{rappel}
+Retirer l'observation $t$, c'est retirer un terme de chaque somme~:
+\[
+  X_{(t)}'X_{(t)} = \sum_{s\neq t}\mathbf x_s\mathbf x_s' = X'X - \mathbf x_t\mathbf x_t'
+\]
+On applique la formule de la question~1 avec $A = X'X$ et
+$\mathbf u = \mathbf x_t$. Le scalaire $\mathbf u'A^{-1}\mathbf u$ devient
+$\mathbf x_t'(X'X)^{-1}\mathbf x_t = h_{tt}$, d'où~:
 \[
   \left(X_{(t)}'X_{(t)}\right)^{-1} = (X'X)^{-1} + \frac{(X'X)^{-1}\mathbf x_t\mathbf x_t'(X'X)^{-1}}{1-h_{tt}}
 \]
+(valable si $h_{tt}\neq1$, voir question~6).
 
-\question De même $X_{(t)}'\mathbf y_{(t)} = X'\mathbf y - \mathbf x_t y_t$. En
-posant $P = (X'X)^{-1}$ et en développant le produit~:
+\question \textbf{L'estimateur sans l'observation $t$.} De même,
+$X_{(t)}'\mathbf y_{(t)} = X'\mathbf y - \mathbf x_t y_t$. Posons
+$P = (X'X)^{-1}$ (ici $P$ est l'inverse de $X'X$, pas le projecteur) et
+développons le produit des deux facteurs, terme à terme~:
 \[
   \begin{split}
     \hat{\mathbf b}_{(t)}
     &= \left(P + \frac{P\mathbf x_t\mathbf x_t'P}{1-h_{tt}}\right)\left(X'\mathbf y - \mathbf x_ty_t\right)\\
-    &= \hat{\mathbf b} - P\mathbf x_ty_t + \frac{P\mathbf x_t\mathbf x_t'\hat{\mathbf b}}{1-h_{tt}} - \frac{P\mathbf x_t h_{tt}y_t}{1-h_{tt}}
+    &= PX'\mathbf y - P\mathbf x_ty_t + \frac{P\mathbf x_t\mathbf x_t'PX'\mathbf y}{1-h_{tt}} - \frac{P\mathbf x_t\left(\mathbf x_t'P\mathbf x_t\right)y_t}{1-h_{tt}}\\
+    &= \hat{\mathbf b} - P\mathbf x_ty_t + \frac{P\mathbf x_t\,\mathbf x_t'\hat{\mathbf b}}{1-h_{tt}} - \frac{P\mathbf x_t\, h_{tt}\,y_t}{1-h_{tt}}
   \end{split}
 \]
-En regroupant les trois derniers termes sur le dénominateur commun $1-h_{tt}$,
-le numérateur devient
-$P\mathbf x_t\left[-y_t(1-h_{tt}) + \mathbf x_t'\hat{\mathbf b} - h_{tt}y_t\right]
-= P\mathbf x_t\left[\mathbf x_t'\hat{\mathbf b} - y_t\right] = -P\mathbf x_t\hat\epsilon_t$,
-d'où~:
+en reconnaissant $PX'\mathbf y = \hat{\mathbf b}$ et
+$\mathbf x_t'P\mathbf x_t = h_{tt}$. Les trois derniers termes sont tous de la
+forme $P\mathbf x_t\times(\text{scalaire})$~: on les regroupe sur le
+dénominateur commun $1-h_{tt}$. Le scalaire au numérateur vaut
+\[
+  -y_t(1-h_{tt}) + \mathbf x_t'\hat{\mathbf b} - h_{tt}y_t
+  = \mathbf x_t'\hat{\mathbf b} - y_t = -\hat\epsilon_t
+\]
+(les termes en $h_{tt}y_t$ se compensent). D'où~:
 \[
   \hat{\mathbf b}_{(t)} = \hat{\mathbf b} - \frac{(X'X)^{-1}\mathbf x_t\,\hat\epsilon_t}{1-h_{tt}}
 \]
@@ -1180,50 +2229,79 @@ d'où~:
 «~sans l'observation $t$~» sans jamais réestimer le modèle~: une seule inversion
 suffit.
 
-\question En reportant~:
+\question \textbf{Erreur de prévision sur l'observation écartée.} On multiplie
+la formule précédente par $\mathbf x_t'$ à gauche et on la retranche de $y_t$~:
 \[
   y_t - \mathbf x_t'\hat{\mathbf b}_{(t)}
-  = y_t - \mathbf x_t'\hat{\mathbf b} + \frac{h_{tt}\hat\epsilon_t}{1-h_{tt}}
+  = \underbrace{y_t - \mathbf x_t'\hat{\mathbf b}}_{=\hat\epsilon_t} + \frac{\overbrace{\mathbf x_t'(X'X)^{-1}\mathbf x_t}^{=h_{tt}}\,\hat\epsilon_t}{1-h_{tt}}
   = \hat\epsilon_t\left(1 + \frac{h_{tt}}{1-h_{tt}}\right)
   = \frac{\hat\epsilon_t}{1-h_{tt}}
 \]
-Comme $0\leq h_{tt}<1$, le facteur $1/(1-h_{tt})$ est supérieur à $1$~: l'erreur
-de prévision hors échantillon est \emph{toujours} plus grande que le résidu
-ordinaire. \textbf{Pourquoi}~: le résidu ordinaire est artificiellement petit
-parce que l'observation $t$ a participé à l'ajustement de la droite --- elle
-s'est en partie «~expliquée elle-même~». Le retirer révèle l'erreur réellement
-commise. C'est la version analytique de la validation croisée.
+Comme $0\leq h_{tt}<1$ (question~5), on a $0<1-h_{tt}\leq1$ et le facteur
+$1/(1-h_{tt})$ est supérieur ou égal à $1$~: l'erreur de prévision hors
+échantillon est \emph{toujours} au moins aussi grande, en valeur absolue, que le
+résidu ordinaire. \textbf{Pourquoi}~: le résidu ordinaire est artificiellement
+petit parce que l'observation $t$ a participé à l'ajustement de la droite ---
+elle s'est en partie «~expliquée elle-même~». La retirer révèle l'erreur
+réellement commise. C'est la version analytique de la validation croisée.
 
-\question Comme $H$ est symétrique idempotente, $H = HH$ donne pour l'élément
-diagonal $h_{tt} = \sum_s H_{ts}^2 = h_{tt}^2 + \sum_{s\neq t}H_{ts}^2$, d'où
-$h_{tt}\geq h_{tt}^2$, c'est-à-dire $0\leq h_{tt}\leq1$. Par ailleurs
-$\sum_t h_{tt} = \trace(H) = K$ (exercice~\ref{ex:hc}). Le levier moyen vaut
-donc $K/T$~: c'est la référence à laquelle on compare les leviers individuels,
-d'où la règle usuelle signalant les observations telles que $h_{tt}>2K/T$.
+\question \textbf{Bornes et somme des leviers.} Les $h_{tt}$ sont les éléments
+diagonaux de la matrice chapeau $H = X(X'X)^{-1}X'$ (l'élément $(t,s)$ de $H$
+est $\mathbf x_t'(X'X)^{-1}\mathbf x_s$). Comme à l'exercice~\ref{ex:s2}, $H$
+est symétrique et idempotente.
 
-\question Le levier $h_{tt}$ mesure à quel point l'observation $t$ est atypique
-dans l'espace des \emph{explicatives} (et non des $y$)~: il est d'autant plus
-grand que $\mathbf x_t$ est éloigné du centre de gravité du nuage. La formule de
-la question (3) montre que l'influence d'une observation sur l'estimation
+\emph{Bornes.} On écrit l'élément diagonal $(t,t)$ de l'égalité $H=HH$, en
+utilisant la symétrie $H_{st}=H_{ts}$~:
+\[
+  h_{tt} = \sum_{s=1}^T H_{ts}H_{st} = \sum_{s=1}^T H_{ts}^2 = h_{tt}^2 + \sum_{s\neq t}H_{ts}^2
+\]
+Le membre de droite est une somme de carrés, donc $h_{tt}\geq0$~; et comme
+$\sum_{s\neq t}H_{ts}^2\geq0$, on a $h_{tt}\geq h_{tt}^2$, soit
+$h_{tt}(1-h_{tt})\geq0$, c'est-à-dire $0\leq h_{tt}\leq1$.
+
+\emph{Somme.} La somme des éléments diagonaux est la trace, et la trace est
+invariante par permutation circulaire (comme pour $M$ à
+l'exercice~\ref{ex:s2})~:
+\[
+  \sum_{t=1}^T h_{tt} = \trace(H) = \tracarg{X(X'X)^{-1}X'} = \tracarg{(X'X)^{-1}X'X} = \trace(I_K) = K
+\]
+Le levier moyen vaut donc $K/T$~: c'est la référence à laquelle on compare les
+leviers individuels, d'où la règle usuelle signalant les observations telles que
+$h_{tt}>2K/T$.
+
+\question \textbf{Interprétation.} Le levier $h_{tt}=\mathbf x_t'(X'X)^{-1}\mathbf x_t$
+ne dépend que des explicatives~: il mesure à quel point l'observation $t$ est
+atypique dans l'espace des \emph{explicatives} (et non des $y$). Il est d'autant
+plus grand que $\mathbf x_t$ est éloigné du centre de gravité du nuage (dans une
+régression simple, $h_{tt} = \frac1T + \frac{(x_t-\bar x)^2}{S_{xx}}$). La formule
+de la question~3 montre que l'influence d'une observation sur l'estimation
 combine deux ingrédients~: son levier $h_{tt}$ et son résidu $\hat\epsilon_t$.
-Lorsque $h_{tt}\rightarrow1$, la droite passe exactement par le point,
-$\hat\epsilon_t\rightarrow0$, et retirer l'observation modifie radicalement
-l'estimation~: un seul point détermine alors une partie du résultat. C'est
-précisément la situation du quatrième jeu de données d'Anscombe
-(exercice~\ref{ex:r2}, question 7).
 
-\question Sous homoscédasticité,
+Lorsque $h_{tt}\rightarrow1$, on a $\sum_{s\neq t}H_{ts}^2\rightarrow0$
+(question~5)~: la prédiction $\hat y_t = \sum_s H_{ts}y_s$ ne dépend plus que de
+$y_t$, la droite passe exactement par le point et $\hat\epsilon_t\rightarrow0$.
+Retirer l'observation modifie alors radicalement l'estimation~: un seul point
+détermine une partie du résultat. (Pour $h_{tt}=1$ exactement,
+$X_{(t)}'X_{(t)}$ n'est plus inversible.) C'est précisément la situation du
+quatrième jeu de données d'Anscombe (exercice~\ref{ex:r2}, question~7).
+
+\question \textbf{Lien avec HC3.} Sous homoscédasticité, les résidus
+s'écrivent $\hat\epsilon = M\varepsilon$ avec $M=I-H$ (exercice~\ref{ex:s2}), donc
+$\mathbb V[\hat\epsilon] = M\,\epsvar I\,M' = \epsvar M$ ($M$ symétrique
+idempotente). L'élément diagonal $t$ donne
 $\mathbb E[\hat\epsilon_t^{\,2}] = \epsvar(1-h_{tt})$~: les résidus ordinaires
-sous-estiment la dispersion, d'autant plus que le levier est élevé. Deux
-corrections viennent naturellement à l'esprit. Diviser par $1-h_{tt}$ corrige
-exactement ce biais en espérance~: c'est HC2. Mais on peut aussi raisonner en
-termes de \emph{prévision}~: la question (4) montre que l'erreur qu'on
-commettrait réellement sur l'observation $t$ est $\hat\epsilon_t/(1-h_{tt})$, et
-c'est son carré, $\hat\epsilon_t^{\,2}/(1-h_{tt})^2$, qu'il faut alors utiliser.
-C'est HC3, et l'on comprend ainsi son nom d'approximation du \emph{jackknife}~:
-elle repose sur les résidus de validation croisée. Elle sur-corrige légèrement
-le biais, ce qui la rend prudente en petit échantillon --- exactement la
-propriété recherchée (exercice~\ref{ex:hc}).
+sous-estiment la dispersion, d'autant plus que le levier est élevé.
+
+Deux corrections viennent naturellement à l'esprit. Diviser
+$\hat\epsilon_t^{\,2}$ par $1-h_{tt}$ corrige exactement ce biais en
+espérance~: c'est HC2. Mais on peut aussi raisonner en termes de
+\emph{prévision}~: la question~4 montre que l'erreur qu'on commettrait
+réellement sur l'observation $t$ est $\hat\epsilon_t/(1-h_{tt})$, et c'est son
+carré, $\hat\epsilon_t^{\,2}/(1-h_{tt})^2$, qu'il faut alors utiliser. C'est
+HC3, et l'on comprend ainsi son nom d'approximation du \emph{jackknife}~: elle
+repose sur les résidus de validation croisée. Comme $(1-h_{tt})^2\leq1-h_{tt}$,
+elle sur-corrige légèrement le biais, ce qui la rend prudente en petit
+échantillon --- exactement la propriété recherchée (exercice~\ref{ex:hc}).
 
 \section*{Chapitre II~-- Violations des conditions idéales}
 
