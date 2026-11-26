@@ -2307,304 +2307,764 @@ elle sur-corrige légèrement le biais, ce qui la rend prudente en petit
 
 \nouvelexercice\label{ex:erreurs-non-centrees}
 
-\question En substituant le DGP,
-$\hat{\mathbf b} = \beta + (X'X)^{-1}X'\varepsilon$, d'où~:
+\methode Comme pour tout calcul sur les MCO, on commence par écrire
+l'estimateur en fonction des erreurs, en substituant le DGP dans
+$\hat{\mathbf b}=(X'X)^{-1}X'\mathbf y$. La seule nouveauté est que
+$\mathbb E[\varepsilon]=\xi$ n'est plus nul~: il suffit de suivre ce terme
+supplémentaire dans chaque calcul. Pour cela, il est commode de décomposer les
+erreurs en une partie certaine et une partie aléatoire centrée~:
 \[
-  \mathbb E\left[\hat{\mathbf b}\right] = \beta + (X'X)^{-1}X'\xi
+  \varepsilon = \xi + u,
+  \qquad \mathbb E[u]=0,
+  \qquad \mathbb V[u]=\mathbb V[\varepsilon]=\epsvar I_T
+\]
+(ajouter un vecteur certain ne change pas la variance).
+
+\begin{rappel}
+  Pour une matrice $A$ non aléatoire et un vecteur aléatoire $Z$,
+  $\mathbb E[AZ]=A\,\mathbb E[Z]$~: on « sort » de l'espérance tout ce qui
+  n'est pas aléatoire. Ici $X$ est déterministe, donc $(X'X)^{-1}X'$ aussi.
+\end{rappel}
+
+\question \textbf{Espérance et biais.} En substituant
+$\mathbf y = X\beta+\varepsilon$~:
+\[
+  \hat{\mathbf b}
+  = (X'X)^{-1}X'\left(X\beta+\varepsilon\right)
+  = \beta + (X'X)^{-1}X'\varepsilon
+\]
+puis, d'après le rappel et $\mathbb E[\varepsilon]=\xi$~:
+\[
+  \mathbb E\left[\hat{\mathbf b}\right]
+  = \beta + (X'X)^{-1}X'\,\mathbb E[\varepsilon]
+  = \beta + (X'X)^{-1}X'\xi
 \]
 Le biais vaut $(X'X)^{-1}X'\xi$. Il ne dépend que de la partie systématique des
-erreurs.
+erreurs. On peut le lire comme le vecteur des coefficients de la régression
+(fictive) de $\xi$ sur $X$~: les MCO attribuent aux explicatives la part de
+$\xi$ qu'elles « expliquent ».
 
-\question En divisant par $T$ au numérateur et au dénominateur~:
+\question \textbf{Limite en probabilité.} On fait apparaître des moyennes en
+multipliant et en divisant par $T$, puis on remplace $\varepsilon$ par $\xi+u$~:
+\[
+  \hat{\mathbf b}
+  = \beta + \left(\frac{X'X}{T}\right)^{-1}\frac{X'\xi}{T}
+  + \left(\frac{X'X}{T}\right)^{-1}\frac{X'u}{T}
+\]
+\begin{rappel}
+  Sous les hypothèses du chapitre~I, $X'X/T\rightarrow Q$ définie positive et
+  $X'u/T\plimT 0$ (loi des grands nombres~: $u$ est centré et non corrélé). La
+  limite en probabilité d'un produit ou d'une somme est le produit ou la somme
+  des limites (théorème de Slutsky), et l'inverse est une fonction continue.
+\end{rappel}
+Le troisième terme tend donc vers zéro et~:
 \[
   \hat{\mathbf b} \plimT \beta + Q^{-1}\lim_{T\rightarrow\infty}\frac{X'\xi}{T}
 \]
-L'estimateur n'est donc pas convergent, sauf si $X'\xi/T\rightarrow0$.
+Le deuxième terme est \emph{certain}~: il ne s'agit pas d'un bruit qui se
+moyenne, et il ne disparaît pas quand $T$ augmente. L'estimateur n'est donc pas
+convergent, sauf si $X'\xi/T\rightarrow0$.
 
-\question Ici $\hat\epsilon = M\varepsilon$ mais $\varepsilon$ n'est plus centré.
-En décomposant $\varepsilon = \xi + u$ avec $\mathbb E[u]=0$ et
-$\mathbb V[u]=\epsvar I_T$~:
+\question \textbf{Espérance de $s^2$.} Les résidus s'écrivent
+$\hat\epsilon = M\mathbf y = M\varepsilon$, puisque $MX=0$~; comme $M$ est
+symétrique et idempotente, $SSE = \hat\epsilon'\hat\epsilon = \varepsilon'M\varepsilon$.
+On développe avec $\varepsilon=\xi+u$~:
 \[
-  \mathbb E\left[SSE\right] = \mathbb E\left[\varepsilon'M\varepsilon\right]
-  = \tracarg{M\,\mathbb V[\varepsilon]} + \xi'M\xi
-  = \epsvar(T-K) + \xi'M\xi
+  \begin{split}
+    \varepsilon'M\varepsilon
+    &= (\xi+u)'M(\xi+u)
+    = \xi'M\xi + \xi'Mu + u'M\xi + u'Mu\\
+    &= \xi'M\xi + 2\,\xi'Mu + u'Mu
+  \end{split}
 \]
-d'où le résultat annoncé. Comme $M$ est semi-définie positive, $\xi'M\xi\geq0$~:
-$s^2$ \textbf{sur-estime} $\epsvar$. \textbf{Conséquence pour les tests.} Les
-écarts-types estimés sont trop grands, les statistiques de Student trop petites~:
-le test rejette trop rarement. On est donc trop conservateur, et la puissance
-diminue --- l'inverse du danger rencontré au chapitre~IV.
-
-\question Si $X$ contient une constante, alors $\iota$ est la première colonne
-de $X$, donc $\iota = Xe_1$ où $e_1$ est le premier vecteur de la base
-canonique. Il vient~:
+(les deux termes croisés sont des scalaires égaux, car un scalaire est égal à sa
+transposée et $M'=M$). On prend l'espérance terme à terme~:
+\begin{itemize}
+\item $\xi'M\xi$ est certain~: il reste tel quel~;
+\item $\mathbb E[\xi'Mu] = \xi'M\,\mathbb E[u] = 0$~;
+\item $\mathbb E[u'Mu] = \tracarg{M\,\mathbb V[u]} = \epsvar\,\tracarg{M} = \epsvar(T-K)$.
+\end{itemize}
+\begin{rappel}
+  Espérance d'une forme quadratique d'un vecteur \emph{centré}~:
+  $\mathbb E[u'Au] = \tracarg{A\,\mathbb V[u]}$ (un scalaire est égal à sa
+  trace, puis permutation circulaire $\tracarg{u'Au}=\tracarg{Auu'}$). Et
+  $\tracarg{M} = T-K$.
+\end{rappel}
+Au total $\mathbb E[SSE] = \epsvar(T-K) + \xi'M\xi$, et en divisant par $T-K$~:
 \[
-  (X'X)^{-1}X'\xi = \mu\,(X'X)^{-1}X'Xe_1 = \mu\,e_1
+  \mathbb E\left[s^2\right] = \epsvar + \frac{\xi'M\xi}{T-K}
+\]
+\textbf{Signe.} Comme $M$ est symétrique et idempotente,
+$\xi'M\xi = \xi'M'M\xi = (M\xi)'(M\xi) = \|M\xi\|^2\geq0$~: $s^2$
+\textbf{sur-estime} $\epsvar$. La partie de $\xi$ que les explicatives
+n'absorbent pas ($M\xi$) se retrouve dans les résidus et gonfle leur dispersion.
+
+\textbf{Conséquence pour les tests.} Le facteur $s^2$ étant trop grand en
+moyenne, les écarts-types estimés le sont aussi et les statistiques de Student
+sont, de ce fait, trop petites~: le test rejette trop rarement (il est
+conservateur) et perd de la puissance. \attention Ce n'est qu'une partie de
+l'histoire~: les coefficients eux-mêmes sont biaisés (question~1), de sorte que
+la statistique de Student n'est pas centrée sur la bonne valeur. Le test peut
+alors rejeter à tort une hypothèse vraie, quel que soit le comportement de
+$s^2$.
+
+\question \textbf{Le cas d'une constante.} Si la première colonne de $X$ est le
+vecteur de uns $\iota$, on peut écrire $\iota = Xe_1$, où
+$e_1=(1,0,\dots,0)'$ est le premier vecteur de la base canonique de
+$\mathbb R^K$ (multiplier $X$ par $e_1$ extrait sa première colonne). Alors
+$\xi = \mu\iota = \mu Xe_1$ et le biais de la question~1 vaut~:
+\[
+  (X'X)^{-1}X'\xi
+  = \mu\,\underbrace{(X'X)^{-1}X'X}_{=I_K}\,e_1
+  = \mu\,e_1
+  = \begin{pmatrix}\mu\\ 0\\ \vdots\\ 0\end{pmatrix}
 \]
 Seul le \emph{premier} coefficient --- la constante --- est biaisé, et le biais
 vaut exactement $\mu$. Toutes les pentes restent estimées sans biais.
 
-\question Si $\xi = X_1\gamma$ où $X_1$ regroupe certaines colonnes de $X$, on
-peut écrire $X_1 = XS$ avec $S$ une matrice de sélection, et~:
+\question \textbf{Généralisation.} Si $X_1$ regroupe certaines colonnes de $X$,
+on peut écrire $X_1 = XS$, où $S$ est une matrice de sélection $K\times K_1$~:
+chaque colonne de $S$ est un vecteur de la base canonique qui « pointe » sur
+une des colonnes retenues (dans la question~4, $S=e_1$). Alors $\xi = X_1\gamma = XS\gamma$ et~:
 \[
-  (X'X)^{-1}X'\xi = (X'X)^{-1}X'XS\gamma = S\gamma
+  (X'X)^{-1}X'\xi = (X'X)^{-1}X'X\,S\gamma = S\gamma
 \]
-Seuls les coefficients associés aux colonnes de $X_1$ sont décalés, de $\gamma$~;
-les autres restent sans biais. La question (4) en est le cas particulier
-$X_1=\iota$.
+Le vecteur $S\gamma$ contient les composantes de $\gamma$ aux positions des
+colonnes de $X_1$, et des zéros ailleurs~: seuls les coefficients associés aux
+colonnes de $X_1$ sont décalés, de $\gamma$~; les autres restent sans biais. La
+question~4 en est le cas particulier $X_1=\iota$, $\gamma=\mu$.
 
-\question Dans le cas de la question (4), $\xi = \mu\iota = \mu Xe_1$ appartient
-à l'espace engendré par les colonnes de $X$, donc $M\xi = \mu MXe_1 = 0$ et~:
+\question \textbf{Retour sur $s^2$.} Dans le cas de la question~4, $\xi = \mu Xe_1$
+appartient à l'espace engendré par les colonnes de $X$. Or $M$ annule tout
+vecteur de cet espace ($MX=0$)~:
 \[
+  M\xi = \mu\,MX\,e_1 = 0
+  \qquad\Longrightarrow\qquad
+  \xi'M\xi = 0
+  \qquad\Longrightarrow\qquad
   \mathbb E\left[s^2\right] = \epsvar
 \]
 L'estimateur de la variance redevient sans biais. Le même argument vaut pour la
-question (5).
+question~5, puisque $\xi = XS\gamma$ est encore une combinaison des colonnes de
+$X$.
 
 \question \textbf{Conclusion.} On inclut systématiquement une constante parce
-qu'elle \emph{absorbe} toute espérance non nulle des erreurs~: le problème
-disparaît alors des pentes, qui portent l'essentiel de l'interprétation
+qu'elle \emph{absorbe} toute espérance non nulle (et constante) des erreurs~: le
+problème disparaît alors des pentes, qui portent l'essentiel de l'interprétation
 économique, et de $s^2$. Le prix à payer est un problème d'identification~: la
-constante estimée converge vers $\beta_1+\mu$, et il est impossible de séparer
-la véritable constante du modèle de la moyenne des erreurs. Seules les pentes
+constante estimée a pour espérance $\beta_1+\mu$ (où $\beta_1$ est la vraie
+constante), et il est impossible de séparer la véritable constante du modèle de
+la moyenne des erreurs --- seule leur somme est identifiée. Seules les pentes
 conservent une interprétation structurelle.
 
-\nouvelexercice\label{ex:variable-omise} On note $P_1 = X_1(X_1'X_1)^{-1}X_1'$ et $M_1 = I-P_1$.
+\nouvelexercice\label{ex:variable-omise} On note $P_1 = X_1(X_1'X_1)^{-1}X_1'$ et
+$M_1 = I-P_1$ les projecteurs associés aux colonnes de $X_1$, et de même $P_2$,
+$M_2$ pour $X_2$.
 
-\question En substituant le DGP dans l'estimateur du modèle tronqué~:
+\methode Pour les questions 1, 2, 4 et 5~: substituer le \emph{vrai} DGP dans
+l'estimateur du modèle \emph{estimé}, puis prendre l'espérance. Pour la
+question~3~: faire apparaître des moyennes empiriques et passer à la limite.
+Pour la question~6~: Frisch-Waugh, puis comparaison de deux matrices de
+variance.
+
+\question \textbf{Espérance de $\hat{\mathbf b}_1$.} L'économètre calcule
+$\hat{\mathbf b}_1 = (X_1'X_1)^{-1}X_1'\mathbf y$, mais $\mathbf y$ est engendré
+par le vrai modèle. En substituant~:
 \[
   \begin{split}
-    \hat{\mathbf b}_1 &= (X_1'X_1)^{-1}X_1'\mathbf y\\
-                      &= (X_1'X_1)^{-1}X_1'\left(X_1\beta_1 + X_2\beta_2 + \varepsilon\right)\\
-                      &= \beta_1 + (X_1'X_1)^{-1}X_1'X_2\,\beta_2 + (X_1'X_1)^{-1}X_1'\varepsilon
+    \hat{\mathbf b}_1 &= (X_1'X_1)^{-1}X_1'\left(X_1\beta_1 + X_2\beta_2 + \varepsilon\right)\\
+                      &= \underbrace{(X_1'X_1)^{-1}X_1'X_1}_{=I_{K_1}}\,\beta_1 + (X_1'X_1)^{-1}X_1'X_2\,\beta_2 + (X_1'X_1)^{-1}X_1'\varepsilon
   \end{split}
 \]
-Les explicatives étant déterministes et $\mathbb E[\varepsilon]=0$, le dernier
-terme est d'espérance nulle, d'où le résultat. \textbf{Interprétation de
-$(X_1'X_1)^{-1}X_1'X_2$}~: c'est la matrice des coefficients des régressions
-auxiliaires de chaque colonne de $X_2$ sur l'ensemble des colonnes de $X_1$.
-Le biais est donc le produit de l'effet de la variable omise sur $\mathbf y$
-($\beta_2$) par le lien entre variable omise et variables incluses.
+Les explicatives étant déterministes, on sort de l'espérance tout ce qui n'est
+pas $\varepsilon$, et $\mathbb E[\varepsilon]=0$ annule le dernier terme~:
+\[
+  \mathbb E\left[\hat{\mathbf b}_1\right] = \beta_1 + (X_1'X_1)^{-1}X_1'X_2\,\beta_2
+\]
+\textbf{Interprétation de $(X_1'X_1)^{-1}X_1'X_2$.} Sa colonne $j$ vaut
+$(X_1'X_1)^{-1}X_1'\mathbf x_{2,j}$, où $\mathbf x_{2,j}$ est la $j$-ème colonne
+de $X_2$~: c'est la formule des MCO avec $\mathbf x_{2,j}$ comme variable
+expliquée et $X_1$ comme explicatives. Cette matrice regroupe donc les
+coefficients des \emph{régressions auxiliaires} de chaque variable omise sur
+l'ensemble des variables incluses. Le biais est le produit de l'effet de la
+variable omise sur $\mathbf y$ ($\beta_2$) par le lien entre variable omise et
+variables incluses~: les incluses «~captent~» l'effet de la variable omise dans
+la mesure où elles lui ressemblent.
 
-\question L'estimateur est sans biais si et seulement si $\beta_2 = 0$ (la
-variable omise n'a en réalité aucun effet) \textbf{ou} $X_1'X_2 = 0$ (la variable
-omise est orthogonale aux variables incluses). On retrouve l'exercice~\ref{ex:fwl}.
+\question \textbf{Absence de biais.} Il faut et il suffit que
+$(X_1'X_1)^{-1}X_1'X_2\,\beta_2 = 0$, c'est-à-dire (en multipliant par la
+matrice inversible $X_1'X_1$) que $X_1'X_2\,\beta_2=0$. Deux cas simples
+assurent cette condition~:
+\begin{itemize}
+\item $\beta_2 = 0$~: la variable omise n'a en réalité aucun effet sur $\mathbf y$~;
+\item $X_1'X_2 = 0$~: les variables omises sont orthogonales aux variables
+  incluses. On retrouve la question~1 de l'exercice~\ref{ex:fwl}~: avec des
+  blocs orthogonaux, les estimateurs de $\beta_1$ dans la régression complète et
+  dans la régression sur $X_1$ seul coïncident.
+\end{itemize}
+\attention Ces deux cas sont suffisants mais pas les seuls~: quand $K_2>1$,
+$X_1'X_2\beta_2=0$ peut aussi résulter de compensations entre les effets de
+plusieurs variables omises. Dans le cas $K_2=1$ (une seule variable omise), la
+condition équivaut bien à «~$\beta_2=0$ ou $X_1'X_2=0$~».
 
-\question Avec $K_1=K_2=1$, en divisant numérateur et dénominateur par $T$ et en
-appliquant la loi des grands nombres~:
+\question \textbf{Le cas de deux variables aléatoires.} Avec $K_1=K_2=1$, la
+formule de la question~1 (avant espérance) s'écrit avec des sommes, en notant
+$x_t$ et $z_t$ les observations~:
+\[
+  \hat b_1 = \beta_1 + \beta_2\,\frac{\sum_t x_tz_t}{\sum_t x_t^2} + \frac{\sum_t x_t\varepsilon_t}{\sum_t x_t^2}
+\]
+(rappel~: pour un seul régresseur, $X_1'X_1=\sum_t x_t^2$ et
+$X_1'X_2=\sum_t x_tz_t$). On divise numérateurs et dénominateurs par $T$ pour
+faire apparaître des moyennes empiriques~:
+\[
+  \hat b_1 = \beta_1 + \beta_2\,\frac{\frac1T\sum_t x_tz_t}{\frac1T\sum_t x_t^2} + \frac{\frac1T\sum_t x_t\varepsilon_t}{\frac1T\sum_t x_t^2}
+\]
+\begin{rappel}
+  Loi des grands nombres~: une moyenne empirique converge en probabilité vers
+  l'espérance correspondante. Théorème de Slutsky~: si $A_T\plimT a$ et
+  $B_T\plimT b\neq0$, alors $A_T/B_T\plimT a/b$.
+\end{rappel}
+On suppose les variables centrées (ou, ce qui revient au même, une constante
+incluse dans le modèle, qui fait travailler en écarts à la moyenne). Alors
+$\frac1T\sum_t x_t^2\plimT\sigma_x^2$,
+$\frac1T\sum_t x_tz_t\plimT\sigma_{xz}$ et
+$\frac1T\sum_t x_t\varepsilon_t\plimT 0$ (le régresseur $x$ n'est pas corrélé à
+l'erreur du vrai modèle). D'où~:
 \[
   \mathrm{plim}\ \hat b_1 = \beta_1 + \beta_2\,\frac{\sigma_{xz}}{\sigma_x^2}
 \]
-Le terme $\sigma_{xz}/\sigma_x^2$ est précisément le coefficient de la
-régression de $z$ sur $x$. \textbf{Signe du biais.} Il est du signe du produit
+Le terme $\sigma_{xz}/\sigma_x^2$ est précisément la pente de la régression de
+$z$ sur $x$~: c'est la version «~population~» de la matrice interprétée à la
+question~1. Le biais ne disparaît pas quand $T$ augmente.
+
+\textbf{Signe du biais.} Comme $\sigma_x^2>0$, il est du signe du produit
 $\beta_2\,\sigma_{xz}$~: positif si les deux termes sont de même signe, négatif
 sinon. \textbf{Application.} Dans l'équation de salaire, le talent $z$ augmente
 le salaire ($\beta_2>0$) et est vraisemblablement corrélé positivement aux
 études ($\sigma_{xz}>0$)~: les MCO \emph{sur-estiment} le rendement de
 l'éducation, en lui attribuant une part de l'effet du talent.
 
-\question La somme des carrés des résidus du modèle tronqué vaut
-$SSE = \mathbf y'M_1\mathbf y$. Comme $M_1X_1 = 0$~:
+\question \textbf{Espérance de $s^2$.} Dans le modèle tronqué, les résidus sont
+$\hat\epsilon = M_1\mathbf y$ et $SSE = \mathbf y'M_1\mathbf y$ ($M_1$ symétrique
+idempotente). Comme $M_1X_1 = 0$, la partie $X_1\beta_1$ disparaît~:
 \[
   M_1\mathbf y = M_1X_2\beta_2 + M_1\varepsilon
 \]
-d'où, en prenant l'espérance de la forme quadratique~:
+Le résidu contient donc deux choses~: la partie de la variable omise que $X_1$
+n'explique pas ($M_1X_2\beta_2$, certaine), et le bruit projeté
+($M_1\varepsilon$, aléatoire). En développant le carré~:
+\[
+  \begin{split}
+    SSE &= \left(M_1X_2\beta_2 + M_1\varepsilon\right)'\left(M_1X_2\beta_2 + M_1\varepsilon\right)\\
+        &= \beta_2'X_2'M_1X_2\beta_2 + 2\,\beta_2'X_2'M_1\varepsilon + \varepsilon'M_1\varepsilon
+  \end{split}
+\]
+(on a utilisé $M_1'M_1=M_1$, et le fait que les deux termes croisés sont des
+scalaires égaux). En espérance, le premier terme est certain, le deuxième est
+nul car $\mathbb E[\varepsilon]=0$, et le troisième vaut
+$\tracarg{M_1\,\epsvar I_T} = \epsvar(T-K_1)$ (espérance d'une forme
+quadratique~: $\mathbb E[\varepsilon'A\varepsilon]=\tracarg{A\,\mathbb V[\varepsilon]}$).
+Donc~:
 \[
   \mathbb E\left[SSE\right] = \beta_2'X_2'M_1X_2\beta_2 + \epsvar\left(T-K_1\right)
+  \quad\Longrightarrow\quad
+  \mathbb E[s^2] = \epsvar + \frac{\beta_2'X_2'M_1X_2\beta_2}{T-K_1}
 \]
-et donc $\mathbb E[s^2] = \epsvar + \frac{\beta_2'X_2'M_1X_2\beta_2}{T-K_1}$.
-Comme $M_1$ est semi-définie positive, le terme additionnel est positif~: $s^2$
+\textbf{Signe.} Le terme additionnel est le carré d'une norme,
+$\beta_2'X_2'M_1X_2\beta_2 = \|M_1X_2\beta_2\|^2\geq0$~: $s^2$
 \textbf{sur-estime} la variance des erreurs. C'est logique~: la variance de la
 variable omise, non expliquée par $X_1$, est rejetée dans le résidu.
 
-\question Le DGP s'écrit maintenant
+\question \textbf{Ajouter une variable inutile.} Le DGP
+$\mathbf y = X_1\beta_1+\varepsilon$ peut s'écrire
 $\mathbf y = X\beta+\varepsilon$ avec $X = (X_1\mid X_2)$ et
-$\beta = (\beta_1',\ 0')'$. L'estimateur des MCO du modèle augmenté vérifie~:
+$\beta = (\beta_1',\ 0')'$~: c'est un modèle qui contient $X_2$ avec un
+coefficient nul. Le modèle augmenté est donc \emph{correctement spécifié} et
+satisfait les conditions idéales (pourvu que $X$ soit de plein rang colonne).
+L'estimateur des MCO y est sans biais~:
 \[
   \mathbb E\left[\hat{\mathbf b}\right] = \beta = \begin{pmatrix}\beta_1\\ 0\end{pmatrix}
 \]
 donc $\hat{\mathbf b}_1$ est sans biais (et $\hat{\mathbf b}_2$ estime sans
 biais zéro). \textbf{Ajouter une variable inutile ne biaise rien.}
 
-\question Par le théorème de Frisch-Waugh (exercice~\ref{ex:fwl}), dans le modèle augmenté~:
+\question \textbf{Comparaison des variances.}
+\begin{rappel}
+  Théorème de Frisch-Waugh (exercice~\ref{ex:fwl})~: dans la régression de
+  $\mathbf y$ sur $(X_1\mid X_2)$, le coefficient de $X_1$ est celui de la
+  régression de $\mathbf y$ sur $M_2X_1$, la partie de $X_1$ «~purgée~» de
+  $X_2$~: $\hat{\mathbf b}_1 = (X_1'M_2X_1)^{-1}X_1'M_2\mathbf y$.
+\end{rappel}
+Dans le modèle augmenté, $\hat{\mathbf b}_1 = A\mathbf y$ avec
+$A=(X_1'M_2X_1)^{-1}X_1'M_2$ déterministe, donc
+$\mathbb V[\hat{\mathbf b}_1] = A\,\epsvar I_T\,A' = \epsvar AA'$. Avec $M_2$
+symétrique idempotente~:
 \[
-  \mathbb V\left[\hat{\mathbf b}_1\right] = \epsvar\left(X_1'M_2X_1\right)^{-1},
-  \qquad M_2 = I - X_2(X_2'X_2)^{-1}X_2'
+  AA' = (X_1'M_2X_1)^{-1}X_1'M_2M_2X_1(X_1'M_2X_1)^{-1} = (X_1'M_2X_1)^{-1}
 \]
-alors que dans le modèle correct $\mathbb V[\hat{\mathbf b}_1] = \epsvar(X_1'X_1)^{-1}$.
-Or~:
+donc
 \[
-  X_1'X_1 - X_1'M_2X_1 = X_1'X_2(X_2'X_2)^{-1}X_2'X_1 \succeq 0
+  \mathbb V\left[\hat{\mathbf b}_1\right] = \epsvar\left(X_1'M_2X_1\right)^{-1}
 \]
-donc $X_1'M_2X_1 \preceq X_1'X_1$, et en passant aux inverses
+alors que dans le modèle correct (régression sur $X_1$ seul),
+$\mathbb V[\hat{\mathbf b}_1] = \epsvar(X_1'X_1)^{-1}$. Pour comparer, on
+écrit $M_2 = I-P_2$~:
+\[
+  X_1'X_1 - X_1'M_2X_1 = X_1'P_2X_1 = X_1'P_2'P_2X_1 = (P_2X_1)'(P_2X_1) \succeq 0
+\]
+(une matrice de la forme $B'B$ est toujours semi-définie positive, puisque
+$c'B'Bc = \|Bc\|^2\geq0$). Donc $X_1'M_2X_1 \preceq X_1'X_1$.
+\begin{rappel}
+  Pour deux matrices symétriques définies positives, $A\succeq B$ équivaut à
+  $B^{-1}\succeq A^{-1}$~: le passage à l'inverse renverse l'ordre, comme pour
+  les nombres positifs ($a\geq b>0 \Leftrightarrow 1/b\geq 1/a$).
+\end{rappel}
+En passant aux inverses,
 $\left(X_1'M_2X_1\right)^{-1} \succeq \left(X_1'X_1\right)^{-1}$.
 \textbf{Conclusion}~: la variance de $\hat{\mathbf b}_1$ est (faiblement) plus
-grande dans le modèle augmenté. L'égalité n'a lieu que si $X_1'X_2=0$.
+grande dans le modèle augmenté. L'égalité n'a lieu que si $P_2X_1=0$,
+c'est-à-dire si $X_2'X_1=0$~: une variable inutile mais orthogonale aux autres
+ne coûte rien.
 
 \question \textbf{L'arbitrage.} Omettre une variable pertinente crée un
-\emph{biais} qui ne disparaît pas asymptotiquement. L'inclure inutilement ne
-crée aucun biais mais \emph{gonfle la variance}, d'autant plus que la variable
-ajoutée est corrélée aux autres. En cas de doute, la logique du cours penche
-pour l'inclusion~: un estimateur imprécis mais centré reste interprétable, un
-estimateur biaisé ne l'est pas. Mais l'exercice~\ref{ex:multicolinearite} montrera que cette règle a
-elle aussi une limite.
+\emph{biais} qui ne disparaît pas asymptotiquement (question~3). L'inclure
+inutilement ne crée aucun biais mais \emph{gonfle la variance} (question~6),
+d'autant plus que la variable ajoutée est corrélée aux autres --- c'est le
+problème de multicolinéarité de l'exercice~\ref{ex:multicolinearite}. En cas de
+doute, la logique du cours penche pour l'inclusion~: un estimateur imprécis
+mais centré reste interprétable, un estimateur biaisé ne l'est pas. Mais
+l'exercice~\ref{ex:mauvais-controle} montrera que cette règle a elle aussi une
+limite.
 
 \nouvelexercice\label{ex:multicolinearite}
 
-\question Les variables étant centrées et réduites,
-$\frac1T\sum_t x_{k,t} = 0$, $\frac1T\sum_t x_{k,t}^2 = 1$ et
-$\frac1T\sum_t x_{2,t}x_{3,t} = \rho$. La constante étant orthogonale aux
-variables centrées, le bloc de $\frac1TX'X$ relatif aux deux pentes s'écrit~:
+\methode Tout repose sur l'écriture de $X'X$ en sommes~: l'élément $(j,k)$ de
+$X'X$ est $\sum_t x_{j,t}x_{k,t}$, le produit scalaire des colonnes $j$ et $k$
+de $X$. Les hypothèses «~centrées, réduites, de corrélation $\rho$~» donnent
+directement la valeur de ces sommes~; il ne reste qu'à inverser une matrice
+$2\times2$.
+
+\question \textbf{La matrice $\frac1TX'X$.} Les trois colonnes de $X$ sont
+$\iota$ (la constante), $\mathbf x_2$ et $\mathbf x_3$. Les hypothèses se
+traduisent par~:
 \[
-  \frac{1}{T}X'X = \begin{pmatrix}1 & \rho\\ \rho & 1\end{pmatrix}
+  \frac1T\sum_t x_{k,t} = 0,
+  \qquad
+  \frac1T\sum_t x_{k,t}^2 = 1,
+  \qquad
+  \frac1T\sum_t x_{2,t}x_{3,t} = \rho
+\]
+(respectivement~: variables centrées, réduites, de corrélation $\rho$)
+(pour des variables centrées réduites, la corrélation empirique est la moyenne
+des produits). En calculant chaque élément comme un produit scalaire de
+colonnes~:
+\[
+  \frac{1}{T}X'X
+  = \frac1T\begin{pmatrix}
+    \iota'\iota & \iota'\mathbf x_2 & \iota'\mathbf x_3\\
+    \mathbf x_2'\iota & \mathbf x_2'\mathbf x_2 & \mathbf x_2'\mathbf x_3\\
+    \mathbf x_3'\iota & \mathbf x_3'\mathbf x_2 & \mathbf x_3'\mathbf x_3
+  \end{pmatrix}
+  = \begin{pmatrix}
+    1 & 0 & 0\\
+    0 & 1 & \rho\\
+    0 & \rho & 1
+  \end{pmatrix}
+\]
+(par exemple $\iota'\mathbf x_2 = \sum_t x_{2,t} = 0$). La constante est
+orthogonale aux variables centrées~: la matrice est \textbf{bloc-diagonale}, et
+le bloc relatif aux deux pentes est
+\[
+  \begin{pmatrix}1 & \rho\\ \rho & 1\end{pmatrix}
 \]
 
-\question En inversant cette matrice $2\times2$, dont le déterminant vaut
-$1-\rho^2$~:
+\question \textbf{Variance des pentes.} Sous les conditions idéales,
+$\mathbb V[\hat{\mathbf b}] = \epsvar(X'X)^{-1}$.
+\begin{rappel}
+  L'inverse d'une matrice bloc-diagonale est bloc-diagonale, chaque bloc étant
+  inversé séparément. Pour une matrice $2\times 2$~:
+  \[
+    \begin{pmatrix}a & b\\ c & d\end{pmatrix}^{-1}
+    = \frac{1}{ad-bc}\begin{pmatrix}d & -b\\ -c & a\end{pmatrix}
+  \]
+  (on échange les termes diagonaux, on change le signe des autres, on divise
+  par le déterminant).
+\end{rappel}
+Grâce à la structure bloc-diagonale, le bloc de $(X'X)^{-1}$ relatif aux pentes
+est l'inverse du bloc relatif aux pentes de $X'X$, soit
+$\left(T\begin{pmatrix}1&\rho\\ \rho&1\end{pmatrix}\right)^{-1}$. Le
+déterminant de $\begin{pmatrix}1&\rho\\ \rho&1\end{pmatrix}$ vaut $1-\rho^2$,
+donc~:
 \[
   \mathbb V\begin{pmatrix}\hat b_2\\ \hat b_3\end{pmatrix}
-  = \epsvar\left(X'X\right)^{-1}
+  = \frac{\epsvar}{T}\begin{pmatrix}1 & \rho\\ \rho & 1\end{pmatrix}^{-1}
   = \frac{\epsvar}{T\left(1-\rho^2\right)}\begin{pmatrix}1 & -\rho\\ -\rho & 1\end{pmatrix}
 \]
+\attention Sans la constante orthogonale, il faudrait inverser la matrice
+$3\times3$ complète~: c'est le centrage des variables qui permet de raisonner
+sur le seul bloc $2\times2$.
 
-\question Lorsque $\rho\rightarrow1$, le facteur $1/(1-\rho^2)$ diverge~: les
-deux variances explosent. La covariance,
-$-\rho\epsvar/\left(T(1-\rho^2)\right)$, tend vers $-\infty$~: les deux
-estimateurs deviennent parfaitement négativement corrélés.
+\question \textbf{Quand $\rho\rightarrow1$.} On lit sur la matrice précédente~:
+\[
+  \mathbb V[\hat b_2] = \mathbb V[\hat b_3] = \frac{\epsvar}{T(1-\rho^2)},
+  \qquad
+  \mathrm{cov}(\hat b_2,\hat b_3) = \frac{-\rho\,\epsvar}{T(1-\rho^2)}
+\]
+Lorsque $\rho\rightarrow1$, le facteur $1/(1-\rho^2)$ diverge~: les deux
+variances explosent, et la covariance tend vers $-\infty$. Le coefficient de
+corrélation entre les deux estimateurs,
+$\mathrm{cov}/\sqrt{\mathbb V[\hat b_2]\mathbb V[\hat b_3]} = -\rho$, tend vers
+$-1$~: les deux estimateurs deviennent parfaitement négativement corrélés.
+
 \textbf{Interprétation.} Les données ne permettent plus de distinguer l'effet
 propre de $x_2$ de celui de $x_3$~: si l'on attribue davantage à l'un, il faut
 retrancher à l'autre. En revanche la \emph{somme} $\hat b_2+\hat b_3$ reste
-estimée précisément, sa variance valant
-$2\epsvar/\left(T(1+\rho)\right)$, qui ne diverge pas.
+estimée précisément. En effet, avec
+$\mathbb V[U+V] = \mathbb V[U]+\mathbb V[V]+2\,\mathrm{cov}(U,V)$~:
+\[
+  \mathbb V\left[\hat b_2+\hat b_3\right]
+  = \frac{\epsvar}{T(1-\rho^2)}\left(1+1-2\rho\right)
+  = \frac{2\epsvar(1-\rho)}{T(1-\rho)(1+\rho)}
+  = \frac{2\epsvar}{T(1+\rho)}
+\]
+qui ne diverge pas (elle tend vers $\epsvar/T$).
 
-\question La régression de $x_2$ sur $x_3$ (et la constante) a pour coefficient
-de détermination $R_2^2 = \rho^2$, donc
-$\mathrm{VIF}_2 = 1/(1-\rho^2)$. Or la question (2) donne~:
+\question \textbf{Le facteur d'inflation de la variance.} La régression de
+$x_2$ sur $x_3$ (et la constante) est une régression simple~; son coefficient
+de détermination est le carré de la corrélation entre les deux variables,
+$R_2^2 = \rho^2$. Donc $\mathrm{VIF}_2 = 1/(1-\rho^2)$. Or la question~2
+donne~:
 \[
   \mathbb V\left[\hat b_2\right] = \frac{\epsvar}{T}\times\frac{1}{1-\rho^2}
   = \underbrace{\frac{\epsvar}{T}}_{\text{variance sans colinéarité}}\times\ \mathrm{VIF}_2
 \]
-Le facteur d'inflation de la variance porte donc bien son nom~: il mesure de
-combien la colinéarité multiplie la variance par rapport au cas orthogonal.
+Le premier facteur est la variance qu'on obtiendrait avec $\rho=0$ (matrice
+$X'X/T$ égale à l'identité). Le facteur d'inflation de la variance porte donc
+bien son nom~: il mesure de combien la colinéarité multiplie la variance par
+rapport au cas orthogonal. Par exemple, $\rho=0{,}9$ donne
+$\mathrm{VIF}=1/0{,}19\simeq5{,}3$.
 
-\question Si $\rho=1$, le déterminant s'annule~: $X'X$ n'est plus inversible.
-C'est l'hypothèse $\mathcal H_2$ (plein rang de $X$) qui est violée.
-L'estimateur des MCO n'est alors pas défini~: les équations normales admettent
-une infinité de solutions, car seule la combinaison $b_2+b_3$ est identifiée.
+\question \textbf{Colinéarité parfaite.} Si $\rho=1$, le déterminant
+$1-\rho^2$ s'annule~: $X'X$ n'est plus inversible. Concrètement, deux variables
+centrées réduites de corrélation $1$ sont identiques, $\mathbf x_2=\mathbf x_3$,
+et les colonnes de $X$ sont liées. C'est l'hypothèse $\mathcal H_2$ (plein rang
+colonne de $X$) qui est violée. L'estimateur des MCO n'est alors pas défini~:
+dans le modèle, seul $b_2x_{2,t}+b_3x_{3,t} = (b_2+b_3)x_{2,t}$ intervient,
+de sorte que les équations normales admettent une infinité de solutions~: seule
+la combinaison $b_2+b_3$ est identifiée.
 
 \question \textbf{Non}~: la multicolinéarité imparfaite ($|\rho|<1$) n'est
 \emph{pas} une violation des conditions idéales. L'hypothèse $\mathcal H_2$ est
-satisfaite, et toutes les propriétés du chapitre~I tiennent~: $\hat{\mathbf b}$
-est sans biais, convergent, et reste BLUE par Gauss-Markov. Le théorème garantit
-même que sa variance est la plus petite possible parmi les estimateurs linéaires
-sans biais --- elle est simplement grande dans l'absolu. Ce n'est donc pas un
-défaut du modèle ni de l'estimateur, mais un manque d'information dans les
-données.
+satisfaite (le déterminant est non nul), et toutes les propriétés du
+chapitre~I tiennent~: $\hat{\mathbf b}$ est sans biais, convergent, et reste
+BLUE par Gauss-Markov. Le théorème garantit même que sa variance est la plus
+petite possible parmi les estimateurs linéaires sans biais --- elle est
+simplement grande dans l'absolu. Ce n'est donc pas un défaut du modèle ni de
+l'estimateur, mais un manque d'information dans les données.
 
 \question \textbf{Symptômes}~: $R^2$ élevé et statistique de Fisher jointe très
 significative alors qu'aucune statistique de Student n'est significative
-(exercice~\ref{ex:tests}, question 7)~; coefficients de signe ou d'ampleur invraisemblables~;
-forte instabilité des estimations lorsqu'on ajoute ou retire quelques
-observations ou une variable~; $\mathrm{VIF}$ élevés et mauvais conditionnement
-de $X'X$ (rapport des valeurs propres extrêmes). \textbf{Remèdes}~: augmenter la
-taille de l'échantillon, agréger ou remplacer des variables redondantes,
-mobiliser une information \emph{a priori} sous forme de contrainte linéaire
-(exercice~\ref{ex:contraintes}) --- ce qui réduit la variance au prix d'un biais éventuel. En
-revanche, supprimer purement et simplement une variable pertinente réintroduit
-le biais de variable omise de l'exercice~\ref{ex:variable-omise}~: on ne fait alors que déplacer le
-problème.
+(exercice~\ref{ex:tests}, question 7~: le test de Fisher porte sur la
+combinaison des coefficients, bien estimée, les tests de Student sur chaque
+coefficient séparément, mal estimé)~; coefficients de signe ou d'ampleur
+invraisemblables~; forte instabilité des estimations lorsqu'on ajoute ou retire
+quelques observations ou une variable~; $\mathrm{VIF}$ élevés et mauvais
+conditionnement de $X'X$ (rapport des valeurs propres extrêmes).
+\textbf{Remèdes}~: augmenter la taille de l'échantillon (la variance décroît en
+$1/T$), agréger ou remplacer des variables redondantes, mobiliser une
+information \emph{a priori} sous forme de contrainte linéaire
+(exercice~\ref{ex:contraintes}) --- ce qui réduit la variance au prix d'un biais
+éventuel. En revanche, supprimer purement et simplement une variable pertinente
+réintroduit le biais de variable omise de l'exercice~\ref{ex:variable-omise}~:
+on ne fait alors que déplacer le problème.
 
 \nouvelexercice\label{ex:mcg}
 
-\question On a toujours
-$\hat{\mathbf b} = \beta + (X'X)^{-1}X'\varepsilon$, et comme $X$ est
-déterministe et $\mathbb E[\varepsilon]=0$~:
-\[
-  \mathbb E\left[\hat{\mathbf b}\right] = \beta
-\]
-L'absence de biais ne fait intervenir que la nullité de l'espérance des erreurs,
-pas leur variance. La convergence est acquise dès que $X'X/T\rightarrow Q$
-définie positive et que $X'\Omega X/T$ admet une limite finie, de sorte que
-$\mathbb V[\hat{\mathbf b}]\rightarrow0$.
+\methode Toute la première moitié de l'exercice repose sur une seule
+écriture~: l'estimateur des MCO \emph{en fonction des erreurs}. On l'obtient en
+substituant le DGP dans la formule de l'estimateur~; espérance et variance s'en
+déduisent ensuite mécaniquement.
 
-\question Comme $X$ est déterministe~:
+\begin{rappel}
+  Si $A$ est une matrice \emph{déterministe} et $Z$ un vecteur aléatoire, alors
+  $\mathbb E[AZ] = A\,\mathbb E[Z]$ et $\mathbb V[AZ] = A\,\mathbb V[Z]\,A'$.
+  Ces deux règles sont utilisées à chaque question.
+\end{rappel}
+
+\question \textbf{Absence de biais.} On substitue
+$\mathbf y = X\beta+\varepsilon$ dans
+$\hat{\mathbf b} = (X'X)^{-1}X'\mathbf y$~:
 \[
-  \mathbb V\left[\hat{\mathbf b}\right] = (X'X)^{-1}X'\,\mathbb V[\varepsilon]\,X(X'X)^{-1}
-  = \epsvar (X'X)^{-1}X'\Omega X(X'X)^{-1}
+  \begin{split}
+    \hat{\mathbf b}
+    &= (X'X)^{-1}X'\left(X\beta+\varepsilon\right)\\
+    &= \underbrace{(X'X)^{-1}X'X}_{=I_K}\,\beta + (X'X)^{-1}X'\varepsilon
+    = \beta + (X'X)^{-1}X'\varepsilon
+  \end{split}
+\]
+La matrice $A=(X'X)^{-1}X'$ est déterministe (car $X$ l'est), donc d'après le
+rappel~:
+\[
+  \mathbb E\left[\hat{\mathbf b}\right]
+  = \beta + (X'X)^{-1}X'\,\mathbb E[\varepsilon]
+  = \beta + (X'X)^{-1}X'\times 0
+  = \beta
+\]
+Seule l'hypothèse $\mathbb E[\varepsilon]=0$ a servi~: la matrice de variance
+des erreurs n'intervient pas.
+
+\attention Une erreur fréquente consiste à croire que des erreurs non sphériques
+(hétéroscédastiques ou autocorrélées) biaisent les MCO. C'est faux~: elles
+affectent la \emph{variance} de l'estimateur, pas son espérance.
+
+\textbf{Convergence.} Un estimateur sans biais dont la variance tend vers zéro
+converge en probabilité vers le paramètre (convergence en moyenne quadratique,
+puis inégalité de Bienaymé-Tchebychev). En utilisant le résultat de la
+question~2 et en faisant apparaître des moyennes~:
+\[
+  \mathbb V\left[\hat{\mathbf b}\right]
+  = \frac{\epsvar}{T}
+  \left(\frac{X'X}{T}\right)^{-1}
+  \left(\frac{X'\Omega X}{T}\right)
+  \left(\frac{X'X}{T}\right)^{-1}
+\]
+(on a multiplié et divisé par $T$ trois fois~: $T^{-1}\cdot T\cdot T^{-1}\cdot
+T = 1$, en mettant le facteur $1/T$ restant devant). Si $X'X/T\to Q$ définie
+positive et si $X'\Omega X/T$ admet une limite finie, le produit des trois
+matrices converge et le facteur $1/T$ l'emporte~: la variance tend vers zéro et
+$\hat{\mathbf b}\plimT\beta$. La seconde condition demande que la corrélation
+entre les erreurs ne soit pas trop forte (ce qui serait le cas, par exemple, si
+toutes les erreurs étaient très corrélées entre elles).
+
+\question \textbf{Variance.} On part de
+$\hat{\mathbf b}-\beta = (X'X)^{-1}X'\varepsilon$ et on applique la règle
+$\mathbb V[AZ]=A\,\mathbb V[Z]\,A'$ avec $A=(X'X)^{-1}X'$~:
+\[
+  \mathbb V\left[\hat{\mathbf b}\right]
+  = (X'X)^{-1}X'\;\mathbb V[\varepsilon]\;\left((X'X)^{-1}X'\right)'
+\]
+Pour la transposée, $(AB)'=B'A'$, et $(X'X)^{-1}$ est symétrique (inverse d'une
+matrice symétrique), donc $\left((X'X)^{-1}X'\right)' = X(X'X)^{-1}$. Avec
+$\mathbb V[\varepsilon]=\epsvar\Omega$~:
+\[
+  \mathbb V\left[\hat{\mathbf b}\right] = \epsvar (X'X)^{-1}X'\Omega X(X'X)^{-1}
 \]
 L'appellation «~sandwich~» vient de la structure de l'expression~: le facteur
 $X'\Omega X$ (la «~garniture~») est encadré par deux fois le même facteur
-$(X'X)^{-1}$ (le «~pain~»). Si $\Omega=I_T$, la garniture vaut $X'X$ et
-l'expression se réduit à $\epsvar(X'X)^{-1}$.
+$(X'X)^{-1}$ (le «~pain~»). Si $\Omega=I_T$, la garniture vaut $X'X$, elle se
+simplifie avec l'un des deux pains, et l'on retrouve la formule du chapitre~I,
+$\epsvar(X'X)^{-1}$.
 
-\question Comme au chapitre~I, $SSE = \varepsilon'M\varepsilon$, donc~:
+\question \textbf{Espérance de $SSE$.} Trois étapes.
+
+\emph{(a) Résidus et erreurs.} Avec $M=I_T-X(X'X)^{-1}X'$, les résidus
+s'écrivent $\hat\epsilon = M\mathbf y$. Comme $MX=0$ (vérifier en développant),
+$M\mathbf y = MX\beta + M\varepsilon = M\varepsilon$.
+
+\emph{(b) Forme quadratique.} $M$ est symétrique et idempotente ($M'=M$,
+$MM=M$), donc
 \[
-  \mathbb E\left[SSE\right] = \tracarg{M\,\mathbb V[\varepsilon]} = \epsvar\tracarg{M\Omega}
+  SSE = \hat\epsilon'\hat\epsilon = \varepsilon'M'M\varepsilon = \varepsilon'M\varepsilon
 \]
-Or $\tracarg{M\Omega}\neq\trace(M)=T-K$ en général~: $s^2$ est \textbf{biaisé},
-et le biais peut aller dans les deux sens selon la structure de $\Omega$.
-\textbf{Conséquence.} La quantité $s^2(X'X)^{-1}$ imprimée par les logiciels
-n'estime ni $\mathbb V[\hat{\mathbf b}]$ (qui est le sandwich de la question 2),
-ni rien d'autre de pertinent. Les écarts-types, les tests de Student et de
-Fisher sont donc invalides, y compris asymptotiquement.
 
-\question Le modèle transformé a pour erreurs $\Lambda\varepsilon$, d'espérance
-nulle et de variance~:
+\emph{(c) Espérance d'une forme quadratique.}
+\begin{rappel}
+  Un scalaire est égal à sa trace, et la trace est invariante par permutation
+  circulaire~: $\tracarg{ABC} = \tracarg{CAB}$. La trace et l'espérance étant
+  linéaires, elles commutent~: $\mathbb E\left[\tracarg{Z}\right] = \tracarg{\mathbb E[Z]}$.
+\end{rappel}
+$\varepsilon'M\varepsilon$ est un scalaire ($1\times T$ fois $T\times T$ fois
+$T\times 1$), donc~:
 \[
-  \mathbb V\left[\Lambda\varepsilon\right] = \epsvar\Lambda\Omega\Lambda'
+  \mathbb E\left[\varepsilon'M\varepsilon\right]
+  = \mathbb E\left[\tracarg{\varepsilon'M\varepsilon}\right]
+  = \mathbb E\left[\tracarg{M\varepsilon\varepsilon'}\right]
+  = \tracarg{M\,\mathbb E\left[\varepsilon\varepsilon'\right]}
+  = \epsvar\tracarg{M\Omega}
 \]
-Or $\Omega^{-1}=\Lambda'\Lambda$ entraîne $\Omega = \Lambda^{-1}\left(\Lambda'\right)^{-1}$,
-donc $\Lambda\Omega\Lambda' = \Lambda\Lambda^{-1}\left(\Lambda'\right)^{-1}\Lambda' = I_T$.
-Les erreurs transformées sont donc sphériques, et la matrice $\Lambda X$ reste
-déterministe et de plein rang~: le modèle transformé satisfait les conditions
-idéales.
+en utilisant $\mathbb E[\varepsilon\varepsilon'] = \mathbb V[\varepsilon]$
+(car $\mathbb E[\varepsilon]=0$).
 
-\question Il suffit d'appliquer les MCO au modèle transformé~:
+\textbf{Conclusion sur $s^2$.} On a
+$\mathbb E[s^2] = \epsvar\,\tracarg{M\Omega}/(T-K)$. Sous les conditions
+idéales, $\Omega=I_T$ et $\tracarg{M}=T-K$, d'où l'absence de biais vue au
+chapitre~I. Ici, $\tracarg{M\Omega}\neq T-K$ en général~: $s^2$ est
+\textbf{biaisé}, dans un sens qui dépend de $\Omega$.
+
+\textbf{Pourquoi les écarts-types des logiciels sont trompeurs.} Le logiciel
+imprime $s^2(X'X)^{-1}$, qui reproduit la formule du chapitre~I. Elle se trompe
+deux fois~: (i) la \emph{forme} n'est pas la bonne, puisque la vraie variance
+est le sandwich de la question~2 et non $\epsvar(X'X)^{-1}$~; (ii) le facteur
+d'échelle $s^2$ est lui-même biaisé. Les écarts-types, et donc les statistiques
+de Student et de Fisher, sont faux, et ce défaut ne disparaît pas quand $T$
+augmente.
+
+\question \textbf{Le modèle transformé.}
+\begin{rappel}
+  Une matrice symétrique définie positive est inversible et son inverse est
+  symétrique définie positive. Toute matrice symétrique définie positive $S$
+  s'écrit $S=\Lambda'\Lambda$ avec $\Lambda$ inversible (par exemple la
+  décomposition de Cholesky, $\Lambda$ triangulaire).
+\end{rappel}
+On vérifie une à une les conditions idéales pour
+$\Lambda\mathbf y = \Lambda X\beta + \Lambda\varepsilon$.
+\begin{itemize}
+\item \emph{Espérance des erreurs}~: $\mathbb E[\Lambda\varepsilon] = \Lambda\,\mathbb E[\varepsilon] = 0$.
+\item \emph{Variance des erreurs}~: d'après la règle du rappel initial,
+  $\mathbb V[\Lambda\varepsilon] = \Lambda\,\mathbb V[\varepsilon]\,\Lambda' = \epsvar\,\Lambda\Omega\Lambda'$.
+  Or, en inversant $\Omega^{-1}=\Lambda'\Lambda$ et en utilisant
+  $(AB)^{-1}=B^{-1}A^{-1}$~:
+  \[
+    \Omega = \left(\Lambda'\Lambda\right)^{-1} = \Lambda^{-1}\left(\Lambda'\right)^{-1}
+    \quad\Longrightarrow\quad
+    \Lambda\Omega\Lambda' = \underbrace{\Lambda\Lambda^{-1}}_{I_T}\underbrace{\left(\Lambda'\right)^{-1}\Lambda'}_{I_T} = I_T
+  \]
+  Donc $\mathbb V[\Lambda\varepsilon] = \epsvar I_T$~: les erreurs transformées
+  sont sphériques.
+\item \emph{Régresseurs}~: comme produit de matrices déterministes, $\Lambda X$
+  est déterministe~; elle est de plein rang colonne $K$ puisque $\Lambda$ est inversible
+  (multiplier par une matrice inversible ne change pas le rang).
+\end{itemize}
+
+\question \textbf{L'estimateur des MCG.} On applique la formule des MCO au modèle
+transformé, c'est-à-dire avec $\Lambda X$ à la place de $X$ et $\Lambda\mathbf y$
+à la place de $\mathbf y$~:
+\[
+  \begin{split}
+    \hat{\mathbf b}_{\textsc{mcg}}
+    &= \left((\Lambda X)'\Lambda X\right)^{-1}(\Lambda X)'\Lambda\mathbf y
+    = \left(X'\Lambda'\Lambda X\right)^{-1}X'\Lambda'\Lambda\mathbf y\\
+    &= \left(X'\Omega^{-1}X\right)^{-1}X'\Omega^{-1}\mathbf y
+  \end{split}
+\]
+La matrice $\Lambda$ a disparu~: il n'est pas nécessaire de la calculer, seule
+$\Omega^{-1}$ intervient. \emph{Absence de biais}~: même démarche qu'à la
+question~1, en substituant le DGP,
 \[
   \hat{\mathbf b}_{\textsc{mcg}}
-  = \left((\Lambda X)'\Lambda X\right)^{-1}(\Lambda X)'\Lambda\mathbf y
-  = \left(X'\Omega^{-1}X\right)^{-1}X'\Omega^{-1}\mathbf y
+  = \left(X'\Omega^{-1}X\right)^{-1}X'\Omega^{-1}\left(X\beta+\varepsilon\right)
+  = \beta + \left(X'\Omega^{-1}X\right)^{-1}X'\Omega^{-1}\varepsilon
 \]
-En substituant le DGP,
-$\hat{\mathbf b}_{\textsc{mcg}} = \beta + \left(X'\Omega^{-1}X\right)^{-1}X'\Omega^{-1}\varepsilon$,
-d'espérance $\beta$~: l'estimateur est sans biais.
+et l'espérance du second terme est nulle puisque $\mathbb E[\varepsilon]=0$.
 
-\question La variance se lit sur le modèle transformé~:
+\question \textbf{Variance et optimalité.} Avec
+$A=\left(X'\Omega^{-1}X\right)^{-1}X'\Omega^{-1}$ (déterministe), et en notant
+que $\Omega^{-1}$ et $\left(X'\Omega^{-1}X\right)^{-1}$ sont symétriques~:
 \[
-  \mathbb V\left[\hat{\mathbf b}_{\textsc{mcg}}\right] = \epsvar\left(X'\Omega^{-1}X\right)^{-1}
+  \begin{split}
+    \mathbb V\left[\hat{\mathbf b}_{\textsc{mcg}}\right]
+    &= A\,\epsvar\Omega\,A'
+    = \epsvar\left(X'\Omega^{-1}X\right)^{-1}X'\Omega^{-1}\,\Omega\,\Omega^{-1}X\left(X'\Omega^{-1}X\right)^{-1}\\
+    &= \epsvar\left(X'\Omega^{-1}X\right)^{-1}
+  \end{split}
 \]
-Le théorème de Gauss-Markov, appliqué au modèle transformé (qui satisfait les
-conditions idéales), assure que $\hat{\mathbf b}_{\textsc{mcg}}$ est BLUE parmi
-les estimateurs linéaires sans biais de $\beta$. En particulier, il est au moins
-aussi précis que les MCO~:
+(au centre, $\Omega^{-1}\Omega=I_T$, puis
+$X'\Omega^{-1}X\left(X'\Omega^{-1}X\right)^{-1}=I_K$). On retrouve la formule
+du chapitre~I appliquée au modèle transformé, $\epsvar\left((\Lambda X)'\Lambda X\right)^{-1}$.
+
+\textbf{Comparaison avec les MCO.} L'argument clé est que les MCO \emph{sont
+aussi} un estimateur linéaire sans biais dans le modèle transformé~: comme
+$\mathbf y = \Lambda^{-1}(\Lambda\mathbf y)$,
+\[
+  \hat{\mathbf b} = (X'X)^{-1}X'\Lambda^{-1}\,(\Lambda\mathbf y)
+\]
+est une fonction linéaire des observations transformées $\Lambda\mathbf y$, et
+il est sans biais (question~1). Or le modèle transformé satisfait les conditions
+idéales (question~4), donc le théorème de Gauss-Markov s'y applique~: les MCO
+\emph{de ce modèle}, c'est-à-dire les MCG, ont la plus petite variance parmi
+tous les estimateurs linéaires sans biais, $\hat{\mathbf b}$ compris~:
 \[
   \mathbb V\left[\hat{\mathbf b}\right] - \mathbb V\left[\hat{\mathbf b}_{\textsc{mcg}}\right] \succeq 0
 \]
+\begin{rappel}
+  $A\succeq B$ (la différence $A-B$ est semi-définie positive) signifie
+  $c'Ac\geq c'Bc$ pour tout vecteur $c$. Avec $c=(0,\dots,1,\dots,0)'$, cela
+  donne en particulier que chaque coefficient est estimé avec une variance au
+  moins aussi petite par les MCG que par les MCO, et plus généralement toute
+  combinaison linéaire $c'\beta$ des paramètres.
+\end{rappel}
 \textbf{On retrouve donc le théorème de Gauss-Markov}, mais appliqué au bon
 modèle~: les MCO ne sont plus BLUE, les MCG le sont. Les MCO restent sans biais,
 mais gaspillent de l'information en traitant toutes les observations de la même
 façon alors qu'elles n'ont pas la même précision.
 
-\question Dans le modèle transformé, l'estimateur sans biais de $\epsvar$ est la
-somme des carrés des résidus transformés divisée par $T-K$~:
+\question \textbf{Estimateur de $\epsvar$.} Le modèle transformé satisfait les
+conditions idéales, avec $\Lambda X$ comme matrice des régresseurs~: le résultat
+du chapitre~I (exercice~\ref{ex:s2}, question~2) s'y applique tel quel. La somme
+des carrés des résidus transformés divisée par $T-K$ est donc sans biais. En
+revenant aux données d'origine (les résidus transformés sont
+$\Lambda\mathbf y-\Lambda X\hat{\mathbf b}_{\textsc{mcg}} = \Lambda(\mathbf y-X\hat{\mathbf b}_{\textsc{mcg}})$, et
+$\Lambda'\Lambda=\Omega^{-1}$)~:
 \[
-  \tilde s^2 = \frac{\left(\mathbf y - X\hat{\mathbf b}_{\textsc{mcg}}\right)'\Omega^{-1}\left(\mathbf y-X\hat{\mathbf b}_{\textsc{mcg}}\right)}{T-K}
+  \tilde s^2
+  = \frac{\left(\mathbf y - X\hat{\mathbf b}_{\textsc{mcg}}\right)'\Lambda'\Lambda\left(\mathbf y-X\hat{\mathbf b}_{\textsc{mcg}}\right)}{T-K}
+  = \frac{\left(\mathbf y - X\hat{\mathbf b}_{\textsc{mcg}}\right)'\Omega^{-1}\left(\mathbf y-X\hat{\mathbf b}_{\textsc{mcg}}\right)}{T-K}
 \]
+\attention Ce résultat d'absence de biais ne demande pas la normalité des
+erreurs~: il ne repose que sur le calcul d'espérance de la question~3, avec
+$\Omega$ remplacée par $I_T$.
 
 \nouvelexercice\label{ex:ar1-cochrane}
 
-\question Par stationnarité, $\mathbb V[\varepsilon_t]$ est constante et vérifie
-$\mathbb V[\varepsilon_t] = \varphi^2\mathbb V[\varepsilon_t]+\sigma_{\nu}^2$, d'où~:
+\methode Deux temps. D'abord décrire les erreurs AR(1)~: variance et
+covariances, d'où $\Omega$ (question~1). Ensuite appliquer la recette de
+l'exercice~\ref{ex:mcg}~: trouver $\Lambda$ telle que $\Lambda'\Lambda$ soit
+proportionnelle à $\Omega^{-1}$, transformer les données, appliquer les MCO
+(questions~2 et 3). Les questions~4 à 7 traitent du cas réaliste où $\varphi$
+est inconnu.
+
+\begin{rappel}
+  \textbf{Processus AR(1) stationnaire.} Le processus
+  $\varepsilon_t = \varphi\,\varepsilon_{t-1}+\nu_t$ avec $|\varphi|<1$ et
+  $\nu_t$ i.i.d.\ est \emph{stationnaire}~: son espérance, sa variance et ses
+  covariances $\mathrm{cov}(\varepsilon_t,\varepsilon_{t-s})$ ne dépendent pas
+  de $t$ (seulement de l'écart $s$). Le choc $\nu_t$ est un choc «~nouveau~»~:
+  il est non corrélé avec tout le passé
+  $\varepsilon_{t-1},\varepsilon_{t-2},\dots$, qui ne dépend que des chocs
+  antérieurs $\nu_{t-1},\nu_{t-2},\dots$
+\end{rappel}
+
+\question \textbf{Variance.} On prend la variance des deux membres de
+$\varepsilon_t = \varphi\,\varepsilon_{t-1}+\nu_t$. Comme $\varepsilon_{t-1}$
+et $\nu_t$ sont non corrélés, la variance de la somme est la somme des
+variances~:
 \[
-  \epsvar \equiv \mathbb V\left[\varepsilon_t\right] = \frac{\sigma_{\nu}^2}{1-\varphi^2}
+  \mathbb V[\varepsilon_t] = \varphi^2\,\mathbb V[\varepsilon_{t-1}] + \sigma_{\nu}^2
 \]
-En itérant $\varepsilon_t = \varphi^s\varepsilon_{t-s} + \sum_{j=0}^{s-1}\varphi^j\nu_{t-j}$
-et en remarquant que les $\nu$ postérieurs à $t-s$ sont indépendants de
-$\varepsilon_{t-s}$~:
+Par stationnarité, $\mathbb V[\varepsilon_t]=\mathbb V[\varepsilon_{t-1}]$~;
+on note cette valeur commune $\epsvar$ et on résout
+$\epsvar = \varphi^2\epsvar + \sigma_{\nu}^2$~:
 \[
-  \mathrm{cov}\left(\varepsilon_t,\varepsilon_{t-s}\right) = \varphi^s\,\epsvar
+  \epsvar = \frac{\sigma_{\nu}^2}{1-\varphi^2}
 \]
-En normalisant par $\epsvar$, on obtient une matrice de Toeplitz~:
+(positive car $|\varphi|<1$~; la variance des erreurs est plus grande que celle
+des chocs, puisque les chocs passés s'accumulent).
+
+\textbf{Covariances.} On remplace $\varepsilon_{t-1}$ par
+$\varphi\varepsilon_{t-2}+\nu_{t-1}$, puis $\varepsilon_{t-2}$, etc. Après $s$
+substitutions~:
+\[
+  \varepsilon_t
+  = \varphi\varepsilon_{t-1}+\nu_t
+  = \varphi^2\varepsilon_{t-2}+\varphi\nu_{t-1}+\nu_t
+  = \dots
+  = \varphi^s\varepsilon_{t-s} + \sum_{j=0}^{s-1}\varphi^j\nu_{t-j}
+\]
+Les chocs $\nu_t,\dots,\nu_{t-s+1}$ de la somme sont postérieurs à $t-s$, donc
+non corrélés avec $\varepsilon_{t-s}$ (rappel). Par bilinéarité de la
+covariance~:
+\[
+  \mathrm{cov}\left(\varepsilon_t,\varepsilon_{t-s}\right)
+  = \varphi^s\,\mathrm{cov}(\varepsilon_{t-s},\varepsilon_{t-s}) + \sum_{j=0}^{s-1}\varphi^j\underbrace{\mathrm{cov}(\nu_{t-j},\varepsilon_{t-s})}_{=0}
+  = \varphi^s\,\epsvar
+\]
+La corrélation entre deux erreurs distantes de $s$ périodes vaut $\varphi^s$~:
+elle décroît géométriquement avec l'écart.
+
+\textbf{La matrice $\Omega$.} L'élément $(i,j)$ de $\mathbb V[\varepsilon]$ est
+$\mathrm{cov}(\varepsilon_i,\varepsilon_j) = \varphi^{|i-j|}\epsvar$. En
+écrivant $\mathbb V[\varepsilon]=\epsvar\Omega$, on obtient une matrice dont
+chaque diagonale est constante (matrice de Toeplitz)~:
 \[
   \Omega = \begin{pmatrix}
     1 & \varphi & \varphi^2 & \cdots & \varphi^{T-1}\\
@@ -2616,113 +3076,291 @@ En normalisant par $\epsvar$, on obtient une matrice de Toeplitz~:
   \qquad \Omega_{ij} = \varphi^{|i-j|}
 \]
 
-\question On vérifie que $\Lambda'\Lambda$ reproduit bien $\Omega^{-1}$. La
-matrice $\Omega^{-1}$ est tridiagonale~: ses éléments diagonaux valent
-$1+\varphi^2$ (sauf aux extrémités, où ils valent $1$) et ses éléments
-sous-diagonaux $-\varphi$, le tout divisé par $1-\varphi^2$. Le produit
-$\Lambda'\Lambda$ donne exactement cette structure~: la première ligne de
-$\Lambda$ contribue $1-\varphi^2$ en position $(1,1)$, et les lignes suivantes
-$\left(-\varphi,\ 1\right)$ engendrent les termes $\varphi^2+1$ sur la diagonale
-et $-\varphi$ hors diagonale.
+\question \textbf{Vérification de $\Lambda$.} Plutôt que d'inverser $\Omega$, on
+calcule la variance des erreurs transformées $\Lambda\varepsilon$. La première
+ligne de $\Lambda$ donne $\sqrt{1-\varphi^2}\,\varepsilon_1$, la ligne $t\geq2$
+donne $-\varphi\varepsilon_{t-1}+\varepsilon_t$~:
+\[
+  \Lambda\varepsilon =
+  \begin{pmatrix}
+    \sqrt{1-\varphi^2}\,\varepsilon_1\\
+    \varepsilon_2-\varphi\varepsilon_1\\
+    \vdots\\
+    \varepsilon_T-\varphi\varepsilon_{T-1}
+  \end{pmatrix}
+  =
+  \begin{pmatrix}
+    \sqrt{1-\varphi^2}\,\varepsilon_1\\
+    \nu_2\\
+    \vdots\\
+    \nu_T
+  \end{pmatrix}
+\]
+puisque $\varepsilon_t-\varphi\varepsilon_{t-1}=\nu_t$. Or~:
+\begin{itemize}
+\item $\mathbb V\left[\sqrt{1-\varphi^2}\,\varepsilon_1\right] = (1-\varphi^2)\,\epsvar = \sigma_{\nu}^2$ (question~1)~;
+\item $\mathbb V[\nu_t]=\sigma_{\nu}^2$, et les $\nu_t$ sont non corrélés entre eux~;
+\item $\nu_t$ ($t\geq2$) est non corrélé avec $\varepsilon_1$, qui appartient à son passé.
+\end{itemize}
+Donc $\mathbb V[\Lambda\varepsilon] = \sigma_{\nu}^2 I_T$. Mais par ailleurs
+$\mathbb V[\Lambda\varepsilon] = \Lambda\,\mathbb V[\varepsilon]\,\Lambda' = \epsvar\,\Lambda\Omega\Lambda'$.
+En égalant, et avec $\sigma_\nu^2/\epsvar = 1-\varphi^2$~:
+\[
+  \Lambda\Omega\Lambda' = (1-\varphi^2)\,I_T
+  \quad\Longrightarrow\quad
+  \Omega = (1-\varphi^2)\,\Lambda^{-1}\left(\Lambda'\right)^{-1}
+\]
+et, en inversant (avec $(AB)^{-1}=B^{-1}A^{-1}$),
+\[
+  \Omega^{-1} = \frac{1}{1-\varphi^2}\,\Lambda'\Lambda
+\]
+($\Lambda$ est triangulaire à diagonale non nulle, donc inversible). C'est le
+résultat demandé~: $\Lambda'\Lambda = \Omega^{-1}$ au facteur $1-\varphi^2$
+près, ce qui est sans importance puisque l'estimateur des MCG est inchangé
+quand on multiplie $\Omega$ par une constante (elle se simplifie entre
+$(X'\Omega^{-1}X)^{-1}$ et $X'\Omega^{-1}\mathbf y$).
 
-\question Les observations transformées sont~:
+\textbf{Pour visualiser $\Omega^{-1}$.} L'élément $(j,k)$ de $\Lambda'\Lambda$
+est $\sum_t\Lambda_{tj}\Lambda_{tk}$, le produit scalaire des colonnes $j$ et
+$k$ de $\Lambda$. Chaque colonne $j$ ne contient que deux termes non nuls
+($1$ en ligne $j$ et $-\varphi$ en ligne $j+1$, sauf la première, qui commence
+par $\sqrt{1-\varphi^2}$, et la dernière, qui n'a que le $1$). On trouve sur la
+diagonale $1-\varphi^2+\varphi^2=1$ (colonne~1), $1+\varphi^2$ (colonnes
+intermédiaires) et $1$ (colonne~$T$), et $-\varphi$ juste au-dessus et
+au-dessous de la diagonale~:
+\[
+  (1-\varphi^2)\,\Omega^{-1} = \Lambda'\Lambda =
+  \begin{pmatrix}
+    1 & -\varphi & & & \\
+    -\varphi & 1+\varphi^2 & -\varphi & & \\
+    & \ddots & \ddots & \ddots & \\
+    & & -\varphi & 1+\varphi^2 & -\varphi\\
+    & & & -\varphi & 1
+  \end{pmatrix}
+\]
+Alors que $\Omega$ est pleine, son inverse est tridiagonale.
+
+\question \textbf{Les observations transformées.} Multiplier par $\Lambda$
+revient, d'après la forme de ses lignes, à~:
 \[
   \tilde y_1 = \sqrt{1-\varphi^2}\,y_1,
   \qquad
   \tilde y_t = y_t - \varphi\,y_{t-1} \quad (t\geq 2)
 \]
-et de même pour chaque colonne de $X$. \textbf{Le traitement particulier de la
-première observation} vient de ce qu'elle n'a pas de passé~: on ne peut pas lui
-retrancher $\varphi y_0$. Le facteur $\sqrt{1-\varphi^2}$ ramène sa variance au
-niveau de celle des autres observations transformées ($\sigma_{\nu}^2$).
-Si on la néglige, on perd une observation~: c'est la différence entre la
-procédure de Cochrane-Orcutt (qui l'écarte) et celle de Prais-Winsten (qui la
-conserve). Asymptotiquement cela ne change rien, mais en petit échantillon --- et
-surtout lorsque $\varphi$ est proche de $1$, car la première observation reçoit
-alors un poids relatif important --- la perte peut être sensible.
+et de même pour chaque colonne de $X$ (pour la constante, $\sqrt{1-\varphi^2}$
+en $t=1$ puis $1-\varphi$ ensuite). On estime ensuite par les MCO la régression
+de $\tilde y_t$ sur $\tilde{\mathbf x}_t$, qui satisfait les conditions idéales
+(question~2). On parle de \emph{quasi-différences}~: si $\varphi=1$, ce seraient
+les différences premières.
 
-\question \textbf{Procédure des MCQG.} \emph{(i)} Estimer le modèle par les MCO
-et récupérer les résidus $\hat\epsilon_t$. \emph{(ii)} Estimer $\varphi$ par la
-régression de $\hat\epsilon_t$ sur $\hat\epsilon_{t-1}$, soit
-$\hat\varphi = \sum_{t=2}^T\hat\epsilon_t\hat\epsilon_{t-1}/\sum_{t=2}^T\hat\epsilon_{t-1}^{\,2}$.
-\emph{(iii)} Construire $\hat\Lambda$ en remplaçant $\varphi$ par $\hat\varphi$,
-transformer les données et ré-estimer par les MCO. \emph{(iv)} Éventuellement
-itérer jusqu'à convergence de $\hat\varphi$.
+\textbf{Le traitement particulier de la première observation} vient de ce
+qu'elle n'a pas de passé~: on ne peut pas lui retrancher $\varphi y_0$. Le
+facteur $\sqrt{1-\varphi^2}$ ramène sa variance au niveau de celle des autres
+observations transformées ($\sigma_{\nu}^2$, voir la question~2). Si on la
+néglige, on perd une observation~: c'est la différence entre la procédure de
+Cochrane-Orcutt (qui l'écarte) et celle de Prais-Winsten (qui la conserve).
+Asymptotiquement cela ne change rien, mais en petit échantillon la perte peut
+être sensible, surtout lorsque $\varphi$ est proche de $1$~: la colonne de la
+constante transformée vaut alors $1-\varphi$, presque nul, pour $t\geq2$, mais
+$\sqrt{1-\varphi^2}$, beaucoup plus grand, pour $t=1$ (avec $\varphi=0{,}9$~:
+$0{,}1$ contre $0{,}44$). La première observation porte alors une part
+importante de l'information sur les niveaux.
 
-\question L'estimateur des MCQG est \textbf{convergent} dès que~:
+\question \textbf{Procédure des MCQG.} On remplace le $\varphi$ inconnu par un
+estimateur convergent.
+\begin{enumerate}
+\item[(i)] Estimer le modèle par les MCO, qui restent convergents malgré
+  l'autocorrélation (exercice~\ref{ex:mcg}, question~1), et récupérer
+  les résidus $\hat\epsilon_t$, proches des erreurs $\varepsilon_t$.
+\item[(ii)] Estimer $\varphi$ en appliquant aux résidus la relation
+  $\varepsilon_t=\varphi\varepsilon_{t-1}+\nu_t$~: régression (sans constante)
+  de $\hat\epsilon_t$ sur $\hat\epsilon_{t-1}$, soit
+  \[
+    \hat\varphi = \frac{\sum_{t=2}^T\hat\epsilon_t\hat\epsilon_{t-1}}{\sum_{t=2}^T\hat\epsilon_{t-1}^{\,2}}
+  \]
+\item[(iii)] Construire $\hat\Lambda$ en remplaçant $\varphi$ par $\hat\varphi$,
+  transformer les données comme à la question~3 et ré-estimer par les MCO.
+\item[(iv)] Éventuellement itérer~: recalculer les résidus avec le nouvel
+  estimateur, ré-estimer $\varphi$, etc., jusqu'à convergence de $\hat\varphi$.
+\end{enumerate}
+
+\question \textbf{Propriétés asymptotiques.} L'estimateur s'écrit, comme les
+MCG mais avec $\hat\Omega$,
+$\hat{\mathbf b}_{\textsc{mcqg}} = \beta + \left(X'\hat\Omega^{-1}X\right)^{-1}X'\hat\Omega^{-1}\varepsilon$.
+En faisant apparaître des moyennes, il est \textbf{convergent} dès que~:
 \[
   \frac{X'\hat\Omega^{-1}X}{T}\plimT Q
+  \quad (\text{définie positive})
   \qquad\text{et}\qquad
   \frac{X'\hat\Omega^{-1}\varepsilon}{T}\plimT 0
 \]
-Il est \textbf{asymptotiquement équivalent} aux MCG si, de plus~:
+(par Slutsky, le produit de l'inverse du premier terme et du second tend alors
+vers $Q^{-1}\times 0=0$). Il est \textbf{asymptotiquement équivalent} aux MCG,
+c'est-à-dire que $\sqrt T(\hat{\mathbf b}_{\textsc{mcqg}}-\hat{\mathbf b}_{\textsc{mcg}})\plimT 0$,
+si, de plus~:
 \[
   \frac{X'\left(\hat\Omega^{-1}-\Omega^{-1}\right)X}{T}\plimT 0
   \qquad\text{et}\qquad
   \frac{X'\left(\hat\Omega^{-1}-\Omega^{-1}\right)\varepsilon}{\sqrt T}\plimT 0
 \]
 Ces conditions signifient que l'erreur d'estimation de $\Omega$ devient
-négligeable assez vite pour ne pas polluer la loi limite.
+négligeable assez vite pour ne pas polluer la loi limite. Remarquer la
+normalisation en $\sqrt T$ (et non $T$) dans la dernière condition~: c'est
+celle de la loi limite de $\sqrt T(\hat{\mathbf b}-\beta)$, plus exigeante.
+Ici, $\hat\Omega$ ne dépend que du seul paramètre $\hat\varphi$, convergent~:
+ces conditions sont satisfaites sous des hypothèses de régularité usuelles.
 
 \question \textbf{Non.} Ce sont des propriétés strictement asymptotiques. À
-distance finie, $\hat\Omega$ est aléatoire et corrélé aux données, de sorte que
-l'estimateur des MCQG est en général biaisé, que sa variance exacte est inconnue,
-et qu'il n'est pas BLUE. Il n'y a aucune garantie qu'il batte les MCO en petit
-échantillon, surtout si $\hat\varphi$ est mal estimé.
+distance finie, $\hat\Omega$ est aléatoire et dépend de $\varepsilon$ (à travers
+les résidus)~: on ne peut plus sortir $\left(X'\hat\Omega^{-1}X\right)^{-1}X'\hat\Omega^{-1}$
+de l'espérance comme on le faisait pour les MCG. L'estimateur des MCQG est donc
+en général biaisé, sa variance exacte est inconnue, et il n'est pas BLUE (il
+n'est d'ailleurs même pas linéaire en $\mathbf y$). Il n'y a aucune garantie
+qu'il batte les MCO en petit échantillon, surtout si $\hat\varphi$ est mal
+estimé.
 
-\question Avec $\varphi>0$ et un régresseur lui-même positivement autocorrélé,
-la vraie variance $\epsvar(X'X)^{-1}X'\Omega X(X'X)^{-1}$ est \emph{supérieure} à
-$\epsvar(X'X)^{-1}$, car $X'\Omega X > X'X$~: les observations successives
-apportent moins d'information indépendante qu'il n'y paraît. L'économètre qui
-utilise $s^2(X'X)^{-1}$ \textbf{sous-estime} donc les écarts-types. Les
-statistiques de Student sont trop grandes, le test rejette trop souvent~: on
-conclut à tort à la significativité. C'est le mécanisme des régressions
-fallacieuses.
+\question \textbf{Sous-estimation des écarts-types.} Prenons le cas d'un seul
+régresseur $x_t$ (centré, sans constante), pour lequel tout s'écrit avec des
+sommes. La vraie variance est le sandwich
+$\epsvar(X'X)^{-1}X'\Omega X(X'X)^{-1}$, qui devient ici~:
+\[
+  \mathbb V[\hat b] = \epsvar\,\frac{\mathbf x'\Omega\mathbf x}{(\mathbf x'\mathbf x)^2},
+  \qquad
+  \mathbf x'\Omega\mathbf x = \sum_{t}\sum_{s}\varphi^{|t-s|}x_tx_s
+  = \sum_t x_t^2 + 2\sum_{k\geq1}\varphi^k\sum_{t}x_tx_{t-k}
+\]
+(on a regroupé les termes de la double somme selon l'écart $k=|t-s|$~; chaque
+écart apparaît deux fois, au-dessus et au-dessous de la diagonale). Avec
+$\varphi>0$ et un régresseur positivement autocorrélé, les produits croisés
+$\sum_t x_tx_{t-k}$ sont positifs~: $\mathbf x'\Omega\mathbf x > \mathbf x'\mathbf x$,
+et la vraie variance est \emph{supérieure} à $\epsvar/\mathbf x'\mathbf x$,
+la formule du chapitre~I. Si $x$ est lui-même un AR(1) de paramètre $r$, alors
+$\sum_tx_tx_{t-k}\approx r^k\sum_tx_t^2$ et, en sommant la série géométrique,
+\[
+  \frac{\mathbf x'\Omega\mathbf x}{\mathbf x'\mathbf x}
+  \approx 1 + 2\sum_{k\geq1}(\varphi r)^k
+  = 1 + \frac{2\varphi r}{1-\varphi r}
+  = \frac{1+\varphi r}{1-\varphi r}
+\]
+Avec $\varphi=r=0{,}8$, la vraie variance est environ $4{,}6$ fois la variance
+annoncée. Intuitivement, les observations successives se ressemblent et
+apportent moins d'information indépendante qu'il n'y paraît.
+
+L'économètre qui utilise $s^2(X'X)^{-1}$ \textbf{sous-estime} donc les
+écarts-types (et $s^2$ lui-même tend plutôt à sous-estimer $\epsvar$ dans ce
+cas, ce qui aggrave le problème). Les statistiques de Student sont trop
+grandes, le test rejette trop souvent~: on conclut à tort à la significativité.
+On retrouve, sous une forme atténuée, le mécanisme des régressions
+fallacieuses entre séries très persistantes.
 
 \nouvelexercice\label{ex:tcl} \textit{Exercice de simulation~; on donne les résultats attendus
 et leur lecture.}
 
-\question Les trois lois se construisent en centrant et en réduisant~: pour
-l'uniforme, $\varepsilon_t = \sqrt{12}\left(u_t-\tfrac12\right)$ avec
-$u_t\sim\mathcal U_{[0,1]}$~; pour l'exponentielle de paramètre $1$,
-$\varepsilon_t = e_t-1$~; pour la Student à $5$ degrés de liberté, dont la
-variance vaut $5/3$, $\varepsilon_t = t_t/\sqrt{5/3}$.
+\methode Pour chaque taille d'échantillon $T$, on fixe une fois pour toutes les
+$x_t$ (ils sont déterministes), puis on répète $50000$ fois~: tirer les
+$\varepsilon_t$, construire $y_t = 1+2x_t+\varepsilon_t$, estimer $\hat b$ et
+le stocker (ainsi que la statistique de Student pour la question~5). Les
+propriétés de l'estimateur se lisent alors sur l'échantillon des $50000$
+valeurs~: moyenne, histogramme, proportion de rejets.
 
-\question La moyenne empirique des $\hat b$ reste centrée sur $\beta = 2$ quelle
-que soit la loi des erreurs. C'est attendu~: l'absence de biais ne repose que
-sur $\mathbb E[\varepsilon]=0$ et le caractère déterministe de $X$, pas sur la
-normalité. \textbf{Le théorème de Gauss-Markov reste également valide}~: il ne
-suppose que des erreurs centrées, homoscédastiques et non corrélées. Les MCO
+\begin{rappel}
+  Pour toute variable aléatoire $Z$ d'espérance $m$ et d'écart-type $s$, la
+  variable $(Z-m)/s$ est centrée et de variance unitaire~: c'est ainsi qu'on
+  «~centre et réduit~» une loi. On a $\mathbb V[aZ]=a^2\mathbb V[Z]$.
+\end{rappel}
+
+\question \textbf{Simulation des erreurs.} On applique le rappel à chaque loi~:
+\begin{itemize}
+\item \emph{Uniforme}~: $u_t\sim\mathcal U_{[0,1]}$ a pour espérance $1/2$ et
+  pour variance $1/12$, donc $\varepsilon_t = \sqrt{12}\left(u_t-\tfrac12\right)$
+  (loi symétrique, à queues «~courtes~»~: bornée).
+\item \emph{Exponentielle}~: $e_t$ de paramètre $1$ a pour espérance et pour
+  variance $1$, donc $\varepsilon_t = e_t-1$ (loi \emph{asymétrique}~: étalée à
+  droite).
+\item \emph{Student à $5$ degrés de liberté}~: elle est centrée et sa variance
+  vaut $\nu/(\nu-2) = 5/3$, donc $\varepsilon_t = t_t/\sqrt{5/3}$ (loi
+  symétrique à queues épaisses).
+\end{itemize}
+
+\question \textbf{Absence de biais et Gauss-Markov.} La moyenne empirique des
+$\hat b$ reste centrée sur $\beta = 2$ quelle que soit la loi des erreurs.
+C'est attendu~: comme toujours,
+$\hat b = \beta + \sum_t w_t\varepsilon_t$ avec des poids
+$w_t = (x_t-\bar x)/\sum_s(x_s-\bar x)^2$ déterministes, et
+$\mathbb E[\hat b] = \beta+\sum_tw_t\,\mathbb E[\varepsilon_t] = \beta$. Seuls
+$\mathbb E[\varepsilon]=0$ et le caractère déterministe de $x$ ont servi, pas
+la normalité. \textbf{Le théorème de Gauss-Markov reste également valide}~: il
+ne suppose que des erreurs centrées, homoscédastiques et non corrélées. Les MCO
 demeurent donc BLUE. C'est la \emph{loi exacte} de l'estimateur, et elle seule,
 qui est perdue.
 
-\question Pour $T=10$, la distribution de $\hat b-\beta$ hérite de la forme de
-celle des erreurs~: nettement asymétrique avec des erreurs exponentielles,
-à queues épaisses avec des erreurs de Student. Elle n'est pas gaussienne. Les
-lois exactes de Student et de Fisher du chapitre~I, qui reposent sur
-$\mathcal H_3$, ne s'appliquent donc pas.
+\question \textbf{Distribution pour $T=10$.} D'après l'écriture précédente,
+$\hat b-\beta$ est une combinaison linéaire de seulement dix erreurs~: sa
+distribution hérite de la forme de celle des erreurs. Elle est nettement
+asymétrique avec des erreurs exponentielles, à queues épaisses avec des erreurs
+de Student. Elle n'est pas gaussienne. \attention Une combinaison linéaire de
+variables gaussiennes est gaussienne~; c'est ce qui donnait, au chapitre~I, la
+loi exacte de $\hat{\mathbf b}$. Sans normalité des erreurs, ce raisonnement
+tombe, et avec lui les lois exactes de Student et de Fisher.
 
-\question Les histogrammes de $\sqrt T\left(\hat b-\beta\right)$ se rapprochent
-d'une gaussienne à mesure que $T$ croît, et lui sont pratiquement confondus dès
-$T=100$ pour l'uniforme, un peu plus tard pour l'exponentielle et la Student
-(dont les queues sont plus lourdes). C'est le théorème central limite~:
-l'estimateur est une moyenne pondérée des erreurs, et une somme convenablement
-normalisée de variables i.i.d.\ de variance finie converge en loi vers une
-gaussienne, \emph{quelle que soit} la loi des termes sommés.
+\question \textbf{Distribution de $\sqrt T(\hat b-\beta)$.}
+\begin{rappel}
+  \textbf{Théorème central limite.} Si les $Z_t$ sont i.i.d.\ d'espérance $m$
+  et de variance $\sigma^2$ \emph{finie}, alors
+  $\sqrt T\left(\bar Z_T - m\right) \dlimT \normal{0}{\sigma^2}$, \emph{quelle
+  que soit} la loi des $Z_t$. Le facteur $\sqrt T$ compense exactement la
+  décroissance de l'écart-type de $\bar Z_T$, qui vaut $\sigma/\sqrt T$.
+\end{rappel}
+L'estimateur est une somme pondérée des erreurs~; on peut l'écrire
+\[
+  \sqrt T\left(\hat b-\beta\right)
+  = \left(\frac1T\sum_t(x_t-\bar x)^2\right)^{-1}\frac{1}{\sqrt T}\sum_t(x_t-\bar x)\,\varepsilon_t
+\]
+Le premier facteur converge vers une constante, le second est une somme
+normalisée par $\sqrt T$ de termes indépendants, centrés et de variance finie,
+à laquelle s'applique une version du théorème central limite (pour des termes
+non identiquement distribués, à cause des poids $x_t-\bar x$). Les histogrammes
+de $\sqrt T\left(\hat b-\beta\right)$ se rapprochent donc d'une gaussienne à
+mesure que $T$ croît, et lui sont pratiquement confondus dès $T=100$ pour
+l'uniforme, un peu plus tard pour l'exponentielle (asymétrique) et la Student
+(dont les queues sont plus lourdes). On représente $\sqrt T(\hat b-\beta)$
+plutôt que $\hat b-\beta$, qui se concentrerait sur zéro (convergence) et dont
+on ne verrait plus la forme.
 
-\question La taille effective du test s'écarte nettement de $5\,\%$ pour $T=10$
-(sur-rejet marqué avec des erreurs à queues épaisses), puis converge vers
-$5\,\%$ quand $T$ croît. \textbf{Lecture.} L'hypothèse de normalité n'est pas
-nécessaire pour que les tests soient \emph{asymptotiquement} valides~; elle l'est
-pour qu'ils soient valides \emph{exactement}, à toute taille d'échantillon.
+\question \textbf{Taille effective du test.} Pour chaque $T$, on calcule la
+proportion des $50000$ échantillons pour lesquels $|t|$ dépasse le quantile à
+$97{,}5\,\%$ de la loi de Student à $T-2$ degrés de liberté. Avec une loi
+gaussienne, elle vaut $5\,\%$ à toute taille d'échantillon. Avec les trois lois
+non gaussiennes, l'écart à $5\,\%$ est \emph{modeste}, même pour $T=10$~: on
+obtient typiquement entre $4$ et $6\,\%$ (sous-rejet pour l'uniforme,
+léger sur-rejet pour l'exponentielle et la Student~; les valeurs exactes
+dépendent du tirage des $x_t$, et les écarts sont plus marqués si quelques
+$x_t$ sont très éloignés des autres). Les écarts disparaissent quand $T$
+croît~: dès $T=100$, la proportion est indiscernable de $5\,\%$.
+\textbf{Lecture.} L'hypothèse de normalité n'est pas nécessaire pour que les
+tests soient \emph{asymptotiquement} valides~; elle l'est pour qu'ils soient
+valides \emph{exactement}, à toute taille d'échantillon. Le test de Student est
+d'ailleurs assez robuste en pratique.
 
-\question Avec des erreurs de Cauchy, rien ne se stabilise~: la distribution de
-$\sqrt T(\hat b-\beta)$ ne converge pas, et la variance empirique des $\hat b$
-explose avec le nombre de réplications. La raison est que la loi de Cauchy n'a
+\question \textbf{Erreurs de Cauchy.} Rien ne se stabilise~: la variance
+empirique des $\hat b$ ne se stabilise pas quand on augmente le nombre de
+réplications, et la distribution de $\sqrt T(\hat b-\beta)$ s'étale \emph{de
+plus en plus} quand $T$ croît. La raison est que la loi de Cauchy n'a
 \textbf{ni espérance ni variance}~: l'hypothèse de moment d'ordre deux fini,
-indispensable au théorème central limite de Lindeberg-Lévy, n'est pas
-satisfaite. On retrouve le phénomène signalé au chapitre~III à propos des
-instruments (exercice~\ref{ex:instruments-faibles}).
+indispensable au théorème central limite, n'est pas satisfaite.
+\begin{rappel}
+  Si les $\varepsilon_t$ sont i.i.d.\ de Cauchy (centrée, de paramètre
+  d'échelle $1$), toute combinaison linéaire $\sum_t w_t\varepsilon_t$ suit
+  encore une loi de Cauchy, de paramètre d'échelle $\sum_t|w_t|$.
+\end{rappel}
+On peut même tout calculer~: $\hat b-\beta=\sum_tw_t\varepsilon_t$ suit une loi
+de Cauchy d'échelle
+$\sum_t|w_t| = \sum_t|x_t-\bar x|\big/\sum_t(x_t-\bar x)^2$. Le numérateur et
+le dénominateur croissent tous deux comme $T$~: l'échelle ne tend pas vers
+zéro, et $\hat b$ n'est \emph{même pas convergent}. Faire la moyenne de
+nombreuses erreurs de Cauchy ne réduit pas l'incertitude, parce qu'une seule
+valeur extrême suffit à dominer la somme. On retrouve le phénomène signalé au
+chapitre~III à propos des instruments (exercice~\ref{ex:instruments-faibles}).
 
 \question \textbf{Conclusion.} La normalité des erreurs est nécessaire pour les
 résultats \emph{à distance finie}~: loi exacte de $\hat{\mathbf b}$, lois de
@@ -2734,21 +3372,89 @@ l'existence d'un moment d'ordre deux fini.
 
 \nouvelexercice\label{ex:donnees-groupees}
 
-\question En moyennant le modèle individuel à l'intérieur du groupe $g$, et
-comme $\mathbf x_g$ ne varie pas dans le groupe~:
-\[
-  \bar y_g = \mathbf x_g'\beta + \bar\varepsilon_g,
-  \qquad \bar\varepsilon_g = \frac{1}{n_g}\sum_{i=1}^{n_g}\varepsilon_{ig}
-\]
-Les $\varepsilon_{ig}$ étant non corrélés et de variance $\epsvar$~:
-\[
-  \mathbb V\left[\bar\varepsilon_g\right] = \frac{1}{n_g^2}\sum_{i=1}^{n_g}\mathbb V\left[\varepsilon_{ig}\right] = \frac{\epsvar}{n_g}
-\]
+\methode L'exercice demande sans cesse de passer d'une écriture matricielle
+($X'X$, $X'\Omega^{-1}X$, \dots) à une écriture en sommes sur les observations,
+et réciproquement. C'est la seule difficulté technique~: elle est traitée une
+fois pour toutes dans le rappel ci-dessous, qu'on utilisera aux questions 3, 4
+et 5.
 
-\question Les erreurs agrégées restent non corrélées entre groupes, donc~:
+\begin{rappel}
+  \textbf{Des matrices aux sommes.} Soit $X$ une matrice $T\times K$ dont la
+  ligne $t$ est le vecteur ligne $\mathbf x_t'$ (les $K$ explicatives de
+  l'observation $t$), et $\mathbf y$ le vecteur $T\times 1$ des $y_t$~:
+  \[
+    X = \begin{pmatrix} \mathbf x_1'\\ \vdots\\ \mathbf x_T'\end{pmatrix},
+    \qquad
+    X' = \begin{pmatrix} \mathbf x_1 & \cdots & \mathbf x_T\end{pmatrix},
+    \qquad
+    \mathbf y = \begin{pmatrix} y_1\\ \vdots\\ y_T\end{pmatrix}
+  \]
+  Le produit « colonnes de $X'$ par lignes de $X$ » donne une somme de
+  matrices $K\times K$, et de même pour $X'\mathbf y$~:
+  \[
+    X'X = \sum_{t=1}^T \mathbf x_t\mathbf x_t',
+    \qquad
+    X'\mathbf y = \sum_{t=1}^T \mathbf x_t\, y_t
+  \]
+  Si $W=\mathrm{diag}(w_1,\dots,w_T)$ est diagonale, $WX$ a pour ligne $t$ le
+  vecteur $w_t\mathbf x_t'$ (chaque ligne est multipliée par son poids), donc~:
+  \[
+    X'WX = \sum_{t=1}^T w_t\,\mathbf x_t\mathbf x_t',
+    \qquad
+    X'W\mathbf y = \sum_{t=1}^T w_t\,\mathbf x_t\, y_t
+  \]
+  \emph{Vérification sur un cas simple}~: avec $K=1$ (une seule explicative),
+  $X'X$ est le produit scalaire $\sum_t x_t^2$, et $X'WX = \sum_t w_t x_t^2$.
+\end{rappel}
+
+\question \textbf{Le modèle sur les moyennes.} On somme le modèle individuel
+sur les $n_g$ individus du groupe $g$, puis on divise par $n_g$~:
 \[
-  \Omega = \mathrm{diag}\left(\frac{1}{n_1},\dots,\frac{1}{n_G}\right)
+  \bar y_g
+  = \frac{1}{n_g}\sum_{i=1}^{n_g} y_{ig}
+  = \frac{1}{n_g}\sum_{i=1}^{n_g}\left(\mathbf x_g'\beta + \varepsilon_{ig}\right)
+  = \frac{1}{n_g}\,n_g\,\mathbf x_g'\beta + \frac{1}{n_g}\sum_{i=1}^{n_g}\varepsilon_{ig}
+  = \mathbf x_g'\beta + \bar\varepsilon_g
 \]
+Le terme $\mathbf x_g'\beta$ ne dépend pas de $i$~: le sommer $n_g$ fois donne
+$n_g\,\mathbf x_g'\beta$. C'est \emph{parce que} les explicatives sont
+constantes dans le groupe que le modèle agrégé garde le même $\beta$.
+
+\emph{Variance de l'erreur agrégée.}
+\begin{rappel}
+  Pour une constante $a$, $\mathbb V[aZ]=a^2\,\mathbb V[Z]$. La variance d'une
+  somme de variables \emph{non corrélées} est la somme des variances.
+\end{rappel}
+\[
+  \mathbb V\left[\bar\varepsilon_g\right]
+  = \frac{1}{n_g^2}\,\mathbb V\left[\sum_{i=1}^{n_g}\varepsilon_{ig}\right]
+  = \frac{1}{n_g^2}\sum_{i=1}^{n_g}\mathbb V\left[\varepsilon_{ig}\right]
+  = \frac{1}{n_g^2}\, n_g\,\epsvar
+  = \frac{\epsvar}{n_g}
+\]
+Une moyenne calculée sur beaucoup d'individus est plus précise~: sa variance
+décroît comme $1/n_g$.
+
+\question \textbf{La matrice $\Omega$.} Deux groupes distincts font intervenir
+des individus distincts, dont les erreurs sont non corrélées~; donc
+$\mathrm{cov}(\bar\varepsilon_g,\bar\varepsilon_h)=0$ pour $g\neq h$. La
+matrice de variance des $G$ erreurs agrégées est diagonale~:
+\[
+  \mathbb V\left[\bar\varepsilon\right]
+  = \begin{pmatrix}
+    \epsvar/n_1 & 0 & \cdots & 0\\
+    0 & \epsvar/n_2 & \cdots & 0\\
+    \vdots & & \ddots & \vdots\\
+    0 & 0 & \cdots & \epsvar/n_G
+  \end{pmatrix}
+  = \epsvar\,\Omega
+\]
+avec $\Omega = \mathrm{diag}\left(1/n_1,\dots,1/n_G\right)$.
+
+Le modèle
+agrégé est donc hétéroscédastique (les variances diffèrent d'un groupe
+à l'autre), mais sans autocorrélation.
+
 \textbf{Ce qui rend la situation exceptionnelle}, c'est que $\Omega$ est
 \emph{connue} --- entièrement, à partir des seuls effectifs observés, sans avoir
 à estimer quoi que ce soit. Or c'est précisément l'hypothèse que faisait le
@@ -2757,54 +3463,151 @@ littéralement satisfaite. On peut donc appliquer les MCG, et non les MCQG~: tou
 les résultats à distance finie (absence de biais, BLUE, lois exactes sous
 normalité) sont disponibles.
 
-\question En reportant $\Omega^{-1} = \mathrm{diag}(n_1,\dots,n_G)$~:
+\question \textbf{L'estimateur des MCG.} On part de la formule matricielle de
+l'exercice~\ref{ex:mcg},
+$\hat{\mathbf b}_{\textsc{mcg}} = \left(X'\Omega^{-1}X\right)^{-1}X'\Omega^{-1}\bar{\mathbf y}$,
+où $X$ est la matrice $G\times K$ dont la ligne $g$ est $\mathbf x_g'$ et
+$\bar{\mathbf y}=(\bar y_1,\dots,\bar y_G)'$.
+
+\emph{Étape 1~: inverser $\Omega$.} L'inverse d'une matrice diagonale est la
+matrice diagonale des inverses~:
+$\Omega^{-1} = \mathrm{diag}(n_1,\dots,n_G)$.
+
+\emph{Étape 2~: passer aux sommes.} On applique le rappel avec
+$W=\Omega^{-1}$, c'est-à-dire avec les poids $w_g=n_g$ et $G$ observations~:
+\[
+  X'\Omega^{-1}X = \sum_{g=1}^G n_g\,\mathbf x_g\mathbf x_g',
+  \qquad
+  X'\Omega^{-1}\bar{\mathbf y} = \sum_{g=1}^G n_g\,\mathbf x_g\,\bar y_g
+\]
+d'où~:
 \[
   \hat{\mathbf b}_{\textsc{mcg}} = \left(\sum_{g=1}^G n_g\,\mathbf x_g\mathbf x_g'\right)^{-1}\sum_{g=1}^G n_g\,\mathbf x_g\bar y_g
 \]
-Chaque groupe est pondéré par son effectif. De façon équivalente, on applique
-les MCO aux données transformées $\sqrt{n_g}\,\bar y_g$ et
-$\sqrt{n_g}\,\mathbf x_g$, dont les erreurs
-$\sqrt{n_g}\,\bar\varepsilon_g$ ont toutes pour variance $\epsvar$.
+Chaque groupe est pondéré par son effectif.
 
-\question Sur les données individuelles, les MCO donnent~:
+\emph{Étape 3~: la transformation des données.} D'après
+l'exercice~\ref{ex:mcg}, les MCG sont les MCO appliqués au modèle multiplié par
+une matrice $\Lambda$ telle que $\Lambda'\Lambda=\Omega^{-1}$. Ici
+$\Lambda = \mathrm{diag}(\sqrt{n_1},\dots,\sqrt{n_G})$ convient, puisque
+$\Lambda'\Lambda = \mathrm{diag}(\sqrt{n_g}\times\sqrt{n_g}) = \mathrm{diag}(n_g)$.
+Multiplier par $\Lambda$ revient à multiplier la ligne $g$ par $\sqrt{n_g}$~:
 \[
-  \hat{\mathbf b} = \left(\sum_{g}\sum_{i}\mathbf x_g\mathbf x_g'\right)^{-1}\sum_g\sum_i \mathbf x_g y_{ig}
+  \sqrt{n_g}\,\bar y_g = \sqrt{n_g}\,\mathbf x_g'\beta + \sqrt{n_g}\,\bar\varepsilon_g,
+  \qquad
+  \mathbb V\left[\sqrt{n_g}\,\bar\varepsilon_g\right] = n_g\,\frac{\epsvar}{n_g} = \epsvar
 \]
-Comme $\mathbf x_g$ ne dépend pas de $i$, la première somme vaut
-$\sum_g n_g\mathbf x_g\mathbf x_g'$ et la seconde
-$\sum_g \mathbf x_g\sum_i y_{ig} = \sum_g n_g\mathbf x_g\bar y_g$. Les deux
-expressions sont \textbf{identiques}~:
+Les erreurs transformées ont toutes la même variance~: le modèle transformé est
+homoscédastique.
+
+\attention On multiplie par $\sqrt{n_g}$, pas par $n_g$~: c'est la
+\emph{variance} qu'il faut rendre constante, et la variance fait apparaître le
+carré du facteur. Le poids $n_g$ apparaît, lui, dans la formule en sommes,
+parce que $X'\Omega^{-1}X$ contient deux fois le facteur $\sqrt{n_g}$ (une fois
+par $X$ transformé).
+
+\question \textbf{Comparaison avec les MCO sur données individuelles.} Sur les
+données individuelles, il y a $N=\sum_g n_g$ observations, indexées par le
+couple $(i,g)$, et la ligne de l'observation $(i,g)$ dans la matrice des
+explicatives est $\mathbf x_g'$. Le rappel (sans pondération) donne, en sommant
+sur toutes les observations, c'est-à-dire sur les groupes puis sur les
+individus de chaque groupe~:
 \[
-  \hat{\mathbf b}_{\textsc{mcg}}\ \text{(sur moyennes)} = \hat{\mathbf b}\ \text{(sur individus)}
+  \hat{\mathbf b} = \left(\sum_{g=1}^G\sum_{i=1}^{n_g}\mathbf x_g\mathbf x_g'\right)^{-1}\sum_{g=1}^G\sum_{i=1}^{n_g} \mathbf x_g\, y_{ig}
 \]
+On simplifie chaque somme intérieure (sur $i$), en sortant ce qui ne dépend pas
+de $i$~:
+\[
+  \sum_{i=1}^{n_g}\mathbf x_g\mathbf x_g' = n_g\,\mathbf x_g\mathbf x_g',
+  \qquad
+  \sum_{i=1}^{n_g}\mathbf x_g\, y_{ig} = \mathbf x_g\sum_{i=1}^{n_g}y_{ig} = \mathbf x_g\,n_g\,\bar y_g
+\]
+(la dernière égalité est la définition de la moyenne~: $\sum_i y_{ig} = n_g\bar y_g$).
+En reportant~:
+\[
+  \hat{\mathbf b} = \left(\sum_{g=1}^G n_g\,\mathbf x_g\mathbf x_g'\right)^{-1}\sum_{g=1}^G n_g\,\mathbf x_g\bar y_g
+  = \hat{\mathbf b}_{\textsc{mcg}}
+\]
+Les deux estimateurs sont \textbf{identiques}~: ils donnent la même valeur sur
+tout échantillon, et pas seulement en moyenne. Il
+en va de même de leurs variances~: $\epsvar(X'X)^{-1}$ sur données individuelles
+et $\epsvar(X'\Omega^{-1}X)^{-1}$ sur moyennes valent toutes deux
+$\epsvar\left(\sum_g n_g\mathbf x_g\mathbf x_g'\right)^{-1}$.
+
 \textbf{Interprétation.} Correctement pondérée, l'agrégation ne détruit aucune
 information sur $\beta$ --- ce qui est rassurant, et fournit une justification
 très concrète de la pondération~: pondérer par $n_g$, c'est simplement
 reconstituer le fait qu'un groupe de $1000$ individus contient mille fois plus
 d'information qu'un groupe d'un seul.
 
-\question L'estimateur reste \textbf{sans biais}~: l'absence de biais ne dépend
-que de $\mathbb E[\varepsilon]=0$, pas de la pondération. Ce que l'on perd,
-c'est l'\emph{efficacité}~: les MCO non pondérés traitent à égalité une moyenne
-calculée sur trois individus et une moyenne calculée sur trois mille, alors que
-la première est bien plus bruitée. Par le théorème de Gauss-Markov appliqué au
-modèle transformé (exercice~\ref{ex:mcg}), les MCG font strictement mieux dès
-que les $n_g$ ne sont pas tous égaux. Les écarts-types usuels sont de surcroît
-faux, puisque calculés sous une hypothèse d'homoscédasticité fausse.
+\question \textbf{Les MCO non pondérés sur les moyennes.} Le rappel, sans
+pondération et avec $G$ observations, donne~:
+\[
+  \tilde{\mathbf b} = \left(\sum_{g=1}^G \mathbf x_g\mathbf x_g'\right)^{-1}\sum_{g=1}^G\mathbf x_g\,\bar y_g
+\]
+\emph{Absence de biais.} On substitue $\bar y_g=\mathbf x_g'\beta+\bar\varepsilon_g$
+(question~1)~:
+\[
+  \begin{split}
+    \tilde{\mathbf b}
+    &= \left(\sum_g \mathbf x_g\mathbf x_g'\right)^{-1}\left(\sum_g\mathbf x_g\mathbf x_g'\right)\beta
+    + \left(\sum_g \mathbf x_g\mathbf x_g'\right)^{-1}\sum_g\mathbf x_g\,\bar\varepsilon_g\\
+    &= \beta + \left(\sum_g \mathbf x_g\mathbf x_g'\right)^{-1}\sum_g\mathbf x_g\,\bar\varepsilon_g
+  \end{split}
+\]
+(on a utilisé $\mathbf x_g\,(\mathbf x_g'\beta) = (\mathbf x_g\mathbf x_g')\,\beta$~:
+c'est l'associativité du produit matriciel). Comme
+$\mathbb E[\bar\varepsilon_g]=0$, $\mathbb E[\tilde{\mathbf b}]=\beta$~: l'estimateur
+reste \textbf{sans biais}, l'absence de biais ne dépendant que de
+$\mathbb E[\varepsilon]=0$, pas de la pondération.
 
-\question Avec $\mathbf x_g=1$, l'estimateur des MCG est la moyenne pondérée,
-c'est-à-dire la moyenne de l'ensemble des individus~:
+\emph{Ce que l'on perd}, c'est l'\emph{efficacité}. Sa variance est la variance
+sandwich de l'exercice~\ref{ex:mcg}, qui s'écrit en sommes grâce au rappel~:
+\[
+  \mathbb V\left[\tilde{\mathbf b}\right]
+  = \epsvar\left(\sum_g \mathbf x_g\mathbf x_g'\right)^{-1}
+  \left(\sum_g \frac{1}{n_g}\,\mathbf x_g\mathbf x_g'\right)
+  \left(\sum_g \mathbf x_g\mathbf x_g'\right)^{-1}
+\]
+Les MCO non pondérés traitent à égalité une moyenne calculée sur trois individus
+et une moyenne calculée sur trois mille, alors que la première est bien plus
+bruitée. Par le théorème de Gauss-Markov appliqué au modèle transformé
+(exercice~\ref{ex:mcg}), les MCG font strictement mieux dès que les $n_g$ ne sont
+pas tous égaux. Les écarts-types usuels sont de surcroît faux, puisque calculés
+sous une hypothèse d'homoscédasticité fausse.
+
+\question \textbf{Application numérique.} Avec $\mathbf x_g=1$ pour tout $g$,
+chaque produit $\mathbf x_g\mathbf x_g'$ vaut $1$ et les formules en sommes se
+réduisent à des moyennes.
+
+\emph{MCG.} La formule de la question~3 donne
+\[
+  \hat b_{\textsc{mcg}} = \frac{n_1\bar y_1 + n_2\bar y_2}{n_1+n_2}
+\]
+C'est la moyenne des deux moyennes pondérée par les effectifs, c'est-à-dire
+la moyenne de tous les individus (le numérateur est la somme de tous les
+$y_{ig}$). Sa variance vaut
+$\epsvar\left(\sum_g n_g\mathbf x_g\mathbf x_g'\right)^{-1}$, soit~:
 \[
   \mathbb V\left[\hat b_{\textsc{mcg}}\right] = \frac{\epsvar}{n_1+n_2} = \frac{\epsvar}{110} \simeq 0{,}0091\,\epsvar
 \]
-Les MCO non pondérés donnent la moyenne des deux moyennes de groupe~:
+\emph{MCO non pondérés.} La formule de la question~5 donne la moyenne simple des
+deux moyennes de groupe, $\tilde b = (\bar y_1+\bar y_2)/2$. Les deux moyennes
+sont indépendantes (individus distincts), donc
 \[
-  \mathbb V\left[\hat b\right] = \frac{1}{4}\left(\frac{\epsvar}{100}+\frac{\epsvar}{10}\right) = 0{,}0275\,\epsvar
+  \mathbb V\left[\tilde b\right]
+  = \frac{1}{4}\left(\mathbb V[\bar y_1]+\mathbb V[\bar y_2]\right)
+  = \frac{1}{4}\left(\frac{\epsvar}{100}+\frac{\epsvar}{10}\right) = 0{,}0275\,\epsvar
 \]
-Le rapport vaut $\mathbf{3{,}03}$~: ignorer la pondération multiplie la variance
-par trois, soit un écart-type $1{,}7$ fois plus grand. \textbf{La raison est
-frappante}~: en donnant le même poids aux deux groupes, on laisse le petit
-groupe de $10$ individus dicter la moitié du résultat.
+On peut vérifier ce résultat avec la formule sandwich de la question~5~:
+$\frac{1}{2}\left(\frac{1}{100}+\frac{1}{10}\right)\frac{1}{2}\,\epsvar$, la même
+valeur.
+
+Le rapport vaut $0{,}0275\times 110 = \mathbf{3{,}03}$~: ignorer la pondération
+multiplie la variance par trois, soit un écart-type $\sqrt{3{,}03}\simeq 1{,}7$
+fois plus grand. \textbf{La raison est frappante}~: en donnant le même poids aux
+deux groupes, on laisse le petit groupe de $10$ individus dicter la moitié du
+résultat.
 
 \question Sans les $n_g$, on ne peut pas construire $\Omega$ et la pondération
 est hors d'atteinte. Deux voies restent ouvertes~: estimer la structure de
@@ -2817,36 +3620,73 @@ valide.
 
 \nouvelexercice\label{ex:mauvais-controle}
 
-\question En substituant la première équation dans la seconde~:
+\methode Toutes les limites en probabilité se calculent avec la même formule~:
+la pente d'une régression simple converge vers
+\[
+  \frac{\mathrm{cov}(\text{régresseur},\ \text{variable expliquée})}{\mathbb V[\text{régresseur}]}
+\]
+Pour la régression longue (deux régresseurs), on se ramène à des régressions
+simples grâce au théorème de Frisch-Waugh.
+
+\begin{rappel}
+  La covariance est bilinéaire~:
+  $\mathrm{cov}(U,aV+bW) = a\,\mathrm{cov}(U,V)+b\,\mathrm{cov}(U,W)$, et
+  $\mathrm{cov}(U,U)=\mathbb V[U]$. Une variable indépendante d'une autre a une
+  covariance nulle avec elle.
+\end{rappel}
+
+\question \textbf{L'effet total.} On substitue la première équation dans la
+seconde, pour exprimer $y$ en fonction de $x$ et des seules perturbations~:
 \[
   y_i = \beta x_i + \delta\left(\gamma x_i + u_i\right) + \varepsilon_i
       = \underbrace{\left(\beta+\delta\gamma\right)}_{\text{effet total}}x_i + \left(\delta u_i+\varepsilon_i\right)
 \]
 L'\textbf{effet total} de $x$ sur $y$ vaut $\beta+\delta\gamma$~: il additionne
-l'effet direct $\beta$ et l'effet indirect $\delta\gamma$ transitant par $m$.
+l'effet direct $\beta$ et l'effet indirect $\delta\gamma$ transitant par $m$ (une
+unité de $x$ augmente $m$ de $\gamma$, et chaque unité de $m$ augmente $y$ de
+$\delta$).
 
-\question La perturbation de la forme réduite, $\delta u_i+\varepsilon_i$, est
-non corrélée à $x_i$ puisque $u$ et $\varepsilon$ le sont. La régression courte
-est donc convergente~:
+\question \textbf{La régression courte.} D'après la question~1, $y$ est relié à
+$x$ par une équation de pente $\beta+\delta\gamma$ et de perturbation
+$\delta u_i+\varepsilon_i$. La pente estimée converge vers
+$\mathrm{cov}(x,y)/\mathbb V[x]$, et par bilinéarité~:
 \[
+  \mathrm{cov}(x,y)
+  = (\beta+\delta\gamma)\,\mathbb V[x] + \delta\,\underbrace{\mathrm{cov}(x,u)}_{=0} + \underbrace{\mathrm{cov}(x,\varepsilon)}_{=0}
+  \quad\Longrightarrow\quad
   \mathrm{plim}\ \hat b_x = \beta+\delta\gamma
 \]
-Elle estime l'\textbf{effet total}.
+La perturbation est non corrélée à $x$ puisque $u$ et $\varepsilon$ le sont~: la
+régression courte est convergente et estime l'\textbf{effet total}.
 
-\question Dans la régression longue, appliquons le théorème de Frisch-Waugh
-(exercice~\ref{ex:fwl})~: le résidu de la régression de $m$ sur $x$ est
-exactement $u$. Donc~:
+\question \textbf{La régression longue.}
+\begin{rappel}
+  Frisch-Waugh (exercice~\ref{ex:fwl})~: dans la régression de $y$ sur $x$ et
+  $m$, le coefficient de $m$ est celui de la régression simple de $y$ sur le
+  \emph{résidu} de la régression de $m$ sur $x$. Par ailleurs, les coefficients
+  des régressions courte et longue sont reliés par l'identité (exercice~\ref{ex:variable-omise})~:
+  \[
+    \hat b_x^{\text{court}} = \hat b_x + \hat c\;\hat b_m
+  \]
+  où $\hat c$ est la pente de la régression de $m$ sur $x$~: l'effet de $x$
+  dans la régression courte est son effet dans la longue, plus l'effet de $m$
+  multiplié par le lien entre $m$ et $x$.
+\end{rappel}
+\emph{Coefficient de $m$.} Dans la population, le résidu de la régression de
+$m$ sur $x$ est exactement $u$ (puisque $m=\gamma x+u$ avec $u$ non corrélé à
+$x$, et $\hat c\plimN\gamma$). Donc, par bilinéarité~:
 \[
   \mathrm{plim}\ \hat b_m = \frac{\mathrm{cov}(u,y)}{\mathbb V[u]}
-  = \frac{\mathrm{cov}\left(u,\ \beta x+\delta(\gamma x+u)+\varepsilon\right)}{\sigma_u^2}
-  = \frac{\delta\sigma_u^2}{\sigma_u^2} = \delta
+  = \frac{\mathrm{cov}\left(u,\ (\beta+\delta\gamma)x+\delta u+\varepsilon\right)}{\sigma_u^2}
+  = \frac{0+\delta\sigma_u^2+0}{\sigma_u^2} = \delta
 \]
-et, par la formule de la variable omise reliant régression courte et longue
-(exercice~\ref{ex:variable-omise}),
-$\mathrm{plim}\,\hat b_x^{\text{court}} = \mathrm{plim}\,\hat b_x + \gamma\,\mathrm{plim}\,\hat b_m$,
-d'où~:
+\emph{Coefficient de $x$.} On passe à la limite dans l'identité du rappel, avec
+$\hat c\plimN\gamma$, $\hat b_x^{\text{court}}\plimN\beta+\delta\gamma$
+(question~2) et $\hat b_m\plimN\delta$~:
 \[
-  \mathrm{plim}\ \hat b_x = \left(\beta+\delta\gamma\right) - \gamma\delta = \beta
+  \beta+\delta\gamma = \mathrm{plim}\ \hat b_x + \gamma\delta
+  \quad\Longrightarrow\quad
+  \mathrm{plim}\ \hat b_x = \beta
 \]
 La régression longue estime l'\textbf{effet direct}.
 
@@ -2859,24 +3699,30 @@ la régression \textbf{courte}. La régression longue répond à une autre quest
 de combien le salaire augmente-t-il avec une année d'études supplémentaire,
 \emph{à profession inchangée}.
 
-\question Si $\mathrm{cov}(u,\varepsilon)=\sigma_{u\varepsilon}\neq0$, le calcul
-de la question (3) devient~:
+\question \textbf{Quand le contrôle est endogène.} Si
+$\mathrm{cov}(u,\varepsilon)=\sigma_{u\varepsilon}\neq0$, seul le calcul du
+coefficient de $m$ change~: dans la bilinéarité, le terme
+$\mathrm{cov}(u,\varepsilon)$ n'est plus nul~:
 \[
   \mathrm{plim}\ \hat b_m = \frac{\mathrm{cov}(u,y)}{\sigma_u^2}
   = \frac{\delta\sigma_u^2+\sigma_{u\varepsilon}}{\sigma_u^2}
   = \delta + \frac{\sigma_{u\varepsilon}}{\sigma_u^2}
 \]
-tandis que la régression courte reste inchangée ($x$ est toujours indépendant de
-$u$ et $\varepsilon$), donc égale à $\beta+\delta\gamma$. En reportant dans la
-même relation~:
+La régression courte, elle, est inchangée ($x$ est toujours indépendant de $u$
+et de $\varepsilon$), et $\hat c$ converge toujours vers $\gamma$. En reportant
+dans l'identité du rappel~:
 \[
-  \mathrm{plim}\ \hat b_x = \left(\beta+\delta\gamma\right) - \gamma\left(\delta+\frac{\sigma_{u\varepsilon}}{\sigma_u^2}\right)
+  \mathrm{plim}\ \hat b_x
+  = \left(\beta+\delta\gamma\right) - \gamma\left(\delta+\frac{\sigma_{u\varepsilon}}{\sigma_u^2}\right)
   = \beta - \gamma\,\frac{\sigma_{u\varepsilon}}{\sigma_u^2}
 \]
 \textbf{Ce résultat mérite d'être médité.} La variable $x$ est parfaitement
-exogène~: la régression courte l'estimait sans biais. C'est \emph{l'ajout du
-contrôle} $m$ --- variable elle-même endogène --- qui a introduit un biais sur le
-coefficient de $x$. Ajouter une variable n'est donc pas une opération neutre.
+exogène~: la régression courte l'estimait sans problème. C'est \emph{l'ajout du
+contrôle} $m$ --- variable elle-même endogène, puisque sa perturbation $u$ est
+corrélée à $\varepsilon$ --- qui a introduit un biais sur le coefficient de $x$.
+Le biais «~déborde~» de $m$ sur $x$ parce que les deux régresseurs sont
+corrélés ($\gamma\neq0$). Ajouter une variable n'est donc pas une opération
+neutre.
 
 \question Avec $x$ = années d'études, $m$ = profession et $y$ = salaire~: la
 profession est un \emph{canal} par lequel l'éducation agit sur le salaire
@@ -2886,7 +3732,7 @@ profession revient à comparer des individus \emph{exerçant le même métier}, 
 salaire obtenu à métier donné, ce qui sous-estime gravement le rendement de
 l'éducation si l'on cherchait son effet total. Pire~: la profession dépend aussi
 de déterminants inobservés (ambition, réseau) eux-mêmes liés au salaire, ce qui
-place dans le cas de la question (5).
+place dans le cas de la question~5.
 
 \question \textbf{La confrontation est instructive.} L'exercice~\ref{ex:variable-omise}
 concluait qu'en cas de doute il vaut mieux inclure une variable, puisqu'omettre
@@ -2903,50 +3749,107 @@ avec précision à une question qu'on ne se posait pas.
 
 \nouvelexercice\label{ex:moulton}
 
-\question Les deux composantes étant indépendantes~:
-\[
-  \mathbb V\left[\varepsilon_{ig}\right] = \sigma_v^2+\sigma_w^2 = \epsvar
-\]
-Pour deux individus distincts de la \emph{même} région, seul le choc régional
-est commun~:
-\[
-  \mathrm{cov}\left(\varepsilon_{ig},\varepsilon_{jg}\right) = \mathbb V[v_g] = \sigma_v^2
-  \qquad (i\neq j)
-\]
-et la covariance est nulle entre régions différentes. Le coefficient de
-corrélation intra-groupe vaut donc~:
-\[
-  \rho = \frac{\sigma_v^2}{\sigma_v^2+\sigma_w^2}
-\]
+\methode On calcule d'abord la structure de corrélation des erreurs
+(questions~1 et 2), puis la variance de $\hat\beta$ en écrivant l'estimateur
+avec des sommes~: la clé est de regrouper les termes \emph{par région}, car les
+erreurs sont indépendantes entre régions mais pas à l'intérieur d'une région.
 
-\question $\Omega$ est \textbf{bloc-diagonale}, chaque bloc correspondant à une
-région~:
-\[
-  \Omega_g = \sigma_w^2 I_n + \sigma_v^2\,\iota_n\iota_n'
-  = \epsvar\left[(1-\rho)I_n + \rho\,\iota_n\iota_n'\right]
-\]
-Elle n'est \textbf{pas diagonale}~: les termes hors diagonale valent $\sigma_v^2$
-à l'intérieur de chaque bloc. C'est la différence décisive avec tout le
-chapitre~IV, et elle va tout changer.
+\begin{rappel}
+  Pour des variables \emph{indépendantes} (ou simplement non corrélées), la
+  variance de la somme est la somme des variances. Si elles sont corrélées, il
+  faut ajouter deux fois la somme des covariances~:
+  $\mathbb V\left[\sum_iZ_i\right] = \sum_i\mathbb V[Z_i] + 2\sum_{i<j}\mathrm{cov}(Z_i,Z_j)$.
+\end{rappel}
 
-\question Comme $x$ ne varie qu'au niveau régional~:
+\question \textbf{Variance et covariances.} Comme les deux composantes sont
+indépendantes~:
+\[
+  \mathbb V\left[\varepsilon_{ig}\right] = \mathbb V[v_g]+\mathbb V[w_{ig}] = \sigma_v^2+\sigma_w^2 = \epsvar
+\]
+Pour deux individus distincts $i\neq j$ de la \emph{même} région, on développe
+par bilinéarité~:
+\[
+  \mathrm{cov}\left(\varepsilon_{ig},\varepsilon_{jg}\right)
+  = \underbrace{\mathrm{cov}(v_g,v_g)}_{=\sigma_v^2}
+  + \underbrace{\mathrm{cov}(v_g,w_{jg})}_{=0}
+  + \underbrace{\mathrm{cov}(w_{ig},v_g)}_{=0}
+  + \underbrace{\mathrm{cov}(w_{ig},w_{jg})}_{=0}
+  = \sigma_v^2
+\]
+Seul le choc régional, commun aux deux individus, contribue. Entre deux régions
+différentes, aucune composante n'est commune et la covariance est nulle. Le
+coefficient de corrélation intra-groupe vaut donc~:
+\[
+  \rho = \frac{\mathrm{cov}(\varepsilon_{ig},\varepsilon_{jg})}{\sqrt{\mathbb V[\varepsilon_{ig}]\,\mathbb V[\varepsilon_{jg}]}}
+  = \frac{\sigma_v^2}{\sigma_v^2+\sigma_w^2}
+\]
+C'est la part de la variance totale due au choc régional.
+
+\question \textbf{La matrice $\Omega$.} On range les observations région par
+région. D'après la question~1, la matrice de variance est
+\textbf{bloc-diagonale}~: un bloc $n\times n$ par région, des zéros entre
+régions. Le bloc de la région $g$ a $\epsvar$ sur la diagonale et $\sigma_v^2$
+partout ailleurs~; en notant $\iota_n$ le vecteur de $n$ uns (de sorte que
+$\iota_n\iota_n'$ est la matrice $n\times n$ remplie de uns)~:
+\[
+  \mathbb V[\varepsilon_g]
+  = \sigma_w^2 I_n + \sigma_v^2\,\iota_n\iota_n'
+  = \epsvar\,\Omega_g,
+  \qquad
+  \Omega_g = (1-\rho)I_n + \rho\,\iota_n\iota_n'
+  = \begin{pmatrix}
+    1 & \rho & \cdots & \rho\\
+    \rho & 1 & \cdots & \rho\\
+    \vdots & & \ddots & \vdots\\
+    \rho & \rho & \cdots & 1
+  \end{pmatrix}
+\]
+et $\Omega = \mathrm{diag}(\Omega_1,\dots,\Omega_G)$. Elle n'est \textbf{pas
+diagonale}~: les termes hors diagonale valent $\rho$ à l'intérieur de chaque
+bloc. C'est la différence décisive avec tout le chapitre~IV, où $\Omega$ est
+diagonale, et elle va tout changer.
+
+\question \textbf{La vraie variance de $\hat\beta$.} Dans une régression simple
+avec constante, $\hat\beta = \sum(x-\bar x)(y-\bar y)/\sum(x-\bar x)^2$. En
+substituant le DGP~:
 \[
   \hat\beta - \beta = \frac{\sum_g\sum_i \left(x_g-\bar x\right)\varepsilon_{ig}}{\sum_g\sum_i\left(x_g-\bar x\right)^2}
-  = \frac{\sum_g \left(x_g-\bar x\right)\sum_i\varepsilon_{ig}}{n\sum_g\left(x_g-\bar x\right)^2}
 \]
-Or $\sum_i\varepsilon_{ig} = nv_g + \sum_i w_{ig}$ a pour variance
-$n^2\sigma_v^2 + n\sigma_w^2$, et les régions sont indépendantes. D'où~:
+(on peut remplacer $\varepsilon_{ig}-\bar\varepsilon$ par $\varepsilon_{ig}$
+car $\sum_g\sum_i(x_g-\bar x)=0$, ce qui fait disparaître le terme en
+$\bar\varepsilon$~; et $\bar x$ est aussi la moyenne des $x_g$ puisque tous les
+groupes ont la même taille). Comme $x_g$ ne dépend pas de $i$, on le sort de la
+somme intérieure~:
+\[
+  \hat\beta - \beta
+  = \frac{\sum_g \left(x_g-\bar x\right)S_g}{n\sum_g\left(x_g-\bar x\right)^2},
+  \qquad
+  S_g = \sum_{i=1}^n\varepsilon_{ig} = n\,v_g + \sum_{i=1}^n w_{ig}
+\]
+Le choc régional $v_g$ est le même pour les $n$ individus~: il apparaît $n$
+fois dans la somme. Les $S_g$ sont indépendants d'une région à l'autre, et~:
+\[
+  \mathbb V[S_g] = n^2\,\mathbb V[v_g] + \sum_{i=1}^n\mathbb V[w_{ig}] = n^2\sigma_v^2 + n\sigma_w^2
+\]
+(c'est ici que la corrélation intervient~: le choc commun est multiplié par
+$n$, donc sa variance par $n^2$, alors que les chocs individuels, indépendants,
+ne s'additionnent qu'en $n$). Le numérateur étant une somme de termes
+indépendants, sa variance est la somme des variances~:
 \[
   \mathbb V\left[\hat\beta\right]
-  = \frac{\left(n^2\sigma_v^2+n\sigma_w^2\right)\sum_g\left(x_g-\bar x\right)^2}{n^2\left(\sum_g\left(x_g-\bar x\right)^2\right)^2}
+  = \frac{\sum_g\left(x_g-\bar x\right)^2\left(n^2\sigma_v^2+n\sigma_w^2\right)}{n^2\left(\sum_g\left(x_g-\bar x\right)^2\right)^2}
   = \frac{\sigma_w^2+n\sigma_v^2}{n\sum_g\left(x_g-\bar x\right)^2}
 \]
 
-\question La formule usuelle, qui suppose $\Omega=\epsvar I_N$, donne~:
+\question \textbf{Le facteur de Moulton.} La formule usuelle, qui suppose
+$\mathbb V[\varepsilon] = \epsvar I_N$, donne, puisque chaque $x_g$ est répété
+$n$ fois~:
 \[
-  \frac{\epsvar}{\sum_{i,g}\left(x_g-\bar x\right)^2} = \frac{\epsvar}{n\sum_g\left(x_g-\bar x\right)^2}
+  \frac{\epsvar}{\sum_{g}\sum_i\left(x_g-\bar x\right)^2} = \frac{\epsvar}{n\sum_g\left(x_g-\bar x\right)^2}
 \]
-Le rapport de la vraie variance à celle-ci vaut donc~:
+Les deux variances ont le même dénominateur~: leur rapport est celui des
+numérateurs. En remplaçant $\sigma_w^2 = \epsvar-\sigma_v^2$ et en utilisant
+$\sigma_v^2/\epsvar=\rho$~:
 \[
   \frac{\sigma_w^2+n\sigma_v^2}{\epsvar}
   = \frac{\left(\epsvar-\sigma_v^2\right)+n\sigma_v^2}{\epsvar}
@@ -2956,28 +3859,34 @@ Le rapport de la vraie variance à celle-ci vaut donc~:
 C'est le \emph{facteur de Moulton}. Il ne dépend que de la taille des groupes et
 de la corrélation intra-groupe.
 
-\question Avec $n=30$ et $\rho=0{,}1$~:
+\question \textbf{Application numérique.} Avec $n=30$ et $\rho=0{,}1$~:
 \[
   1+(n-1)\rho = 1+29\times0{,}1 = 3{,}9
 \]
-La vraie variance est donc $3{,}9$ fois la variance annoncée~: les écarts-types
-usuels sont sous-estimés d'un facteur $\sqrt{3{,}9}\simeq 2{,}0$, et les
-statistiques de Student sont \textbf{deux fois trop grandes}. Un coefficient
-affiché à $t=2{,}5$, apparemment significatif, a en réalité un $t$ voisin de
-$1{,}3$~: il ne l'est pas. \textbf{Ce qui frappe, c'est l'ampleur du problème
-pour une corrélation intra-groupe modeste}~: $\rho = 0{,}1$ paraît négligeable,
-mais il est multiplié par $n-1$. Avec des groupes de $100$ individus, le facteur
-passerait à $10{,}9$ et les écarts-types seraient sous-estimés d'un facteur
-$3{,}3$. Augmenter le nombre d'individus \emph{par région} n'aide pas~: seul le
-nombre de régions apporte de l'information sur $\beta$.
+La vraie variance est donc $3{,}9$ fois la variance annoncée. Pour les
+écarts-types, on prend la racine~: ils sont sous-estimés d'un facteur
+$\sqrt{3{,}9}\simeq 2{,}0$, et les statistiques de Student (qui divisent par
+l'écart-type) sont \textbf{deux fois trop grandes}. Un coefficient affiché à
+$t=2{,}5$, apparemment significatif, a en réalité un $t$ voisin de
+$2{,}5/2{,}0\simeq1{,}3$~: il ne l'est pas. \textbf{Ce qui frappe, c'est
+l'ampleur du problème pour une corrélation intra-groupe modeste}~: $\rho = 0{,}1$
+paraît négligeable, mais il est multiplié par $n-1$. Avec des groupes de $100$
+individus, le facteur passerait à $10{,}9$ et les écarts-types seraient
+sous-estimés d'un facteur $3{,}3$. Augmenter le nombre d'individus \emph{par
+région} n'aide pas~: quand $n\to\infty$, la vraie variance tend vers
+$\sigma_v^2/\sum_g(x_g-\bar x)^2$, qui ne dépend plus de $n$~; seul le nombre de
+régions apporte de l'information sur $\beta$.
 
 \question \textbf{Non, et c'est le point important.} L'estimateur sandwich de
-l'exercice~\ref{ex:hc} estime la garniture par
+l'exercice~\ref{ex:hc} estime la garniture $X'\mathbb V[\varepsilon]X$ par
 $\sum_t\hat\varepsilon_t^{\,2}\mathbf x_t\mathbf x_t'$~: cette somme ne contient
-que des termes «~diagonaux~», indexés par une seule observation. Elle est conçue
-pour corriger l'inégalité des \emph{variances}, sous l'hypothèse que $\Omega$
-est diagonale. Or ici le problème ne vient pas des variances --- qui sont toutes
-égales à $\epsvar$, le modèle est parfaitement homoscédastique ! --- mais des
+que des termes «~diagonaux~», indexés par une seule observation. Écrite en
+double somme, la vraie garniture est
+$\sum_t\sum_s\mathrm{cov}(\varepsilon_t,\varepsilon_s)\,\mathbf x_t\mathbf x_s'$~:
+l'estimateur HC n'en garde que les termes $t=s$. Il est conçu pour corriger
+l'inégalité des \emph{variances}, sous l'hypothèse que $\Omega$ est diagonale.
+Or ici le problème ne vient pas des variances --- qui sont toutes égales à
+$\epsvar$, le modèle est parfaitement homoscédastique~! --- mais des
 \emph{covariances} hors diagonale, que la formule ignore purement et simplement.
 Appliquer HC0 ou HC3 ne corrigerait donc rien du tout.
 
@@ -2990,11 +3899,12 @@ l'information utile était bien de niveau régional. \emph{(ii)} Utiliser des
 \textbf{écarts-types en grappes}, qui remplacent la garniture par
 $\sum_g \left(X_g'\hat\varepsilon_g\right)\left(X_g'\hat\varepsilon_g\right)'$~:
 on agrège les résidus \emph{à l'intérieur} de chaque grappe avant de les élever
-au carré, ce qui capture précisément les covariances intra-groupe. Cette
-correction est hors du programme du cours, mais l'exercice montre pourquoi elle
-est devenue systématique en économie appliquée. Elle exige un nombre de grappes
-suffisant~: c'est $G$, et non $N$, qui gouverne la qualité de l'approximation
-asymptotique.
+au carré, ce qui capture précisément les covariances intra-groupe (en
+développant le produit, on retrouve tous les termes croisés
+$\hat\varepsilon_{ig}\hat\varepsilon_{jg}$ d'une même région). Cette correction
+est hors du programme du cours, mais l'exercice montre pourquoi elle est devenue
+systématique en économie appliquée. Elle exige un nombre de grappes suffisant~:
+c'est $G$, et non $N$, qui gouverne la qualité de l'approximation asymptotique.
 
 \section*{Chapitre III~-- Régresseurs aléatoires et variables instrumentales}
 
