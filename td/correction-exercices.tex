@@ -5118,40 +5118,135 @@ traitement.
 
 \section*{Chapitre IV~-- Hétéroscédasticité}
 
+\textit{Rappel de convention~: dans ce chapitre, comme dans la fiche et les
+transparents, $\mathbb V[\varepsilon] = \Omega = \mathrm{diag}(\sigma_1^2,\dots,\sigma_T^2)$~:
+les variances sont \emph{dans} $\Omega$, sans facteur $\epsvar$ devant (au
+chapitre~II, on écrivait $\mathbb V[\varepsilon]=\epsvar\Omega$).}
+
 \nouvelexercice\label{ex:cout-hetero}
 
-\question En substituant le DGP,
-$\hat{\mathbf b} = \beta + (X'X)^{-1}X'\varepsilon$. Comme $X$ est déterministe
-et $\mathbb E[\varepsilon]=0$, $\mathbb E[\hat{\mathbf b}]=\beta$~:
-\textbf{l'absence de biais est préservée}, car elle ne fait intervenir que
-l'espérance des erreurs, jamais leur variance. L'estimateur reste convergent dès
-que $X'X/T\plimT Q$ définie positive et que $X'\Omega X/T$ admet une limite
-finie.
+\methode Tout l'exercice découle d'une seule écriture, déjà rencontrée aux
+chapitres~I et~II~: l'estimateur des MCO exprimé \emph{en fonction des
+erreurs}. Espérance et variance s'en déduisent par les deux règles du rappel.
+La seule nouveauté est que $\Omega$ est diagonale~: les produits matriciels se
+réécrivent alors comme des sommes sur les observations.
 
-\question Comme $\mathbb V[\varepsilon]=\Omega$~:
+\begin{rappel}
+  Pour une matrice $A$ non aléatoire et un vecteur aléatoire $Z$~:
+  $\mathbb E[AZ]=A\,\mathbb E[Z]$ et $\mathbb V[AZ]=A\,\mathbb V[Z]\,A'$.
+  Par ailleurs, si la ligne $t$ de $X$ est $\mathbf x_t'$ et si
+  $W=\mathrm{diag}(w_1,\dots,w_T)$, alors
+  $X'WX = \sum_{t}w_t\,\mathbf x_t\mathbf x_t'$ (chaque observation contribue
+  une matrice $K\times K$, affectée de son poids~; voir les exercices~\ref{ex:mcg}
+  et~\ref{ex:donnees-groupees}).
+\end{rappel}
+
+\question \textbf{Absence de biais.} En substituant
+$\mathbf y = X\beta+\varepsilon$ dans $\hat{\mathbf b}=(X'X)^{-1}X'\mathbf y$~:
 \[
-  \mathbb V\left[\hat{\mathbf b}\right] = (X'X)^{-1}X'\Omega X(X'X)^{-1}
+  \hat{\mathbf b} = (X'X)^{-1}X'X\beta + (X'X)^{-1}X'\varepsilon = \beta + (X'X)^{-1}X'\varepsilon
 \]
-Elle diffère de $\epsvar(X'X)^{-1}$ parce que le calcul usuel remplace
-$\mathbb V[\varepsilon]$ par $\epsvar I_T$, ce qui permet de sortir $\epsvar$ du
-produit et de simplifier $X'X$. Ici $\Omega$ ne peut pas être sortie de
-$X'\Omega X$, et la simplification n'a plus lieu. C'est le cas diagonal de la
-variance sandwich du chapitre~II.
+La matrice $(X'X)^{-1}X'$ n'est pas aléatoire ($X$ est déterministe), donc
+\[
+  \mathbb E\left[\hat{\mathbf b}\right] = \beta + (X'X)^{-1}X'\,\mathbb E[\varepsilon] = \beta
+\]
+\textbf{L'absence de biais est préservée}~: le calcul n'a utilisé que
+$\mathbb E[\varepsilon]=0$, jamais la variance des erreurs.
+
+\attention «~Hétéroscédasticité~» ne veut pas dire «~biais~». C'est la
+confusion la plus fréquente sur ce chapitre~: l'hétéroscédasticité touche la
+\emph{précision} de l'estimateur et la \emph{mesure} de cette précision, pas
+son centrage.
+
+\textbf{Convergence.} Un estimateur sans biais dont la variance tend vers zéro
+converge en probabilité. En faisant apparaître des moyennes dans la variance
+calculée à la question suivante~:
+\[
+  \mathbb V\left[\hat{\mathbf b}\right]
+  = \frac1T\left(\frac{X'X}{T}\right)^{-1}
+  \left(\frac1T\sum_{t=1}^T\sigma_t^2\,\mathbf x_t\mathbf x_t'\right)
+  \left(\frac{X'X}{T}\right)^{-1}
+\]
+Si $X'X/T\to Q$ définie positive et si la moyenne
+$\frac1T\sum_t\sigma_t^2\mathbf x_t\mathbf x_t'$ admet une limite finie $S$ (ce
+qui est le cas, par exemple, si les $\sigma_t^2$ et les $\mathbf x_t$ restent
+bornés), le produit des trois matrices converge et le facteur $1/T$ fait tendre
+la variance vers zéro~: $\hat{\mathbf b}\plimT\beta$.
+
+\question \textbf{Variance.} On applique $\mathbb V[AZ]=A\,\mathbb V[Z]\,A'$ avec
+$A=(X'X)^{-1}X'$, dont la transposée est $X(X'X)^{-1}$ (car $(X'X)^{-1}$ est
+symétrique)~:
+\[
+  \begin{split}
+  \mathbb V\left[\hat{\mathbf b}\right] &= (X'X)^{-1}X'\Omega X(X'X)^{-1}\\
+  &= \left(\sum_t\mathbf x_t\mathbf x_t'\right)^{-1}
+    \left(\sum_t\sigma_t^2\,\mathbf x_t\mathbf x_t'\right)
+    \left(\sum_t\mathbf x_t\mathbf x_t'\right)^{-1}
+  \end{split}
+\]
+la seconde écriture venant du rappel, avec les poids $w_t=\sigma_t^2$.
+
+\textbf{Pourquoi elle diffère de $\epsvar(X'X)^{-1}$.} Sous homoscédasticité,
+$\Omega=\epsvar I_T$, donc $X'\Omega X=\epsvar X'X$~: le scalaire $\epsvar$
+sort du produit et
+\[
+  (X'X)^{-1}\,\epsvar X'X\,(X'X)^{-1} = \epsvar(X'X)^{-1}
+\]
+Avec des $\sigma_t^2$ différents, on ne peut plus sortir de facteur commun de
+$\sum_t\sigma_t^2\mathbf x_t\mathbf x_t'$, et la simplification n'a plus lieu.
+C'est le cas diagonal de la variance sandwich du chapitre~II.
+
+\emph{Illustration avec un seul régresseur, sans constante} ($K=1$)~: toutes les
+matrices deviennent des nombres et
+\[
+  \mathbb V\left[\hat b\right] = \frac{\sum_t\sigma_t^2x_t^2}{\left(\sum_t x_t^2\right)^2}
+  \qquad\text{au lieu de}\qquad
+  \frac{\epsvar}{\sum_t x_t^2}
+\]
+Les deux coïncident si tous les $\sigma_t^2$ sont égaux à $\epsvar$, mais pas
+en général.
 
 \question \textbf{Non.} Le théorème de Gauss-Markov suppose
-$\mathbb V[\varepsilon]=\epsvar I_T$, c'est-à-dire à la fois l'homoscédasticité
-(éléments diagonaux tous égaux) et l'absence de corrélation (éléments hors
-diagonale nuls). C'est ici la première partie qui est violée. Il existe donc un
-estimateur linéaire sans biais de variance plus petite~: l'estimateur des MCG,
-qui prend ici la forme des moindres carrés pondérés (exercice~\ref{ex:mcp}).
+$\mathbb V[\varepsilon]=\epsvar I_T$, c'est-à-dire à la fois
+l'\emph{homoscédasticité} (éléments diagonaux tous égaux) et l'\emph{absence de
+corrélation} (éléments hors diagonale nuls). C'est ici la première partie qui
+est violée~: $\Omega$ est bien diagonale, mais ses éléments diagonaux diffèrent.
+La conclusion du théorème ne tient donc plus~: il existe un estimateur linéaire
+sans biais de variance plus petite, l'estimateur des MCG, qui prend ici la
+forme des moindres carrés pondérés (exercice~\ref{ex:mcp}).
 
-\question \textbf{Non}, $s^2(X'X)^{-1}$ n'estime rien de pertinent~: $s^2$
-converge vers une moyenne pondérée des $\sigma_t^2$, et le produit par
-$(X'X)^{-1}$ ne reconstitue pas $X'\Omega X$ encadré. Il n'y a aucune raison
-pour que le résultat soit proche de la vraie variance --- il peut la sur-estimer
-comme la sous-estimer. Par conséquent les tests de Student et de Fisher du
-chapitre~I sont invalides, et ils le restent \textbf{asymptotiquement}~: ce n'est
-pas un problème de petit échantillon que davantage d'observations résoudrait.
+\question \textbf{Que vaut $s^2(X'X)^{-1}$~?} Deux étapes.
+
+\emph{(a) Ce que $s^2$ estime.} Comme aux chapitres précédents,
+$SSE=\varepsilon'M\varepsilon$ avec $M=I_T-X(X'X)^{-1}X'$, et
+\[
+  \mathbb E[SSE] = \tracarg{M\Omega} = \sum_{t=1}^T M_{tt}\,\sigma_t^2 = \sum_{t=1}^T (1-h_{tt})\,\sigma_t^2
+\]
+(la trace d'un produit par une matrice diagonale ne retient que les éléments
+diagonaux de $M$, notés $M_{tt}=1-h_{tt}$~; voir l'exercice~\ref{ex:hc}). Les
+poids $1-h_{tt}$ sont positifs et ont pour somme $\tracarg{M}=T-K$~: $s^2=SSE/(T-K)$
+estime donc une \emph{moyenne pondérée} des $\sigma_t^2$, que l'on note
+$\bar\sigma^2$.
+
+\emph{(b) Ce que l'on obtient.} $s^2(X'X)^{-1}$ estime donc
+$\bar\sigma^2(X'X)^{-1}$. Sur l'exemple à un régresseur de la question~2, cela
+donne $\bar\sigma^2/\sum_tx_t^2$, alors que la vraie variance est
+$\sum_t\sigma_t^2x_t^2/(\sum_tx_t^2)^2$. Le rapport des deux vaut
+\[
+  \frac{\text{vraie variance}}{\text{variance imprimée}}
+  \simeq \frac{\sum_t\sigma_t^2x_t^2}{\bar\sigma^2\sum_tx_t^2}
+\]
+Il est supérieur à $1$ quand les grandes variances $\sigma_t^2$ tombent sur les
+grandes valeurs de $x_t^2$ (cas fréquent~: la dispersion croît avec la variable
+explicative), et inférieur à $1$ dans le cas contraire. Le logiciel peut donc
+sous-estimer comme sur-estimer la variance.
+
+\textbf{Conséquence pour les tests.} Les statistiques de Student et de Fisher du
+chapitre~I sont calculées avec la mauvaise variance~: elles n'ont pas la loi
+annoncée. Ce défaut persiste \textbf{asymptotiquement}~: multipliée par $T$, la
+variance imprimée converge vers $\bar\sigma^2Q^{-1}$, la vraie vers
+$Q^{-1}SQ^{-1}$, et ces deux limites diffèrent. Ce n'est pas un problème de
+petit échantillon que davantage d'observations résoudrait.
 
 \question \textbf{Le danger n'est pas dans l'estimateur, qui reste juste~: il
 est dans la formule d'écart-type imprimée à côté.} C'est la phrase à retenir du
@@ -5159,16 +5254,29 @@ chapitre. Elle explique aussi pourquoi la première réponse au problème
 (exercice~\ref{ex:hc}) consiste à ne rien changer à $\hat{\mathbf b}$ et à corriger
 uniquement son écart-type.
 
-\question Si $y_g$ est la moyenne de $n_g$ observations individuelles
-homoscédastiques de variance $\epsvar$ et non corrélées entre elles~:
+\question \textbf{Données groupées.}
+\begin{rappel}
+  $\mathbb V[aZ]=a^2\,\mathbb V[Z]$ pour une constante $a$~; la variance d'une
+  somme de variables non corrélées est la somme de leurs variances.
+\end{rappel}
+Si $y_g$ est la moyenne de $n_g$ observations individuelles, homoscédastiques de
+variance $\epsvar$ et non corrélées entre elles, l'erreur du groupe est la
+moyenne des erreurs individuelles~:
 \[
-  \mathbb V\left[\varepsilon_g\right] = \mathbb V\left[\frac{1}{n_g}\sum_{j=1}^{n_g}\varepsilon_{gj}\right] = \frac{\epsvar}{n_g}
+  \mathbb V\left[\varepsilon_g\right]
+  = \mathbb V\left[\frac{1}{n_g}\sum_{j=1}^{n_g}\varepsilon_{gj}\right]
+  = \frac{1}{n_g^2}\sum_{j=1}^{n_g}\mathbb V\left[\varepsilon_{gj}\right]
+  = \frac{1}{n_g^2}\,n_g\,\epsvar
+  = \frac{\epsvar}{n_g}
 \]
-Les erreurs restent non corrélées entre groupes, donc $\Omega$ est bien
-diagonale, mais ses éléments diffèrent dès que les groupes n'ont pas la même
-taille. C'est un cas où $\Omega$ est \emph{connue} à un facteur près, et où la
-pondération de l'exercice~\ref{ex:mcp} s'impose naturellement (chaque groupe est pondéré
-par $\sqrt{n_g}$).
+Deux groupes distincts ne partagent aucun individu~: les erreurs restent non
+corrélées entre groupes, et
+$\Omega=\mathrm{diag}\left(\epsvar/n_1,\dots,\epsvar/n_G\right)$ est diagonale.
+Ses éléments diffèrent dès que les groupes n'ont pas la même taille~: on est
+bien dans le cadre hétéroscédastique. C'est un cas où $\Omega$ est
+\emph{connue} à un facteur près, et où la pondération de
+l'exercice~\ref{ex:mcp} s'impose naturellement (multiplier chaque groupe par
+$\sqrt{n_g}$, voir l'exercice~\ref{ex:donnees-groupees}).
 
 \question Trois exemples classiques~: \emph{(i)} les équations de consommation
 ou d'épargne sur données individuelles, où la dispersion des comportements croît
@@ -5176,57 +5284,113 @@ avec le revenu --- les ménages aisés ont beaucoup plus de latitude~; \emph{(ii
 les modèles portant sur des entreprises de tailles très différentes, où la
 variabilité des résultats croît avec l'échelle d'activité~; \emph{(iii)} les
 données agrégées ou moyennées par zone géographique, comme dans la question
-précédente. On peut y ajouter les modèles à variable dépendante limitée, où la
-variance dépend mécaniquement de l'espérance.
+précédente. On peut y ajouter les modèles à variable dépendante binaire ou
+limitée, où la variance dépend mécaniquement de l'espérance
+(exercice~\ref{ex:mpl}).
 
 \nouvelexercice\label{ex:breusch-pagan}
 
-\question Le test est un test du multiplicateur de Lagrange, évalué
-\emph{sous} $\mathcal H_0:\alpha=0$. Au voisinage de ce point, seul compte le
-développement au premier ordre de $h$~: la dérivée $h'(\alpha_0)$ intervient
-comme un facteur d'échelle, qui se simplifie dans la statistique une fois
-celle-ci normalisée. La seule exigence est donc $h'(\alpha_0)\neq0$, c'est-à-dire
-que la variance réagisse effectivement à l'indice. Le test a ainsi la même forme
-que $\sigma_t^2$ soit linéaire, exponentielle ou quadratique en $z_t'\alpha$~:
-c'est ce qui fait sa robustesse et son élégance.
+\methode Le test de Breusch-Pagan est un test du \emph{multiplicateur de
+Lagrange}~: on n'estime le modèle que sous l'hypothèse nulle (ici les MCO
+ordinaires, sans modèle de variance), puis on regarde si les carrés des résidus
+varient avec $z_t$, à l'aide d'une \emph{régression auxiliaire}.
 
-\question On régresse la variable
-$\hat\varepsilon_t^{\,2}/\hat\sigma^2$ sur une constante et sur $z_t$, où
-$\hat\sigma^2 = \frac1T\sum_t\hat\varepsilon_t^{\,2}$ (noter la division par $T$
-et non par $T-K$). On retient la somme des carrés expliquée $SCE$ de cette
-régression auxiliaire.
+\begin{rappel}
+  \textbf{Statistique $TR^2$ d'une régression auxiliaire.} De nombreux tests
+  (Breusch-Pagan, White, \dots) ont la même structure~: on régresse une
+  variable construite à partir des résidus sur une constante et $p$ variables,
+  et l'on calcule $T$ fois le $R^2$ de cette régression. Sous l'hypothèse nulle
+  (ces $p$ variables n'expliquent rien), $TR^2$ suit asymptotiquement une loi
+  $\chi^2(p)$, où $p$ est le nombre de variables \emph{hors constante}. Un
+  $R^2$ trop grand pour être dû au hasard conduit à rejeter.
+\end{rappel}
 
-\question Sous normalité, $\varepsilon_t/\sigma_t\sim\normal{0}{1}$, donc
-$\left(\varepsilon_t/\sigma_t\right)^2\sim\chi^2(1)$. Or la variance d'une loi
-du khi-deux à un degré de liberté vaut $2\times1 = 2$~:
+\question \textbf{Pourquoi la forme de $h$ est sans importance.} Le test
+s'intéresse au voisinage de $\mathcal H_0:\alpha=0$. Un développement de $h$ au
+premier ordre autour de $\alpha_0$ donne~:
 \[
-  \mathbb V\left[\frac{\varepsilon_t^2}{\sigma_t^2}\right] = 2
+  \sigma_t^2 = h\left(\alpha_0+z_t'\alpha\right)
+  \simeq h(\alpha_0) + h'(\alpha_0)\,z_t'\alpha
 \]
-\textbf{D'où vient le facteur $2$}~: la variable expliquée de la régression
-auxiliaire a, sous $\mathcal H_0$, une variance \emph{connue} et égale à $2$. La
-statistique $LM$ est la somme des carrés expliquée divisée par cette variance,
-comme toute statistique de score. C'est parce que cette variance est connue --- et
-qu'elle vaut $2$ --- que la normalité est indispensable.
+Au voisinage de l'hypothèse nulle, quelle que soit $h$, la variance est donc
+approximativement une fonction \emph{linéaire} de $z_t$~: $h(\alpha_0)$ joue le
+rôle de la variance commune $\sigma^2$ et $h'(\alpha_0)$ celui d'un simple
+facteur d'échelle sur $\alpha$. Comme le test se contente de vérifier si
+$\varepsilon_t^2$ varie linéairement avec $z_t$, il a la même forme que
+$\sigma_t^2$ soit linéaire, exponentielle ou quadratique en $z_t'\alpha$~; et
+comme c'est un test LM, on n'a jamais à estimer le modèle sous l'alternative,
+donc jamais à choisir $h$. La seule exigence est $h'(\alpha_0)\neq0$~: la
+variance doit effectivement réagir à l'indice.
+
+\question \textbf{La régression auxiliaire (1979).} On calcule les résidus des
+MCO $\hat\varepsilon_t$, puis
+$\hat\sigma^2 = \frac1T\sum_t\hat\varepsilon_t^{\,2}$ (division par $T$, et non
+par $T-K$~: c'est l'estimateur du maximum de vraisemblance sous $\mathcal H_0$).
+On régresse ensuite
+\[
+  g_t = \frac{\hat\varepsilon_t^{\,2}}{\hat\sigma^2}
+  \quad\text{sur une constante et sur } z_t
+\]
+et l'on retient la somme des carrés expliquée $SCE=\sum_t(\hat g_t-\bar g)^2$.
+La division par $T$ dans $\hat\sigma^2$ assure que $\bar g = 1$~: sous
+$\mathcal H_0$, $g_t$ fluctue autour de $1$, et l'on cherche si ses fluctuations
+sont expliquées par $z_t$.
+
+\question \textbf{Le facteur $2$.}
+\begin{rappel}
+  \textbf{Moments de la loi normale.} Si $u\sim\normal{0}{1}$~:
+  $\mathbb E[u]=\mathbb E[u^3]=0$ (symétrie), $\mathbb E[u^2]=1$ et
+  $\mathbb E[u^4]=3$. Pour le moment d'ordre quatre, on intègre par parties en
+  utilisant $\varphi'(u)=-u\,\varphi(u)$ pour la densité $\varphi$~:
+  $\mathbb E[u^4]=\int u^3\cdot u\varphi(u)\,du = \left[-u^3\varphi(u)\right] + \int 3u^2\varphi(u)\,du = 3\,\mathbb E[u^2]=3$.
+\end{rappel}
+Sous normalité, $u_t=\varepsilon_t/\sigma_t\sim\normal{0}{1}$, donc~:
+\[
+  \mathbb V\left[\frac{\varepsilon_t^2}{\sigma_t^2}\right]
+  = \mathbb V\left[u_t^2\right]
+  = \mathbb E\left[u_t^4\right] - \left(\mathbb E\left[u_t^2\right]\right)^2
+  = 3 - 1 = 2
+\]
+(c'est aussi la variance d'une loi $\chi^2(1)$, qui vaut deux fois son nombre de
+degrés de liberté).
+
+\textbf{D'où vient le facteur $2$ dans $LM=SCE/2$.} Notons
+$SCT=\sum_t(g_t-\bar g)^2$ la somme des carrés totale de la régression
+auxiliaire, de sorte que $SCE = R^2\times SCT$. Alors~:
+\[
+  \frac{SCE}{2} = T R^2\times\frac{SCT/T}{2}
+\]
+Or $SCT/T$ est la variance empirique de $g_t$, qui converge sous $\mathcal H_0$
+vers $\mathbb V[\varepsilon_t^2/\sigma^2]=2$. Le second facteur tend donc vers
+$1$, et $SCE/2$ se comporte comme la statistique $TR^2$ du rappel. Diviser par
+$2$, c'est normaliser par la variance \emph{théorique} de la variable expliquée,
+connue grâce à la normalité --- d'où le rôle indispensable de cette hypothèse.
 
 \question Sous $\mathcal H_0$~:
 \[
   LM = \frac{SCE}{2}\ \dlimT\ \chi^2(p)
 \]
-où $p$ est le nombre de variables dans $z_t$ (hors constante). On rejette
-l'homoscédasticité si $LM$ dépasse le quantile d'ordre $1-\alpha$ de cette loi.
+où $p$ est le nombre de variables dans $z_t$ (hors constante), c'est-à-dire le
+nombre de restrictions $\alpha=0$. On rejette l'homoscédasticité au seuil
+$\alpha$ si $LM$ dépasse le quantile d'ordre $1-\alpha$ de la loi $\chi^2(p)$.
 
-\question Si les erreurs ne sont pas gaussiennes,
-$\mathbb V[\varepsilon_t^2/\sigma_t^2]\neq2$ en général (elle dépend du moment
-d'ordre quatre), et diviser par $2$ fausse la statistique~: le test n'a plus la
-taille annoncée, et il sur-rejette typiquement en présence de queues épaisses.
-\textbf{Version de Koenker.} On régresse directement $\hat\varepsilon_t^{\,2}$
-sur $(1,z_t)$ et l'on retient~:
+\question \textbf{Sans normalité.} En général
+$\mathbb V[u_t^2] = \mathbb E[u_t^4]-1$, qui dépend du moment d'ordre quatre.
+Avec des queues épaisses, $\mathbb E[u_t^4]>3$ et la vraie variance de
+$g_t$ dépasse $2$~: diviser par $2$ gonfle la statistique, et le test
+\emph{sur-rejette} (il conclut trop souvent à l'hétéroscédasticité).
+
+\textbf{Version de Koenker.} On remplace la valeur théorique $2$ par la variance
+empirique $SCT/T$, ce qui revient, d'après le calcul de la question~3, à
+retenir directement
 \[
   LM_K = T R^2 \ \dlimT\ \chi^2(p)
 \]
-Le $R^2$ normalise implicitement par la variance \emph{empirique} de
-$\hat\varepsilon_t^{\,2}$ au lieu de lui imposer la valeur théorique $2$~: c'est
-en ce sens que le test est «~studentisé~». Il ne requiert plus la normalité.
+Comme le $R^2$ ne change pas quand on multiplie la variable expliquée par une
+constante, on peut régresser indifféremment $\hat\varepsilon_t^{\,2}$ ou
+$\hat\varepsilon_t^{\,2}/\hat\sigma^2$ sur $(1,z_t)$. Le test est dit
+«~studentisé~» parce qu'il estime la variance de la variable expliquée au lieu
+de la supposer connue~: il ne requiert plus la normalité.
 
 \question Sous normalité, la version originale est \emph{plus puissante}~: elle
 exploite une information vraie (la variance vaut exactement $2$) au lieu de
@@ -5236,193 +5400,332 @@ rarement crédible sur données individuelles, c'est la version de Koenker qui e
 utilisée par défaut dans les logiciels.
 
 \question \textbf{Non.} Le test n'a de puissance que contre les alternatives où
-la variance dépend de $z_t$ à travers l'indice linéaire $z_t'\alpha$. Une
-hétéroscédasticité qui dépendrait d'une variable absente de $z_t$, ou qui
-dépendrait de $z_t$ de façon non monotone (par exemple en $z_t^2$ avec un
-minimum intérieur, de sorte que la corrélation entre $\varepsilon^2$ et $z$ soit
-nulle), passerait inaperçue. C'est précisément ce qui motive le test de White.
+$\varepsilon_t^2$ est \emph{corrélé} avec les variables de $z_t$. Deux contre-exemples~:
+\begin{itemize}
+\item la variance dépend d'une variable absente de $z_t$~;
+\item la variance dépend de $z_t$ de façon non monotone. Par exemple, si $z_t$
+  est symétrique autour de $0$ et $\sigma_t^2 = a+b\,z_t^2$, alors
+  $\mathrm{cov}(\sigma_t^2,z_t) = b\,\mathrm{cov}(z_t^2,z_t) = b\,\mathbb E[z_t^3]=0$~:
+  la régression de $\hat\varepsilon_t^{\,2}$ sur $z_t$ ne trouve rien, alors que
+  l'hétéroscédasticité est forte.
+\end{itemize}
+Il faudrait ajouter $z_t^2$ dans la régression auxiliaire~: c'est précisément
+ce que fait le test de White.
 
 \nouvelexercice\label{ex:white}
 
+\methode Même structure que Breusch-Pagan (régression auxiliaire, statistique
+$TR^2$), mais au lieu de choisir les variables $z_t$, on prend
+\emph{systématiquement} les régresseurs, leurs carrés et leurs produits
+croisés. Les questions~2 et~3 expliquent ce choix et comptent ces variables.
+
 \question On régresse le carré des résidus des MCO, $\hat\varepsilon_t^{\,2}$,
-sur une constante, sur les $J=K-1$ régresseurs du modèle initial, sur leurs
-carrés, et sur tous leurs produits croisés deux à deux.
+sur~:
+\begin{itemize}
+\item une constante~;
+\item les $J=K-1$ régresseurs du modèle initial (hors constante),
+  $x_{1,t},\dots,x_{J,t}$~;
+\item leurs carrés $x_{j,t}^2$~;
+\item tous leurs produits croisés deux à deux $x_{j,t}\,x_{k,t}$, $j<k$.
+\end{itemize}
 
-\question Supposons que la variance soit une fonction inconnue des explicatives,
-$\sigma_t^2 = f(\mathbf x_t)$. Un développement de Taylor d'ordre deux au
-voisinage de $\bar{\mathbf x}$ donne~:
+\question \textbf{Justification par Taylor.}
+\begin{rappel}
+  \textbf{Développement de Taylor d'ordre deux.} Pour une fonction régulière
+  $f$ de $J$ variables, au voisinage d'un point $\mathbf a$~:
+  \[
+    f(\mathbf x) \simeq f(\mathbf a)
+    + \sum_{j=1}^J\frac{\partial f}{\partial x_j}(\mathbf a)\,(x_j-a_j)
+    + \frac12\sum_{j=1}^J\sum_{k=1}^J\frac{\partial^2f}{\partial x_j\partial x_k}(\mathbf a)\,(x_j-a_j)(x_k-a_k)
+  \]
+  En notation matricielle, la somme double s'écrit
+  $\frac12(\mathbf x-\mathbf a)'\nabla^2f(\mathbf a)(\mathbf x-\mathbf a)$, où
+  $\nabla^2f$ est la matrice (symétrique) des dérivées secondes.
+\end{rappel}
+Supposons que la variance soit une fonction \emph{inconnue} des explicatives,
+$\sigma_t^2 = f(\mathbf x_t)$, et développons-la autour de la moyenne
+$\bar{\mathbf x}$. En développant les produits $(x_j-\bar x_j)(x_k-\bar x_k)$,
+on obtient une combinaison linéaire de~: une constante, les niveaux $x_{j,t}$,
+les carrés $x_{j,t}^2$ (termes $j=k$) et les produits croisés $x_{j,t}x_{k,t}$
+(termes $j\neq k$). \emph{Exemple avec $J=2$}~:
 \[
-  f(\mathbf x_t) \simeq f(\bar{\mathbf x})
-  + \nabla f(\bar{\mathbf x})'\left(\mathbf x_t-\bar{\mathbf x}\right)
-  + \tfrac12\left(\mathbf x_t-\bar{\mathbf x}\right)'\nabla^2 f(\bar{\mathbf x})\left(\mathbf x_t-\bar{\mathbf x}\right)
+  \sigma_t^2 \simeq c_0 + c_1x_{1,t} + c_2x_{2,t} + c_3x_{1,t}^2 + c_4x_{2,t}^2 + c_5\,x_{1,t}x_{2,t}
 \]
-En développant, on fait apparaître une constante, les niveaux $x_{k,t}$, les
-carrés $x_{k,t}^2$ et les produits croisés $x_{k,t}x_{l,t}$. La régression
-auxiliaire de White est donc l'approximation quadratique générique d'une
-fonction de variance \emph{quelconque}~: c'est ce qui lui donne sa généralité.
+où les coefficients $c_0,\dots,c_5$ dépendent de $f$ et de $\bar{\mathbf x}$,
+mais pas de $t$. Comme $\mathbb E[\varepsilon_t^2]=\sigma_t^2$, régresser
+$\hat\varepsilon_t^{\,2}$ sur ces variables revient à estimer cette
+approximation quadratique~: la régression auxiliaire de White est
+l'approximation générique d'une fonction de variance \emph{quelconque}, sans
+qu'on ait à la spécifier. C'est ce qui fait sa généralité.
 
-\question On compte $J$ niveaux, $J$ carrés et $\binom{J}{2} = J(J-1)/2$ produits
-croisés distincts, soit~:
+\question \textbf{Décompte.} Il y a $J$ niveaux, $J$ carrés, et autant de
+produits croisés que de paires $\{j,k\}$ avec $j<k$, soit
+$\binom{J}{2}=J(J-1)/2$. Au total~:
 \[
-  q = J + J + \frac{J(J-1)}{2} = J + \frac{J(J+1)}{2}
+  q = J + J + \frac{J(J-1)}{2} = J + \frac{2J + J^2-J}{2} = J + \frac{J(J+1)}{2}
 \]
+\emph{Vérification avec $J=2$}~: $q = 2+3 = 5$, ce sont bien les cinq variables
+$x_1,x_2,x_1^2,x_2^2,x_1x_2$ de l'exemple précédent.
 
-\question La statistique et sa loi asymptotique sous $\mathcal H_0$~:
+\question La statistique est $T$ fois le $R^2$ de la régression auxiliaire, et
+sous $\mathcal H_0$ (homoscédasticité)~:
 \[
   W = TR^2\ \dlimT\ \chi^2(q)
 \]
-où $R^2$ est celui de la régression auxiliaire.
+avec autant de degrés de liberté que de variables auxiliaires hors constante.
+On rejette si $W$ dépasse le quantile d'ordre $1-\alpha$ du $\chi^2(q)$.
 
-\question Avec $J=3$ régresseurs ($educ$, $exper$, $exper^2$), le décompte naïf
-donnerait $q = 3 + \frac{3\times4}{2} = 9$. Mais le carré de $exper$ est
-$exper^2$, qui figure \emph{déjà} parmi les niveaux~: la colonne
-«~$exper\times exper$~» de la régression auxiliaire est exactement colinéaire à
-la colonne «~$exper^2$~». Une colonne est donc redondante et doit être écartée~:
+\question Avec $J=3$ régresseurs ($educ$, $exper$, $exper^2$), la formule donne
+$q = 3 + \frac{3\times4}{2} = 9$. Écrivons les neuf variables~:
+\begin{itemize}
+\item niveaux~: $educ$, $exper$, $exper^2$~;
+\item carrés~: $educ^2$, $exper^2$, $exper^4$~;
+\item produits croisés~: $educ\times exper$, $educ\times exper^2$,
+  $exper\times exper^2=exper^3$.
+\end{itemize}
+La variable $exper^2$ apparaît \emph{deux fois}~: comme niveau (c'est un
+régresseur du modèle) et comme carré de $exper$. Les deux colonnes sont
+identiques, la régression auxiliaire ne peut pas les distinguer, et l'une doit
+être écartée~:
 \[
   q = 9 - 1 = 8
 \]
 \textbf{Leçon générale.} Dès que le modèle contient une transformation
 polynomiale d'un régresseur, ou une indicatrice (dont le carré est elle-même),
-la régression auxiliaire de White comporte des colinéarités et le degré de
-liberté effectif est inférieur à la formule. Il faut lire le rang effectif de la
-matrice auxiliaire, ce que font les logiciels --- et ne pas appliquer la formule
-mécaniquement.
+la régression auxiliaire de White comporte des colonnes redondantes et le
+nombre effectif de degrés de liberté est inférieur à la formule. Il faut compter
+les variables \emph{distinctes} --- ce que font les logiciels en calculant le
+rang de la matrice auxiliaire --- et ne pas appliquer la formule mécaniquement.
 
 \question Le test de White est \textbf{plus général}~: il ne suppose ni forme
 fonctionnelle particulière, ni normalité, ni le choix préalable de variables
 $z_t$. Le test de Breusch-Pagan est \textbf{plus puissant} lorsque la forme de
 l'hétéroscédasticité est effectivement celle qu'il postule, car il concentre sa
 puissance sur $p$ degrés de liberté au lieu de la disperser sur $q$, en général
-bien plus grand. C'est l'arbitrage habituel entre généralité et puissance.
+bien plus grand (avec $J=10$ régresseurs, $q=65$). C'est l'arbitrage habituel
+entre généralité et puissance.
 
 \question \textbf{Non, il faut être prudent.} La régression auxiliaire de White
 contient les niveaux, les carrés et les produits croisés des explicatives~: ce
 sont précisément les termes qu'on aurait ajoutés au modèle initial pour tester
-une \emph{erreur de forme fonctionnelle}. Si le vrai modèle est non linéaire et
-qu'on l'estime linéairement, la partie non modélisée se retrouve dans les
-résidus et sera captée par la régression auxiliaire, provoquant un rejet sans
-qu'il y ait la moindre hétéroscédasticité. Le test de White est donc, en
+une \emph{erreur de forme fonctionnelle}. Si le vrai modèle est, par exemple,
+$y_t=\beta_1+\beta_2x_t+\beta_3x_t^2+\varepsilon_t$ et qu'on l'estime sans le
+terme $x_t^2$, le résidu contient $\beta_3x_t^2$ (à une projection près), et son
+carré varie avec $x_t$~: la régression auxiliaire le détecte, et le test rejette
+sans qu'il y ait la moindre hétéroscédasticité. Le test de White est donc, en
 pratique, un test de mauvaise spécification au sens large. Avant de conclure à
 l'hétéroscédasticité, il est prudent de vérifier la forme fonctionnelle du
 modèle.
 
 \nouvelexercice\label{ex:goldfeld-quandt}
 
-\question On ordonne les observations selon $z$, croissant. On écarte les $c$
-observations centrales, puis on estime le modèle \emph{séparément} sur le
-premier sous-échantillon (faibles $z$) et sur le second (forts $z$), chacun de
-taille $m = (T-c)/2$. On compare les deux sommes des carrés des résidus.
+\methode Plutôt qu'une régression auxiliaire, on compare directement la
+dispersion des résidus dans deux sous-échantillons~: l'un où l'on s'attend à une
+petite variance, l'autre où l'on s'attend à une grande. Sous normalité, ce
+rapport a une loi \emph{exacte}.
 
-\question \textbf{Pourquoi écarter les observations centrales}~: elles sont
-celles pour lesquelles la variance est intermédiaire~; les inclure atténuerait le
-contraste entre les deux groupes et rapprocherait le rapport de $1$ sous
-$\mathcal H_1$. Les retirer accentue la différence et augmente la puissance.
-\textbf{Effet du choix de $c$}~: augmenter $c$ accroît le contraste mais réduit
-$m$, donc les degrés de liberté et la précision de chaque $SCR$. Il y a un
-optimum intermédiaire, d'où la recommandation $c\simeq T/4$.
+\question \textbf{Procédure.}
+\begin{enumerate}
+\item On \emph{ordonne} les observations selon les valeurs croissantes de $z$.
+\item On écarte les $c$ observations centrales, ce qui laisse deux
+  sous-échantillons de même taille $m=(T-c)/2$~: le premier (faibles valeurs de
+  $z$) et le second (fortes valeurs de $z$).
+\item On estime le modèle par les MCO \emph{séparément} sur chacun, et l'on
+  retient les sommes des carrés des résidus $SCR_1$ et $SCR_2$.
+\item On compare $SCR_2$ à $SCR_1$ par la statistique de la question~3.
+\end{enumerate}
 
-\question Sous $\mathcal H_0$ et sous normalité, chaque sous-échantillon relève
-du chapitre~I~: $SCR_i/\epsvar\sim\chi^2(m-K)$. Les deux sous-échantillons étant
-disjoints et les erreurs indépendantes, les deux formes quadratiques sont
-indépendantes. Le rapport de deux khi-deux indépendants divisés par leurs degrés
-de liberté suit une loi de Fisher, et $\epsvar$ se simplifie~:
+\question \textbf{Pourquoi écarter les observations centrales}~: ce sont celles
+dont la variance est intermédiaire~; les inclure atténuerait le contraste entre
+les deux groupes et rapprocherait le rapport de $1$ même sous l'alternative. Les
+retirer accentue la différence et augmente la puissance. \textbf{Effet du choix
+de $c$}~: augmenter $c$ accroît le contraste, mais réduit $m$, donc les degrés
+de liberté et la précision de chaque $SCR$. Il y a un optimum intermédiaire,
+d'où la recommandation $c\simeq T/4$.
+
+\question \textbf{La loi de Fisher.}
+\begin{rappel}
+  (i) Sous les conditions idéales du chapitre~I \emph{avec normalité}, une
+  régression sur $n$ observations et $K$ paramètres vérifie
+  $SCR/\epsvar\sim\chi^2(n-K)$ (exercice~\ref{ex:s2}).
+  (ii) Si $U\sim\chi^2(d_1)$ et $V\sim\chi^2(d_2)$ sont \emph{indépendantes},
+  alors $\dfrac{U/d_1}{V/d_2}\sim\mathcal F(d_1,d_2)$ (loi de Fisher).
+\end{rappel}
+Sous $\mathcal H_0$, toutes les erreurs ont la même variance $\epsvar$, et
+chaque sous-échantillon satisfait les conditions idéales~: d'après (i),
+$SCR_1/\epsvar\sim\chi^2(m-K)$ et $SCR_2/\epsvar\sim\chi^2(m-K)$. Ces deux
+variables sont indépendantes~: $SCR_1$ ne dépend que des erreurs du premier
+sous-échantillon, $SCR_2$ que de celles du second, et les deux ensembles
+d'erreurs sont disjoints et indépendants. D'après (ii)~:
 \[
-  F = \frac{SCR_2/(m-K)}{SCR_1/(m-K)} \sim \mathcal F(m-K,\,m-K)
+  F = \frac{\left(SCR_2/\epsvar\right)/(m-K)}{\left(SCR_1/\epsvar\right)/(m-K)}
+  = \frac{SCR_2/(m-K)}{SCR_1/(m-K)} \sim \mathcal F(m-K,\,m-K)
 \]
+La variance inconnue $\epsvar$ se simplifie entre numérateur et dénominateur~:
+la statistique est calculable.
 
-\question C'est une loi \textbf{exacte}, valable à toute taille d'échantillon --- 
+\question C'est une loi \textbf{exacte}, valable à toute taille d'échantillon ---
 c'est le seul des trois tests dans ce cas, les deux autres n'ayant qu'une
 justification asymptotique. En contrepartie, la \textbf{normalité des erreurs
-est indispensable}~: sans elle, $SCR_i/\epsvar$ ne suit plus une loi du khi-deux.
+est indispensable}~: c'est elle qui donne la loi du $\chi^2$ en (i). Sans elle,
+la loi de $F$ est inconnue à distance finie.
 
 \question Le test est \textbf{unilatéral} parce que l'hypothèse alternative est
-orientée~: on postule que la variance \emph{croît} avec $z$, donc que
-$SCR_2>SCR_1$. On ordonne les sous-échantillons de sorte que le second
-corresponde aux fortes valeurs de $z$, et l'on rejette pour les grandes valeurs
-de $F$. Si l'on soupçonnait une variance décroissante, il suffirait d'inverser
-l'ordre (ou de placer au numérateur la plus grande des deux sommes, en doublant
-le seuil).
+orientée~: on postule que la variance \emph{croît} avec $z$, donc que $SCR_2$
+tend à dépasser $SCR_1$. On place au numérateur le sous-échantillon des fortes
+valeurs de $z$, et l'on rejette pour les \emph{grandes} valeurs de $F$
+(au-delà du quantile d'ordre $1-\alpha$ de $\mathcal F(m-K,m-K)$). Si l'on
+soupçonnait une variance décroissante, il suffirait d'inverser l'ordre. Si l'on
+ignore le sens, on fait un test bilatéral~: rejet si $F$ dépasse le quantile
+d'ordre $1-\alpha/2$ ou est inférieur à celui d'ordre $\alpha/2$.
 
 \question La \textbf{limite principale} est la double exigence de monotonie et
 d'unidimensionnalité~: il faut savoir à l'avance selon quelle variable ordonner,
 et postuler que la variance en est une fonction monotone. Le test est aveugle à
-toute hétéroscédasticité dépendant de plusieurs variables, ou non monotone. Il
-exige de surcroît la normalité et sacrifie $c$ observations. Les tests de
-Breusch-Pagan et de White n'ont aucune de ces contraintes.
+toute hétéroscédasticité dépendant de plusieurs variables, ou non monotone (par
+exemple une variance forte aux deux extrémités de $z$~: les deux $SCR$ sont
+alors comparables). Il exige de surcroît la normalité et sacrifie $c$
+observations. Les tests de Breusch-Pagan (version de Koenker) et de White n'ont
+aucune de ces contraintes.
 
-\question
+\question Tableau comparatif ($p$~: nombre de variables dans $z_t$~; $J$~:
+nombre de régresseurs hors constante~; $m$~: taille de chaque sous-échantillon).
 \begin{center}
-\begin{tabular}{p{2.4cm}p{3.3cm}p{1.9cm}p{2.0cm}p{2.1cm}}
+\small
+\begin{tabular}{p{2.2cm}p{2.9cm}p{1.9cm}p{1.6cm}p{2.4cm}}
 \hline
- & \textbf{Hétéroscéd. testée} & \textbf{Normalité} & \textbf{Loi sous $\mathcal H_0$} & \textbf{Degrés de liberté}\\
+\raggedright  & \raggedright \textbf{Hétéroscéd. testée} & \raggedright \textbf{Normalité} & \raggedright \textbf{Loi sous $\mathcal H_0$} & \raggedright \textbf{Degrés de liberté}\tabularnewline
 \hline
-Breusch-Pagan (original) & $\sigma_t^2=h(\alpha_0+z_t'\alpha)$, forme d'indice & requise & $\chi^2$ asympt. & $p$\\[1mm]
-Koenker & idem & non requise & $\chi^2$ asympt. & $p$\\[1mm]
-White & quelconque (approx. quadratique) & non requise & $\chi^2$ asympt. & $q=J+\frac{J(J+1)}{2}$, moins les colinéarités\\[1mm]
-Goldfeld-Quandt & monotone en une variable $z$ & requise & $\mathcal F$ exacte & $(m-K,\,m-K)$\\
+\raggedright Breusch-Pagan (1979) & \raggedright $\sigma_t^2=h(\alpha_0+z_t'\alpha)$, forme d'indice & \raggedright requise & \raggedright $\chi^2$ asympt. & \raggedright $p$\tabularnewline[1mm]
+\raggedright Koenker & \raggedright idem & \raggedright non requise & \raggedright $\chi^2$ asympt. & \raggedright $p$\tabularnewline[1mm]
+\raggedright White & \raggedright quelconque (approx. quadratique) & \raggedright non requise & \raggedright $\chi^2$ asympt. & \raggedright $q=J+J(J+1)/2$, moins les redondances\tabularnewline[1mm]
+\raggedright Goldfeld-Quandt & \raggedright monotone en une variable $z$ & \raggedright requise & \raggedright $\mathcal F$ exacte & \raggedright $(m-K,\,m-K)$\tabularnewline
 \hline
 \end{tabular}
 \end{center}
 
 \nouvelexercice\label{ex:hc}
 
-\question On pourrait croire qu'il faut estimer les $T$ variances
+\methode On garde l'estimateur des MCO et l'on ne touche qu'à l'estimation de
+sa variance. Le point de départ est la variance sandwich de
+l'exercice~\ref{ex:cout-hetero}, écrite en sommes~; on y remplace ce qui est
+inconnu par ce qui est observé.
+
+\question Partons de la variance écrite en sommes (exercice~\ref{ex:cout-hetero},
+question~2), en faisant apparaître des moyennes~:
+\[
+  \mathbb V\left[\hat{\mathbf b}\right]
+  = \frac1T\left(\frac{X'X}{T}\right)^{-1} S_T \left(\frac{X'X}{T}\right)^{-1},
+  \qquad
+  S_T = \frac{1}{T}\sum_{t=1}^T \sigma_t^2\,\mathbf x_t\mathbf x_t'
+\]
+On pourrait croire qu'il faut estimer les $T$ variances
 $\sigma_1^2,\dots,\sigma_T^2$ à partir de $T$ observations~: le nombre de
 paramètres croîtrait aussi vite que l'échantillon et aucune convergence ne
-serait possible. \textbf{Mais ce n'est pas ce dont on a besoin.} La variance de
-$\hat{\mathbf b}$ ne fait intervenir les $\sigma_t^2$ qu'à travers la matrice
-$K\times K$~:
-\[
-  S = \frac{1}{T}\sum_{t=1}^T \sigma_t^2\,\mathbf x_t\mathbf x_t'
-\]
-qui ne contient que $K(K+1)/2$ paramètres distincts, indépendamment de $T$.
-C'est une moyenne, et une moyenne s'estime bien. Toute l'astuce de White est là.
+serait possible (on ne dispose que d'une observation par variance).
+\textbf{Mais ce n'est pas ce dont on a besoin.} Les $\sigma_t^2$ n'interviennent
+qu'à travers la matrice $S_T$, de taille $K\times K$ quel que soit $T$, donc
+avec $K(K+1)/2$ éléments distincts (elle est symétrique). Et $S_T$ est une
+\emph{moyenne}~: or une moyenne s'estime bien, même si chacun de ses termes est
+mal estimé. Toute l'astuce de White est là.
 
-\question On remplace chaque $\sigma_t^2$ inconnue par le carré du résidu
-observé~:
+\question \textbf{L'estimateur HC0.} Comme
+$\mathbb E[\varepsilon_t^2]=\sigma_t^2$, le carré de l'erreur est un estimateur
+(très bruité, mais sans biais) de $\sigma_t^2$~; l'erreur étant inobservable, on
+la remplace par le résidu. On remplace donc chaque $\sigma_t^2$ par
+$\hat\varepsilon_t^{\,2}$~:
 \[
   \widehat{\mathbb V}_{HC0}
   = \left(\sum_t \mathbf x_t\mathbf x_t'\right)^{-1}
     \left(\sum_t \hat\varepsilon_t^{\,2}\,\mathbf x_t\mathbf x_t'\right)
     \left(\sum_t \mathbf x_t\mathbf x_t'\right)^{-1}
 \]
-Pris isolément, $\hat\varepsilon_t^{\,2}$ est un très mauvais estimateur de
-$\sigma_t^2$ (un seul point pour une variance !), mais c'est sans importance~:
-seule la \emph{moyenne} pondérée doit converger.
+soit, en écriture matricielle (passage somme $\leftrightarrow$ matrice avec
+les poids $w_t=\hat\varepsilon_t^{\,2}$)~:
+\[
+  \widehat{\mathbb V}_{HC0} = (X'X)^{-1}X'\hat\Omega X(X'X)^{-1},
+  \qquad
+  \hat\Omega=\mathrm{diag}\left(\hat\varepsilon_1^{\,2},\dots,\hat\varepsilon_T^{\,2}\right)
+\] Pris isolément, $\hat\varepsilon_t^{\,2}$ est un
+très mauvais estimateur de $\sigma_t^2$ (un seul point pour une variance~!), et
+$\hat\Omega$ n'est pas un estimateur convergent de $\Omega$~; mais c'est sans
+importance~: seule la \emph{moyenne} pondérée
+$\frac1T\sum_t\hat\varepsilon_t^{\,2}\mathbf x_t\mathbf x_t'$ doit converger
+vers $S$, ce qu'assure une loi des grands nombres.
 
 \question Le résultat du cours est~: si $X'X/T\plimT Q$ définie positive et
-$\frac1T\sum_t\sigma_t^2\mathbf x_t\mathbf x_t'\plimT S$, alors~:
+$S_T\to S$, alors~:
 \[
-  T\,\widehat{\mathbb V}_{HC0} \plimT Q^{-1}SQ^{-1}
+  T\,\widehat{\mathbb V}_{HC0}
+  = \left(\frac{X'X}{T}\right)^{-1}\left(\frac1T\sum_t\hat\varepsilon_t^{\,2}\mathbf x_t\mathbf x_t'\right)\left(\frac{X'X}{T}\right)^{-1}
+  \plimT Q^{-1}SQ^{-1}
 \]
-\textbf{Attention}~: l'énoncé porte sur $T\widehat{\mathbb V}_{HC0}$, et non sur
+(on a multiplié par $T$ en répartissant ce facteur comme dans la question~1).
+
+\attention L'énoncé porte sur $T\widehat{\mathbb V}_{HC0}$, et non sur
 $\widehat{\mathbb V}_{HC0}$. Il ne peut pas en être autrement~:
 $\widehat{\mathbb V}_{HC0}$ et $\mathbb V[\hat{\mathbf b}]$ tendent toutes deux
-vers la matrice nulle quand $T\rightarrow\infty$, et dire de l'une qu'elle
-converge vers l'autre serait vide de sens. La normalisation par $T$ est ce qui
+vers la matrice nulle quand $T\rightarrow\infty$ (à cause du facteur $1/T$), et
+dire de l'une qu'elle converge vers l'autre serait vide de sens~: n'importe
+quelle matrice tendant vers zéro le ferait. La normalisation par $T$ est ce qui
 donne un contenu à l'énoncé --- c'est la même précaution que pour
-$\sqrt T(\hat{\mathbf b}-\beta)$.
+$\sqrt T(\hat{\mathbf b}-\beta)$, dont on étudie la loi limite plutôt que celle
+de $\hat{\mathbf b}-\beta$, dégénérée.
 
-\question Pour la trace~:
+\question \textbf{Matrice chapeau et leviers.}
+\begin{rappel}
+  La \emph{matrice chapeau} $H=X(X'X)^{-1}X'$ (elle «~met un chapeau~» sur
+  $\mathbf y$~: $\hat{\mathbf y}=H\mathbf y$) est symétrique et idempotente
+  ($HH=H$), de même que $M=I_T-H$, qui donne les résidus
+  ($\hat\varepsilon=M\mathbf y=M\varepsilon$). Son élément diagonal
+  $h_{tt}=\mathbf x_t'(X'X)^{-1}\mathbf x_t$ est le \emph{levier} de
+  l'observation $t$. Pour la trace, on rappelle
+  $\tracarg{AB}=\tracarg{BA}$.
+\end{rappel}
+\emph{Somme des leviers.} La somme des éléments diagonaux est la trace~:
 \[
   \sum_t h_{tt} = \trace(H) = \tracarg{X(X'X)^{-1}X'} = \tracarg{(X'X)^{-1}X'X} = \trace(I_K) = K
 \]
-Le levier moyen vaut donc $K/T$. Par ailleurs $\hat\varepsilon = M\varepsilon$
-avec $M = I-H$, donc sous homoscédasticité~:
+(on a permuté $X$, de taille $T\times K$, et $(X'X)^{-1}X'$, de taille
+$K\times T$~: la trace d'une matrice $T\times T$ devient celle d'une matrice
+$K\times K$). Le levier moyen vaut donc $K/T$. Au passage, les leviers sont
+compris entre $0$ et $1$~: en écrivant l'élément $(t,t)$ de $H=HH=H'H$,
+$h_{tt}=\sum_s h_{st}^2\geq h_{tt}^2$, d'où $h_{tt}\leq1$, et $h_{tt}\geq0$
+comme somme de carrés.
+
+\emph{Espérance des résidus au carré sous homoscédasticité.} Avec
+$\mathbb V[\varepsilon]=\epsvar I_T$ et $\hat\varepsilon=M\varepsilon$~:
 \[
-  \mathbb E\left[\hat\varepsilon_t^{\,2}\right] = \epsvar\,M_{tt} = \epsvar\left(1-h_{tt}\right)
+  \mathbb V\left[\hat\varepsilon\right] = M\,\epsvar I_T\,M' = \epsvar MM = \epsvar M
+\]
+(symétrie puis idempotence de $M$). L'élément diagonal $t$ de cette matrice est
+$\mathbb E[\hat\varepsilon_t^{\,2}]$ (les résidus sont d'espérance nulle), et
+celui de $M=I_T-H$ vaut $1-h_{tt}$~:
+\[
+  \mathbb E\left[\hat\varepsilon_t^{\,2}\right] = \epsvar\left(1-h_{tt}\right)
 \]
 
-\question Comme $0\leq h_{tt}\leq1$, on a
-$\mathbb E[\hat\varepsilon_t^{\,2}]\leq\epsvar$~: les résidus estimés sont
+\question \textbf{Biais de HC0.} Comme $0\leq h_{tt}\leq1$,
+$\mathbb E[\hat\varepsilon_t^{\,2}]\leq\epsvar$~: les résidus sont
 \emph{systématiquement trop petits}, parce que les MCO ajustent la droite en
-partie sur le bruit. HC0, qui les utilise tels quels, \textbf{sous-estime} donc
-la variance. Le biais est d'autant plus marqué que le levier $h_{tt}$ est élevé,
-c'est-à-dire pour les observations atypiques --- précisément celles qui pèsent le
-plus dans la somme. En petit échantillon, les tests fondés sur HC0 rejettent
-donc trop souvent.
+partie sur le bruit (ils «~absorbent~» une partie de l'erreur). Par
+conséquent, sous homoscédasticité,
+\[
+  \mathbb E\left[\sum_t\hat\varepsilon_t^{\,2}\,\mathbf x_t\mathbf x_t'\right]
+  = \epsvar\sum_t\left(1-h_{tt}\right)\mathbf x_t\mathbf x_t'
+  \preceq \epsvar\sum_t\mathbf x_t\mathbf x_t'
+\]
+et $\mathbb E[\widehat{\mathbb V}_{HC0}]$ est plus petite que la vraie variance
+$\epsvar(X'X)^{-1}$~: HC0 \textbf{sous-estime} la variance à distance finie. Le
+biais est d'autant plus marqué que le levier $h_{tt}$ est élevé, c'est-à-dire
+pour les observations atypiques en $\mathbf x$ --- précisément celles qui pèsent
+le plus dans la somme. En petit échantillon, les tests fondés sur HC0 rejettent
+donc trop souvent. (Le calcul est fait sous homoscédasticité pour pouvoir
+conclure simplement, mais la conclusion qualitative vaut aussi en présence
+d'hétéroscédasticité.)
 
-\question En corrigeant chaque terme~:
+\question \textbf{Les corrections.} On remplace $\hat\varepsilon_t^{\,2}$ dans
+la garniture par~:
 \[
   HC1:\ \frac{T}{T-K}\,\hat\varepsilon_t^{\,2}
   \qquad
@@ -5430,46 +5733,94 @@ donc trop souvent.
   \qquad
   HC3:\ \frac{\hat\varepsilon_t^{\,2}}{\left(1-h_{tt}\right)^2}
 \]
-HC1 applique la même correction de degrés de liberté à toutes les observations.
-HC2 corrige exactement le biais calculé à la question (4), observation par
-observation. HC3 (approximation du \emph{jackknife}) sur-corrige délibérément~:
-comme $(1-h_{tt})^2 < 1-h_{tt}$, c'est la correction la plus forte des trois.
+\begin{itemize}
+\item \textbf{HC2} corrige \emph{exactement} le biais de la question~4,
+  observation par observation~: sous homoscédasticité,
+  $\mathbb E[\hat\varepsilon_t^{\,2}/(1-h_{tt})] = \epsvar$.
+\item \textbf{HC1} applique à toutes les observations la même correction, celle
+  qui vaudrait si tous les leviers étaient égaux à leur moyenne $K/T$~: en
+  effet $1/(1-K/T)=T/(T-K)$. C'est la correction de degrés de liberté qui fait
+  passer de $SSE/T$ à $s^2=SSE/(T-K)$.
+\item \textbf{HC3} (approximation du \emph{jackknife}, voir
+  l'exercice~\ref{ex:leave-one-out}) sur-corrige délibérément~: comme
+  $0<1-h_{tt}<1$, on a $(1-h_{tt})^2<1-h_{tt}$, et diviser par un nombre plus
+  petit donne un terme plus grand. C'est la correction la plus forte des trois.
+\end{itemize}
 
-\question La règle du cours est~: retenir HC3 si $T<250$, ou si
-$\max_t h_{tt}$ est nettement supérieur à $2K/T$ (présence de points à fort
-levier). Dans le doute, HC3 est le choix par défaut prudent~: sur grand
-échantillon les quatre variantes coïncident, de sorte qu'on ne perd rien à la
-retenir systématiquement. \textbf{Simulation.} Pour $T=30$ et une
-hétéroscédasticité marquée, un test au seuil nominal de $5\,\%$ rejette de
-l'ordre de $10$ à $12\,\%$ du temps avec HC0, $8$ à $9\,\%$ avec HC1, et revient
-au voisinage de $5$ à $6\,\%$ avec HC3. Les écarts-types usuels, eux, peuvent
-donner des taux de rejet bien plus élevés encore.
+\question \textbf{Règle pratique.} Toutes les variantes sont convergentes~: le
+choix ne concerne que le petit échantillon, et il porte sur la \emph{taille}
+des tests. Le cours retient~: HC3 si l'échantillon est petit ($T<250$, d'après
+Long et Ervin) ou si quelques observations ont un levier élevé
+($\max_t h_{tt}$ nettement supérieur à $2K/T$, deux fois le levier moyen)~; HC1
+sinon~; et \textbf{jamais HC0 seul} quand quelques observations dominent le
+plan d'expérience. Sur grand échantillon équilibré, les quatre variantes
+coïncident presque, de sorte que HC3 ne coûte rien.
+
+\textbf{Simulation.} On fixe un plan d'expérience à $T=30$ (avec quelques
+points à fort levier), une forme d'hétéroscédasticité, et l'on répète un grand
+nombre de fois~: tirer les erreurs, estimer par les MCO, calculer la statistique
+de Student de $\mathcal H_0:\beta_k=\beta_k^{0}$ (vraie valeur) avec chaque
+variante, et compter la proportion de rejets au seuil nominal de $5\,\%$. Les
+scripts \texttt{routines/chapitre-4/taille-tests-student.py} et
+\texttt{hc-petit-echantillon.py} mettent en œuvre ce type d'expérience. Pour
+une hétéroscédasticité marquée, on obtient des taux de rejet de l'ordre de $10$
+à $12\,\%$ avec HC0, $8$ à $9\,\%$ avec HC1, et au voisinage de $5$ à $6\,\%$
+avec HC3. Les écarts-types usuels, eux, peuvent donner des taux de rejet bien
+plus élevés encore. On retrouve l'ordre de la question~6~: plus la correction
+est forte, plus la taille effective se rapproche de la taille nominale.
 
 \nouvelexercice\label{ex:mcp}
 
-\question Si $\Omega = \mathrm{diag}(\sigma_1^2,\dots,\sigma_T^2)$, alors
-$\Omega^{-1} = \mathrm{diag}(1/\sigma_1^2,\dots,1/\sigma_T^2)$ et les produits
-matriciels se lisent comme des sommes pondérées~:
+\methode On applique la formule des MCG de l'exercice~\ref{ex:mcg} dans le cas
+particulier où $\Omega$ est diagonale, et l'on passe de l'écriture matricielle à
+l'écriture en sommes. Rappelons que la convention de ce chapitre est
+$\mathbb V[\varepsilon]=\Omega$~: l'estimateur des MCG s'écrit toujours
+$\left(X'\Omega^{-1}X\right)^{-1}X'\Omega^{-1}\mathbf y$ (un facteur d'échelle
+devant $\Omega$ se simplifierait, voir la question~6).
+
+\question \textbf{Écriture en sommes.} L'inverse d'une matrice diagonale est la
+matrice diagonale des inverses~:
+$\Omega^{-1} = \mathrm{diag}(1/\sigma_1^2,\dots,1/\sigma_T^2)$.
+\begin{rappel}
+  Si $W$ est diagonale de terme général $w_t$, la matrice $WX$ s'obtient en
+  multipliant la ligne $t$ de $X$ par $w_t$, et
+  $X'WX=\sum_tw_t\,\mathbf x_t\mathbf x_t'$, $X'W\mathbf y=\sum_tw_t\,\mathbf x_ty_t$.
+\end{rappel}
+Avec $w_t=1/\sigma_t^2$~:
 \[
   X'\Omega^{-1}X = \sum_{t=1}^T\frac{\mathbf x_t\mathbf x_t'}{\sigma_t^2},
   \qquad
   X'\Omega^{-1}\mathbf y = \sum_{t=1}^T\frac{\mathbf x_ty_t}{\sigma_t^2}
 \]
 d'où l'expression annoncée. Chaque observation entre dans les sommes affectée du
-poids $1/\sigma_t^2$~: d'où le nom de \emph{moindres carrés pondérés}. De façon
-équivalente, l'estimateur minimise $\sum_t (y_t-\mathbf x_t'\mathbf b)^2/\sigma_t^2$,
-somme des carrés des résidus pondérée.
-
-\question Il suffit de diviser chaque observation par son écart-type~:
+poids $1/\sigma_t^2$~: d'où le nom de \emph{moindres carrés pondérés}. On le voit
+aussi sur le critère minimisé par les MCG~: la forme quadratique se développe en
 \[
-  \tilde y_t = \frac{y_t}{\sigma_t},
-  \qquad
-  \tilde{\mathbf x}_t = \frac{\mathbf x_t}{\sigma_t}
+  (\mathbf y-X\mathbf b)'\Omega^{-1}(\mathbf y-X\mathbf b)
+  = \sum_{t=1}^T\frac{\left(y_t-\mathbf x_t'\mathbf b\right)^2}{\sigma_t^2}
 \]
-ce qui correspond à $\Lambda = \Omega^{-1/2} = \mathrm{diag}(1/\sigma_t)$. Les
-erreurs transformées $\varepsilon_t/\sigma_t$ ont alors une variance unitaire
-pour tout $t$~: le modèle transformé est homoscédastique, et les MCO qu'on y
-applique satisfont les conditions idéales.
+une somme des carrés des résidus, pondérée par l'inverse des variances.
+
+\question \textbf{La transformation.} Il suffit de diviser chaque observation par
+son écart-type~:
+\[
+  \frac{y_t}{\sigma_t} = \frac{\mathbf x_t'}{\sigma_t}\,\beta + \frac{\varepsilon_t}{\sigma_t}
+\]
+ce qui correspond à $\Lambda = \mathrm{diag}(1/\sigma_1,\dots,1/\sigma_T)$~; on
+vérifie bien $\Lambda'\Lambda = \mathrm{diag}(1/\sigma_t^2)=\Omega^{-1}$. Les
+erreurs transformées sont homoscédastiques~:
+\[
+  \mathbb V\left[\frac{\varepsilon_t}{\sigma_t}\right] = \frac{1}{\sigma_t^2}\,\mathbb V[\varepsilon_t] = \frac{\sigma_t^2}{\sigma_t^2} = 1
+  \quad\text{pour tout } t
+\]
+et elles restent non corrélées~: le modèle transformé satisfait les conditions
+idéales, et les MCO qu'on y applique sont BLUE. Les MCO sur les données
+transformées $(y_t/\sigma_t,\ \mathbf x_t/\sigma_t)$ redonnent bien la formule
+de la question~1, puisque $(\mathbf x_t/\sigma_t)(\mathbf x_t/\sigma_t)' = \mathbf x_t\mathbf x_t'/\sigma_t^2$.
+
+\attention La constante du modèle devient la variable $1/\sigma_t$ dans le
+modèle transformé~: le modèle transformé n'a en général plus de constante, et
+son $R^2$ ne s'interprète pas comme d'habitude.
 
 \question Les observations de \emph{faible} variance reçoivent le poids le plus
 élevé. C'est parfaitement intuitif~: une observation dont on sait qu'elle est
@@ -5478,180 +5829,307 @@ observation très dispersée, et doit peser davantage. Les MCO, en donnant le m�
 poids à toutes, gaspillent cette information --- d'où leur perte d'efficacité.
 
 \question Parce que la fonction exponentielle est strictement positive~:
-$\sigma_t^2 = \sigma^2\exp(z_t'\gamma)>0$ quels que soient $\gamma$ et $z_t$. Une
-spécification linéaire $\sigma_t^2 = \sigma^2 + z_t'\gamma$ ne le garantirait pas
-et pourrait produire des variances estimées négatives, donc des poids négatifs
-et un estimateur dépourvu de sens. La forme multiplicative rend en outre
-l'estimation linéaire après passage au logarithme.
+$\sigma_t^2 = \sigma^2\exp(z_t'\gamma)>0$ quels que soient $\gamma$ et $z_t$
+(avec $\sigma^2>0$). Une spécification linéaire $\sigma_t^2 = \sigma^2 + z_t'\gamma$
+ne le garantirait pas et pourrait produire des variances estimées négatives,
+donc des poids négatifs et un estimateur dépourvu de sens. La forme
+multiplicative a un second avantage~: en passant au logarithme,
+$\log\sigma_t^2 = \log\sigma^2 + z_t'\gamma$ est \emph{linéaire} en
+$(\log\sigma^2,\gamma)$, ce qui permet d'estimer $\gamma$ par une simple
+régression (question suivante).
 
-\question \textbf{Procédure en quatre étapes.} \emph{(i)} Estimer le modèle par
-les MCO et récupérer les résidus $\hat\varepsilon_t$. \emph{(ii)} Régresser
-$\log\hat\varepsilon_t^{\,2}$ sur une constante et $z_t$~: la pente estime
-$\gamma$. \emph{(iii)} Former les variances ajustées
-$\hat\sigma_t^2 = \exp(\hat c + z_t'\hat\gamma)$. \emph{(iv)} Estimer le modèle
-par moindres carrés pondérés avec les poids $1/\hat\sigma_t^2$.
+\question \textbf{Procédure en quatre étapes.}
+\begin{enumerate}
+\item Estimer le modèle par les MCO (convergents, question~1 de
+  l'exercice~\ref{ex:cout-hetero}) et calculer les résidus $\hat\varepsilon_t$.
+\item Régresser $\log\hat\varepsilon_t^{\,2}$ sur une constante et $z_t$, et
+  noter $\hat c$ et $\hat\gamma$ les coefficients estimés. Cette régression est
+  justifiée par
+  $\log\varepsilon_t^2 = \log\sigma_t^2 + \log\left(\varepsilon_t^2/\sigma_t^2\right)
+  = \log\sigma^2 + z_t'\gamma + \log\left(\varepsilon_t^2/\sigma_t^2\right)$.
+\item Former les variances ajustées $\hat\sigma_t^2 = \exp(\hat c + z_t'\hat\gamma)$.
+\item Estimer le modèle par moindres carrés pondérés avec les poids
+  $1/\hat\sigma_t^2$ (c'est-à-dire par les MCO sur les données divisées par
+  $\hat\sigma_t$)~: c'est $\hat{\mathbf b}_{\textsc{mcqg}}$.
+\end{enumerate}
 
-\question La constante $-1{,}2704$ (qui n'est autre que
-$\mathbb E[\log\chi^2(1)]$) est \emph{la même pour toutes les observations}~:
-elle ne modifie donc que la \textbf{constante} de la régression auxiliaire, et
-laisse les pentes $\gamma$ inchangées. Quant à $\breve{\mathbf b}$, il n'est pas
-affecté non plus~: multiplier tous les poids par une même constante positive
-$\lambda$ multiplie $X'\Omega^{-1}X$ et $X'\Omega^{-1}\mathbf y$ par $\lambda$,
-facteur qui se simplifie dans le produit
-$\left(X'\Omega^{-1}X\right)^{-1}X'\Omega^{-1}\mathbf y$. \textbf{Seuls les
-poids relatifs comptent}, jamais leur échelle --- ce qui est heureux, puisque
-$\sigma^2$ lui-même est inconnu.
+\question \textbf{Le terme $-1{,}2704$.}
+\begin{rappel}
+  Si $u\sim\normal{0}{1}$, $u^2\sim\chi^2(1)$ et
+  $\mathbb E[\log u^2]=\psi(1/2)+\log2\simeq-1{,}2704$ (où $\psi$ est la
+  dérivée du logarithme de la fonction Gamma)~; on admettra cette valeur. Le
+  point important est que c'est une \emph{constante}, la même pour tout $t$.
+\end{rappel}
+Sous normalité, $u_t=\varepsilon_t/\sigma_t\sim\normal{0}{1}$, donc
+$\mathbb E[\log(\varepsilon_t^2/\sigma_t^2)]=-1{,}2704$ pour tout $t$. Le terme
+d'erreur de la régression de l'étape~2,
+$v_t=\log(\varepsilon_t^2/\sigma_t^2)$, n'est donc pas centré~; on le centre en
+déplaçant sa moyenne dans la constante~:
+\[
+  \log\varepsilon_t^2
+  = \underbrace{\left(\log\sigma^2-1{,}2704\right)}_{\text{constante}}
+  + z_t'\gamma
+  + \underbrace{\left(v_t+1{,}2704\right)}_{\text{erreur centrée}}
+\]
+\emph{Pentes.} Seule la constante de la régression auxiliaire est affectée~: les
+pentes $\hat\gamma$ estiment bien $\gamma$.
+
+\emph{Estimateur des MCQG.} Les variances ajustées s'écrivent
+$\hat\sigma_t^2 = e^{\hat c}\exp(z_t'\hat\gamma)$~: une erreur sur la constante
+$\hat c$ multiplie \emph{tous} les poids par le même facteur $\lambda>0$. Or ce
+facteur se simplifie~:
+\[
+  \left(\lambda X'WX\right)^{-1}\lambda X'W\mathbf y
+  = \frac1\lambda\left(X'WX\right)^{-1}\lambda X'W\mathbf y
+  = \left(X'WX\right)^{-1}X'W\mathbf y
+\]
+\textbf{Seuls les poids relatifs comptent}, jamais leur échelle --- ce qui est
+heureux, puisque $\sigma^2$ lui-même est inconnu. On n'a donc pas besoin de
+corriger la constante pour calculer $\hat{\mathbf b}_{\textsc{mcqg}}$. (Sans
+normalité, la constante $-1{,}2704$ change, mais le raisonnement tient tant que
+les $\varepsilon_t/\sigma_t$ ont la même loi pour tout $t$.)
 
 \question \textbf{Le risque} est que le modèle de variance soit faux. Les poids
 sont alors mal choisis. L'estimateur reste \emph{convergent} --- l'espérance
-conditionnelle est toujours correctement spécifiée, et pondérer ne fait que
-repondérer des conditions de moments valides --- mais il n'est plus efficace, et
-surtout ses écarts-types conventionnels, calculés comme si les poids étaient
-justes, sont \textbf{invalides}. On aurait alors remplacé un problème par un
-autre. \textbf{Comparaison.} Les écarts-types robustes ne demandent aucun modèle
-de la variance~: ils sont agnostiques, donc quasiment sans risque, au prix d'un
-estimateur non efficace. La pondération peut gagner beaucoup en précision, mais
-seulement si le modèle de variance est crédible. En pratique, on privilégie les
-écarts-types robustes par défaut, et l'on ne pondère que lorsque la forme de
-$\Omega$ est connue par construction --- typiquement le cas des données groupées
-de l'exercice~\ref{ex:cout-hetero}, où $\sigma_g^2=\epsvar/n_g$ avec $n_g$ observé. Une prudence
-supplémentaire consiste à pondérer \emph{et} à calculer des écarts-types
-robustes sur le modèle pondéré.
+conditionnelle est toujours correctement spécifiée, et des poids, même mauvais,
+ne créent pas de biais (le calcul d'espérance n'utilise que
+$\mathbb E[\varepsilon]=0$) --- mais il n'est plus efficace, et surtout ses
+écarts-types conventionnels, calculés comme si les poids étaient justes, sont
+\textbf{invalides}~: on retombe exactement sur le problème de
+l'exercice~\ref{ex:cout-hetero}, dans le modèle transformé. \textbf{Comparaison.}
+Les écarts-types robustes ne demandent aucun modèle de la variance~: ils sont
+agnostiques, donc quasiment sans risque, au prix d'un estimateur non efficace.
+La pondération peut gagner beaucoup en précision, mais seulement si le modèle de
+variance est crédible. En pratique, on privilégie les écarts-types robustes par
+défaut, et l'on ne pondère que lorsque la forme de $\Omega$ est connue par
+construction --- typiquement le cas des données groupées
+(exercice~\ref{ex:cout-hetero}, question~6, et exercice~\ref{ex:donnees-groupees}),
+où $\sigma_g^2=\epsvar/n_g$ avec $n_g$ observé. Une prudence supplémentaire
+consiste à pondérer \emph{et} à calculer des écarts-types robustes sur le modèle
+pondéré.
 
 \nouvelexercice\label{ex:mv-recap}
 
-\question Les erreurs étant indépendantes et gaussiennes de variances
-$\sigma_t^2$~:
+\methode On écrit la vraisemblance comme un produit de densités normales, on
+passe au logarithme pour transformer le produit en somme, puis on dérive. Les
+résultats du chapitre~I (équivalence MCO/MV, matrice d'information
+bloc-diagonale) se transposent presque mot pour mot.
+
+\question \textbf{Log-vraisemblance.}
+\begin{rappel}
+  La densité de $\normal{\mu}{s^2}$ est
+  $\frac{1}{\sqrt{2\pi s^2}}\exp\left(-\frac{(u-\mu)^2}{2s^2}\right)$. Le
+  logarithme d'un produit est la somme des logarithmes.
+\end{rappel}
+Les erreurs étant indépendantes, $y_t\sim\normal{\mathbf x_t'\beta}{\sigma_t^2}$
+indépendamment pour chaque $t$, et la vraisemblance est le produit des $T$
+densités. En passant au logarithme~:
 \[
   \ell\left(\beta,\Omega;\mathbf y\right)
   = -\frac{T}{2}\log(2\pi) - \frac{1}{2}\sum_{t=1}^T\log\sigma_t^2
     - \frac{1}{2}\sum_{t=1}^T\frac{\left(y_t-\mathbf x_t'\beta\right)^2}{\sigma_t^2}
 \]
-soit, sous forme matricielle,
-$\ell = -\frac{T}{2}\log(2\pi) - \frac12\log|\Omega| - \frac12\left(\mathbf y-X\beta\right)'\Omega^{-1}\left(\mathbf y-X\beta\right)$.
+Sous forme matricielle, les deux sommes se lisent comme
+$\sum_t\log\sigma_t^2=\log|\Omega|$ (le déterminant d'une matrice diagonale est
+le produit de ses éléments diagonaux) et
+$\sum_t(y_t-\mathbf x_t'\beta)^2/\sigma_t^2 = (\mathbf y-X\beta)'\Omega^{-1}(\mathbf y-X\beta)$
+(forme quadratique avec une matrice diagonale)~:
+\[
+  \ell = -\frac{T}{2}\log(2\pi) - \frac12\log|\Omega| - \frac12\left(\mathbf y-X\beta\right)'\Omega^{-1}\left(\mathbf y-X\beta\right)
+\]
 
-\question Si $\Omega$ est connue, les deux premiers termes ne dépendent pas de
+\question \textbf{$\Omega$ connue.} Les deux premiers termes ne dépendent pas de
 $\beta$~: maximiser $\ell$ en $\beta$ revient exactement à \emph{minimiser} la
 forme quadratique $\left(\mathbf y-X\beta\right)'\Omega^{-1}\left(\mathbf y-X\beta\right)$,
-qui est le programme des MCG. D'où~:
+qui est le critère des MCG (exercice~\ref{ex:mcp}, question~1).
+\begin{rappel}
+  Pour un vecteur $\mathbf a$ et une matrice symétrique $A$ non aléatoires~:
+  $\partial(\mathbf a'\beta)/\partial\beta=\mathbf a$ et
+  $\partial(\beta'A\beta)/\partial\beta=2A\beta$.
+\end{rappel}
+En développant la forme quadratique,
+$\mathbf y'\Omega^{-1}\mathbf y - 2\beta'X'\Omega^{-1}\mathbf y + \beta'X'\Omega^{-1}X\beta$,
+la condition du premier ordre est
 \[
-  \check{\mathbf b} = \hat{\mathbf b}_{\textsc{mcg}} = \left(X'\Omega^{-1}X\right)^{-1}X'\Omega^{-1}\mathbf y
+  -2X'\Omega^{-1}\mathbf y + 2X'\Omega^{-1}X\beta = 0
+  \quad\Longrightarrow\quad
+  \check{\mathbf b} = \left(X'\Omega^{-1}X\right)^{-1}X'\Omega^{-1}\mathbf y = \hat{\mathbf b}_{\textsc{mcg}}
 \]
 et ceci \textbf{exactement}, à toute taille d'échantillon --- il ne s'agit pas
 d'une équivalence asymptotique. C'est la transposition au cas non sphérique de
-l'équivalence MCO/MV du chapitre~I.
+l'équivalence MCO/MV du chapitre~I (exercice~\ref{ex:vraisemblance}).
 
-\question La dérivée croisée de la log-vraisemblance fait intervenir~:
+\question \textbf{Bloc-diagonalité.} Avec
+$\sigma_t^2 = \sigma^2\exp(z_t'\gamma)$, la log-vraisemblance devient
+\[
+  \ell = -\frac{T}{2}\log(2\pi) - \frac12\sum_t\left(\log\sigma^2 + z_t'\gamma\right)
+  - \frac12\sum_t\frac{\left(y_t-\mathbf x_t'\beta\right)^2}{\sigma^2}\,e^{-z_t'\gamma}
+\]
+\emph{Dérivée par rapport à $\beta$.} Seul le dernier terme dépend de $\beta$~:
+\[
+  \frac{\partial\ell}{\partial\beta} = \sum_t\frac{\mathbf x_t\left(y_t-\mathbf x_t'\beta\right)}{\sigma_t^2}
+\]
+\emph{Dérivée croisée.} On dérive ensuite par rapport à $\gamma'$~; seul le
+facteur $1/\sigma_t^2 = e^{-z_t'\gamma}/\sigma^2$ dépend de $\gamma$, et sa
+dérivée par rapport à $\gamma'$ vaut $-z_t'/\sigma_t^2$. D'où, avec
+$\varepsilon_t = y_t-\mathbf x_t'\beta$~:
 \[
   \frac{\partial^2\ell}{\partial\beta\,\partial\gamma'}
-  = -\sum_t \frac{\left(y_t-\mathbf x_t'\beta\right)}{\sigma_t^2}\,\mathbf x_t z_t'
   = -\sum_t \frac{\varepsilon_t}{\sigma_t^2}\,\mathbf x_t z_t'
 \]
-dont l'espérance est nulle puisque $\mathbb E[\varepsilon_t]=0$ et que
+La matrice d'information est l'opposé de l'espérance des dérivées secondes. Ce
+bloc a une espérance nulle, puisque $\mathbb E[\varepsilon_t]=0$ et que
 $\mathbf x_t$, $z_t$ et $\sigma_t^2$ sont déterministes. Le bloc croisé de la
 matrice d'information est donc nul~: elle est \textbf{bloc-diagonale}. C'est un
-moment d'ordre impair qui s'annule --- le même mécanisme qu'au chapitre~I entre
-$\beta$ et $\epsvar$.
+moment d'ordre impair des erreurs qui s'annule --- le même mécanisme qu'au
+chapitre~I entre $\beta$ et $\epsvar$.
 
-\question La bloc-diagonalité signifie que $\beta$ et $\gamma$ sont orthogonaux
-au sens de l'information~: l'inverse de la matrice d'information est
-bloc-diagonale, de sorte que la borne pour $\beta$ est la même selon que
-$\gamma$ est connu ou estimé. \textbf{Estimer $\Omega$ ne coûte donc rien
-asymptotiquement}~: l'incertitude sur les poids ne se propage pas, au premier
+\question \textbf{Conséquence.}
+\begin{rappel}
+  L'inverse d'une matrice bloc-diagonale est bloc-diagonale, chaque bloc étant
+  l'inverse du bloc correspondant (exercice~\ref{ex:inversion-blocs}, question~2).
+\end{rappel}
+La borne de Cramer-Rao pour $\beta$ est le bloc $\beta$ de l'inverse de
+l'information, c'est-à-dire ici l'inverse du seul bloc
+$\mathcal I_{\beta\beta} = -\mathbb E[\partial^2\ell/\partial\beta\partial\beta'] = \sum_t\mathbf x_t\mathbf x_t'/\sigma_t^2 = X'\Omega^{-1}X$.
+C'est la même borne que si $\gamma$ était connu. $\beta$ et $\gamma$ sont dits
+\emph{orthogonaux}~: \textbf{estimer $\Omega$ ne coûte donc rien
+asymptotiquement}, l'incertitude sur les poids ne se propage pas, au premier
 ordre, à l'estimation des paramètres d'intérêt.
 
-\question Il en résulte que l'estimateur des MCQG (qui utilise $\hat\Omega$) et
-l'estimateur du maximum de vraisemblance (qui estime tout conjointement) ont la
-\textbf{même distribution asymptotique}~:
+\question Il en résulte que l'estimateur des MCQG (qui utilise $\hat\Omega$,
+estimée en plusieurs étapes) et l'estimateur du maximum de vraisemblance (qui
+estime tout conjointement) ont la \textbf{même distribution asymptotique},
+celle des MCG à $\Omega$ connue~:
 \[
-  \sqrt T\left(\breve{\mathbf b}-\beta\right)\ \dlimT\
+  \sqrt T\left(\hat{\mathbf b}_{\textsc{mcqg}}-\beta\right)\ \dlimT\
   \normal{0}{\left(\mathrm{plim}\ \frac{X'\Omega^{-1}X}{T}\right)^{-1}}
 \]
-et tous deux sont asymptotiquement équivalents aux MCG à $\Omega$ connue. Il n'y
-a donc pas lieu, asymptotiquement, de préférer l'un à l'autre.
+et de même pour $\check{\mathbf b}$. La variance asymptotique est l'inverse de
+l'information moyenne $\frac1T\sum_t\mathbf x_t\mathbf x_t'/\sigma_t^2$~: elle
+atteint la borne. Il n'y a donc pas lieu, asymptotiquement, de préférer l'un à
+l'autre.
 
-\question
+\question Tableau récapitulatif.
 \begin{center}
-\begin{tabular}{p{1.6cm}p{2.3cm}p{2.0cm}p{3.2cm}p{3.0cm}}
+\small
+\begin{tabular}{p{1.3cm}p{2.1cm}p{1.8cm}p{3.4cm}p{2.8cm}}
 \hline
- & \textbf{$\Omega$} & \textbf{Normalité} & \textbf{Optimalité} & \textbf{Mise en œuvre}\\
+\raggedright  & \raggedright \textbf{$\Omega$} & \raggedright \textbf{Normalité} & \raggedright \textbf{Optimalité} & \raggedright \textbf{Mise en œuvre}\tabularnewline
 \hline
-MCG & connue & non requise & BLUE à distance finie (Gauss-Markov) & directe, mais $\Omega$ l'est rarement\\[1mm]
-MCQG & estimée & non requise & asymptotique seulement & procédure en plusieurs étapes\\[1mm]
-MV & paramétrée et estimée & requise & efficace asympt. (borne CDFR) & optimisation numérique\\
+\raggedright MCG & \raggedright connue & \raggedright non requise & \raggedright BLUE à distance finie (Gauss-Markov) & \raggedright directe, mais $\Omega$ l'est rarement\tabularnewline[1mm]
+\raggedright MCQG & \raggedright estimée & \raggedright non requise & \raggedright asymptotique seulement & \raggedright procédure en plusieurs étapes\tabularnewline[1mm]
+\raggedright MV & \raggedright paramétrée et estimée & \raggedright requise & \raggedright efficace asympt. (borne de Cramer-Rao) & \raggedright optimisation numérique\tabularnewline
 \hline
 \end{tabular}
 \end{center}
 
 \question L'estimateur sandwich de l'exercice~\ref{ex:hc} repose sur l'hypothèse que
 $\Omega$ est \textbf{diagonale}~: la garniture $\sum_t\hat\varepsilon_t^{\,2}\mathbf x_t\mathbf x_t'$
-ne contient que des termes en $t$, aucun terme croisé en $(t,s)$. Il corrige donc
-l'inégalité des variances, mais \emph{pas} la présence de covariances hors
-diagonale. Or~:
+ne contient que des termes en $t$, aucun terme croisé en $(t,s)$. Pour une
+$\Omega$ quelconque, en revanche, le rappel matrices $\leftrightarrow$ sommes
+donne une somme \emph{double}~:
+\[
+  X'\Omega X = \sum_{t=1}^T\sum_{s=1}^T\Omega_{ts}\,\mathbf x_t\mathbf x_s'
+\]
+dont HC0 ne garde que les termes $t=s$. Il corrige donc l'inégalité des
+variances, mais \emph{pas} la présence de covariances hors diagonale. Or~:
 \begin{itemize}
 \item En \textbf{série temporelle}, les erreurs sont fréquemment autocorrélées
-  (chapitre~II)~: $\Omega$ a des termes hors diagonale, et $X'\Omega X$ comporte
-  des sommes doubles que le sandwich ignore. La correction de Newey-West ajoute
-  précisément ces termes croisés, pondérés de façon décroissante avec l'écart
-  temporel pour garantir une matrice semi-définie positive.
+  (chapitre~II)~: les termes $t\neq s$ sont non nuls. La correction de
+  Newey-West ajoute précisément ces termes croisés, pondérés de façon
+  décroissante avec l'écart $|t-s|$ pour garantir une matrice semi-définie
+  positive.
 \item En \textbf{données groupées} (élèves d'une même classe, salariés d'une même
   entreprise), les erreurs sont corrélées à l'intérieur des grappes~: $\Omega$ est
   bloc-diagonale et non diagonale. Les écarts-types en grappes agrègent les
-  résidus au niveau du groupe plutôt que de l'observation.
+  résidus au niveau du groupe plutôt que de l'observation (voir
+  l'exercice~\ref{ex:moulton}).
 \end{itemize}
 Dans les deux cas, ignorer la corrélation conduit typiquement à sous-estimer
 lourdement les écarts-types.
 
-\nouvelexercice\label{ex:salaire} \textit{Les valeurs ci-dessous ont été obtenues sur
-\texttt{data/chapitre-1/wage1.csv} ($T=526$).}
+\nouvelexercice\label{ex:salaire} \textit{Les valeurs ci-dessous ont été obtenues sur le
+fichier \texttt{wage1.csv} du dossier \texttt{data/chapitre-1} ($T=526$). Une partie de ces calculs est mise en œuvre, avec
+\texttt{statsmodels}, par le script~:}
+\begin{center}
+  \small\texttt{routines/chapitre-4/sortie-heteroscedasticite-mincer.py}
+\end{center}
 
-\question L'estimation par les MCO donne ($R^2 = 0{,}40$, $s = 0{,}413$)~:
+\methode Exercice d'application~: chaque question mobilise un exercice
+précédent du chapitre. L'enjeu est moins le calcul que la lecture critique des
+résultats.
+
+\question L'estimation par les MCO donne ($R^2 = 0{,}40$, $s = 0{,}413$,
+écarts-types usuels entre parenthèses)~:
 \[
-  \widehat{\log wage} = \underset{(0{,}102)}{0{,}390}
-  + \underset{(0{,}0070)}{0{,}0841}\,educ
-  + \underset{(0{,}0048)}{0{,}0389}\,exper
-  - \underset{(0{,}00011)}{0{,}000686}\,exper^2
-  - \underset{(0{,}036)}{0{,}337}\,female
+  \begin{split}
+    \widehat{\log wage} = {}& \underset{(0{,}102)}{0{,}390}
+    + \underset{(0{,}0070)}{0{,}0841}\,educ
+    + \underset{(0{,}0048)}{0{,}0389}\,exper\\
+    &- \underset{(0{,}00011)}{0{,}000686}\,exper^2
+    - \underset{(0{,}036)}{0{,}337}\,female
+  \end{split}
 \]
 \textbf{Pourquoi le logarithme}~: le salaire est une grandeur positive à
 distribution très asymétrique, et la théorie du capital humain (Mincer) prédit
 un effet \emph{multiplicatif} de l'éducation. En log, le modèle devient additif
-et les coefficients s'interprètent en variation relative~: $\hat\beta_2 = 0{,}084$
-signifie qu'une année d'études supplémentaire est associée à un salaire horaire
-supérieur d'environ $8{,}4\,\%$. Le terme quadratique en $exper$, de coefficient
-négatif, traduit des rendements décroissants de l'expérience (le maximum est
-atteint vers $28$ ans). Le coefficient de $female$ indique un salaire inférieur
-d'environ $29\,\%$ ($e^{-0{,}337}-1$) pour les femmes, à caractéristiques
-observées données.
+et les coefficients s'interprètent en variation relative.
 
-\question Les deux graphiques montrent un net évasement des résidus~: leur
-dispersion croît avec le niveau d'éducation et avec le salaire prédit. Les
+\emph{Interprétation de $\beta_2$.} Une année d'études supplémentaire fait
+varier $\log wage$ de $\beta_2$, donc multiplie le salaire par $e^{\beta_2}$.
+Pour un petit coefficient, $e^{\beta_2}-1\simeq\beta_2$~: $\hat\beta_2 = 0{,}084$
+signifie qu'une année d'études supplémentaire est associée à un salaire horaire
+supérieur d'environ $8{,}4\,\%$ (exactement $e^{0{,}084}-1\simeq8{,}8\,\%$).
+
+\emph{Expérience.} L'effet marginal de $exper$ est
+$\partial\log wage/\partial exper = \beta_3+2\beta_4\,exper$~: positif au
+départ, il décroît (car $\hat\beta_4<0$) et s'annule pour
+$exper = -\hat\beta_3/(2\hat\beta_4) = 0{,}0389/(2\times0{,}000686)\simeq28$
+ans~: rendements décroissants de l'expérience.
+
+\emph{Écart femmes-hommes.} Pour une variable indicatrice, l'approximation
+$e^{\beta}-1\simeq\beta$ est médiocre quand $\beta$ est grand~: le salaire des
+femmes est inférieur d'environ $e^{-0{,}337}-1\simeq-29\,\%$ à celui des hommes,
+à caractéristiques observées données.
+
+\question \emph{Démarche}~: on calcule les résidus $\hat\varepsilon_i$ et l'on
+trace le nuage des points $(educ_i,\hat\varepsilon_i)$, puis
+$(\widehat{\log wage_i},\hat\varepsilon_i)$. Sous homoscédasticité, le nuage
+devrait former une bande d'épaisseur constante autour de zéro. Les deux
+graphiques montrent au contraire un net \emph{évasement}~: la dispersion des
+résidus croît avec le niveau d'éducation et avec le salaire prédit. Les
 diplômés du supérieur ont des salaires beaucoup plus hétérogènes que les
 non-diplômés. C'est la signature graphique de l'hétéroscédasticité, et elle
-suggère une variance croissante en $educ$ --- ce qui oriente vers le choix de
-$z_t$ pour Breusch-Pagan et vers la variable d'ordonnancement de Goldfeld-Quandt.
+suggère une variance croissante en $educ$ --- ce qui oriente le choix de $z_t$
+pour Breusch-Pagan et celui de la variable d'ordonnancement pour Goldfeld-Quandt.
 
 \question Les trois tests donnent~:
 \begin{itemize}
 \item \textbf{Breusch-Pagan} (version de Koenker, $z_t$ = les quatre
-  régresseurs)~: $LM = 9{,}98$, $\chi^2(4)$, $p = 0{,}041$. On rejette
-  l'homoscédasticité au seuil de $5\,\%$.
-\item \textbf{White} (régression auxiliaire complète)~: $W = 19{,}93$. Le
-  décompte naïf donnerait $q = 4+\frac{4\times5}{2} = 14$, mais deux colonnes
-  sont colinéaires ($exper\times exper = exper^2$, et $female\times female = female$
-  puisque $female$ est une indicatrice), d'où $q = 12$ et
-  $p = 0{,}068$. On ne rejette \emph{pas} tout à fait au seuil de $5\,\%$.
+  régresseurs)~: on régresse $\hat\varepsilon_i^{\,2}$ sur une constante et les
+  quatre régresseurs, et $LM = TR^2 = 9{,}98$, à comparer à un $\chi^2(4)$~:
+  $p = 0{,}041$. On rejette l'homoscédasticité au seuil de $5\,\%$.
+\item \textbf{White} (régression auxiliaire complète)~: $W = TR^2 = 19{,}93$. La
+  formule donnerait $q = 4+\frac{4\times5}{2} = 14$, mais deux colonnes sont
+  redondantes (exercice~\ref{ex:white}, question~5)~: $exper\times exper = exper^2$,
+  et $female\times female = female$ puisque $female$ est une indicatrice.
+  D'où $q = 12$ et $p = 0{,}068$. On ne rejette \emph{pas} tout à fait au seuil
+  de $5\,\%$.
 \item \textbf{Goldfeld-Quandt} (tri selon $educ$, un quart des observations
-  centrales écartées)~: $F = 1{,}33$, $p = 0{,}026$. On rejette à $5\,\%$.
+  centrales écartées, rapport des $SCR$ de la question~3 de
+  l'exercice~\ref{ex:goldfeld-quandt})~: $F = 1{,}33$, $p = 0{,}026$. On rejette
+  à $5\,\%$.
 \end{itemize}
 \textbf{Les conclusions ne concordent pas tout à fait}, et c'est instructif.
 Breusch-Pagan et Goldfeld-Quandt rejettent, White non. L'explication tient à la
 puissance~: White disperse sa puissance sur $12$ degrés de liberté pour détecter
 n'importe quelle forme d'hétéroscédasticité, alors que les deux autres
 concentrent la leur sur une alternative monotone en $educ$ --- qui se trouve être
-la bonne. C'est exactement l'arbitrage généralité/puissance de l'exercice~\ref{ex:white}.
+la bonne. C'est exactement l'arbitrage généralité/puissance de
+l'exercice~\ref{ex:white}.
 
-\question Écarts-types comparés~:
+\question Écarts-types comparés (formules de l'exercice~\ref{ex:hc})~:
 \begin{center}
 \begin{tabular}{lccccc}
 \hline
@@ -5664,23 +6142,33 @@ $female$ & $0{,}03634$ & $0{,}03604$ & $0{,}03621$ & $0{,}03623$ & $0{,}03643$\\
 \end{tabular}
 \end{center}
 La correction est modeste et \emph{ne va pas dans le même sens pour toutes les
-variables}~: l'écart-type de $educ$ augmente d'environ $12\,\%$ (sa statistique
-de Student passe de $12{,}1$ à $10{,}8$), tandis que ceux de $exper$ et de
-$female$ diminuent légèrement. \textbf{Aucun coefficient ne change de statut}~:
-tous restent très significatifs. C'est un rappel utile --- l'hétéroscédasticité
-ne gonfle pas mécaniquement tous les écarts-types.
+variables}~: l'écart-type de $educ$ augmente d'environ $12\,\%$
+($0{,}00781/0{,}00696\simeq1{,}12$), et sa statistique de Student passe de
+$0{,}0841/0{,}00696\simeq12{,}1$ à $0{,}0841/0{,}00781\simeq10{,}8$~; ceux de
+$exper$ et de $female$ diminuent légèrement. \textbf{Aucun coefficient ne change
+de statut}~: tous restent très significatifs. C'est un rappel utile ---
+l'hétéroscédasticité ne gonfle pas mécaniquement tous les écarts-types~: le sens
+de la correction dépend de la façon dont les grandes variances $\sigma_i^2$ se
+répartissent par rapport aux valeurs des régresseurs
+(exercice~\ref{ex:cout-hetero}, question~4).
 
-\question Ici $T = 526$, très au-delà du seuil de $250$, et les leviers restent
-faibles ($\max_t h_{tt} = 0{,}054$ pour un levier moyen $K/T = 0{,}0095$). Les
-quatre variantes sont d'ailleurs presque confondues, ce qui confirme le
-diagnostic. \textbf{N'importe laquelle convient}, et l'on retiendra HC3 par
-défaut puisqu'elle ne coûte rien sur un échantillon de cette taille.
+\question Ici $T = 526$, très au-delà du seuil de $250$. Le levier moyen vaut
+$K/T = 5/526\simeq0{,}0095$, donc $2K/T\simeq0{,}019$, et le levier maximal est
+$\max_i h_{ii} = 0{,}054$~: il dépasse ce repère, mais reste très petit en valeur
+absolue. Même pour cette observation, HC3 ne multiplie le carré du résidu que
+par $1/(1-0{,}054)^2\simeq1{,}12$, et HC2 par $1/(1-0{,}054)\simeq1{,}06$~: les
+quatre variantes sont presque confondues, ce que confirme le tableau. D'après la
+règle du cours (exercice~\ref{ex:hc}, question~7), HC1 suffit sur un échantillon
+de cette taille au plan d'expérience équilibré~; HC3, qui ne coûte rien ici,
+donne la même conclusion.
 
-\question Avec $\sigma_i^2 = \sigma^2\exp(\gamma_1 + \gamma_2\,educ_i + \gamma_3\,exper_i)$,
-la régression auxiliaire de $\log\hat\varepsilon_i^{\,2}$ donne
-$\hat\gamma_2 = 0{,}097$ ($t = 2{,}5$) et $\hat\gamma_3 = 0{,}021$ ($t = 2{,}7$)~:
-la variance croît bien avec l'éducation et l'expérience, ce qui confirme les
-tests. Les MCQG donnent alors~:
+\question \emph{Démarche} (procédure de l'exercice~\ref{ex:mcp}, question~5)~:
+régresser $\log\hat\varepsilon_i^{\,2}$ sur une constante, $educ_i$ et
+$exper_i$, former $\hat\sigma_i^2=\exp(\hat c+\hat\gamma_2educ_i+\hat\gamma_3exper_i)$,
+puis estimer le modèle par les MCO sur les données divisées par $\hat\sigma_i$.
+La régression auxiliaire donne $\hat\gamma_2 = 0{,}097$ ($t = 2{,}5$) et
+$\hat\gamma_3 = 0{,}021$ ($t = 2{,}7$)~: la variance croît bien avec
+l'éducation et l'expérience, ce qui confirme les tests. Les MCQG donnent alors~:
 \begin{center}
 \begin{tabular}{lcccc}
 \hline
@@ -5693,14 +6181,16 @@ $female$ & $-0{,}3372$ & $0{,}0363$ & $-0{,}3005$ & $0{,}0355$\\
 \hline
 \end{tabular}
 \end{center}
-Le gain de précision est réel mais modeste (environ $6\,\%$ sur $educ$).
-\textbf{Un point mérite attention}~: le coefficient de $educ$ passe de $0{,}084$
-à $0{,}074$, soit un écart de près d'un écart-type et demi. Sous spécification
-correcte, MCO et MCQG sont tous deux convergents et ne devraient différer que
-par l'aléa d'échantillonnage. Un écart systématique de cette ampleur est un
+Le gain de précision est réel mais modeste (l'écart-type de $educ$ passe de
+$0{,}0070$ à $0{,}0065$). \textbf{Un point mérite attention}~: le coefficient
+de $educ$ passe de $0{,}084$ à $0{,}074$, soit un écart d'environ
+$0{,}010$, près d'un écart-type et demi. Sous spécification correcte, MCO et
+MCQG sont tous deux convergents vers le même $\beta$ et ne devraient différer
+que par l'aléa d'échantillonnage. Un écart systématique de cette ampleur est un
 signal de type Hausman~: il invite à soupçonner une mauvaise spécification de
-l'espérance conditionnelle --- forme fonctionnelle, ou variable omise
-(le talent, cf. exercice~\ref{ex:variable-omise}) --- plutôt qu'à se réjouir du gain d'efficacité.
+l'espérance conditionnelle --- forme fonctionnelle, ou variable omise (le
+talent, cf. exercice~\ref{ex:variable-omise}) --- plutôt qu'à se réjouir du gain
+d'efficacité.
 
 \question \textbf{Conclusion.} L'hétéroscédasticité est ici statistiquement
 détectable mais \emph{économiquement inoffensive}~: les corrections déplacent
@@ -5718,35 +6208,45 @@ danger n'était pas dans l'estimateur, mais dans l'écart-type imprimé à côt�
 
 \nouvelexercice\label{ex:mpl}
 
-\question Puisque $y_i$ vaut $0$ ou $1$, l'erreur ne peut prendre que deux
-valeurs~:
+\methode Tout découle du fait que $y_i$ ne prend que deux valeurs~: l'erreur
+n'en prend donc que deux aussi, et ses moments se calculent comme ceux d'une
+variable discrète, en sommant «~valeur $\times$ probabilité~». On note
+$\pi_i = \mathbf x_i'\beta = \mathbb P(y_i=1|\mathbf x_i)$.
+
+\question Puisque $y_i$ vaut $0$ ou $1$, l'erreur
+$\varepsilon_i = y_i-\pi_i$ ne peut prendre que deux valeurs~:
 \[
   \varepsilon_i =
   \begin{cases}
-    1-\mathbf x_i'\beta & \text{avec probabilité } \mathbf x_i'\beta\\
-    -\mathbf x_i'\beta  & \text{avec probabilité } 1-\mathbf x_i'\beta
+    1-\pi_i & \text{si } y_i=1, \text{ avec probabilité } \pi_i\\
+    -\pi_i  & \text{si } y_i=0, \text{ avec probabilité } 1-\pi_i
   \end{cases}
 \]
 L'erreur est donc, elle aussi, une variable de Bernoulli translatée --- très loin
 d'une gaussienne.
 
-\question L'espérance conditionnelle vaut~:
+\question \textbf{Espérance conditionnelle}, en sommant valeur $\times$
+probabilité~:
 \[
   \mathbb E\left[\varepsilon_i|\mathbf x_i\right]
-  = \left(1-\mathbf x_i'\beta\right)\mathbf x_i'\beta + \left(-\mathbf x_i'\beta\right)\left(1-\mathbf x_i'\beta\right) = 0
+  = \left(1-\pi_i\right)\pi_i + \left(-\pi_i\right)\left(1-\pi_i\right) = 0
 \]
-Pour la variance, en posant $\pi_i = \mathbf x_i'\beta$~:
+\textbf{Variance.} L'espérance étant nulle, la variance est l'espérance du
+carré~:
 \[
-  \mathbb V\left[\varepsilon_i|\mathbf x_i\right]
-  = \mathbb E\left[\varepsilon_i^2|\mathbf x_i\right]
-  = \left(1-\pi_i\right)^2\pi_i + \pi_i^2\left(1-\pi_i\right)
-  = \pi_i\left(1-\pi_i\right)\left[\left(1-\pi_i\right)+\pi_i\right]
-  = \pi_i\left(1-\pi_i\right)
+  \begin{split}
+    \mathbb V\left[\varepsilon_i|\mathbf x_i\right]
+    = \mathbb E\left[\varepsilon_i^2|\mathbf x_i\right]
+    &= \left(1-\pi_i\right)^2\pi_i + \pi_i^2\left(1-\pi_i\right)\\
+    &= \pi_i\left(1-\pi_i\right)\left[\left(1-\pi_i\right)+\pi_i\right]
+    = \pi_i\left(1-\pi_i\right)
+  \end{split}
 \]
-(c'est simplement la variance d'une Bernoulli de paramètre $\pi_i$).
-\textbf{Commentaire.} La variance dépend de $\mathbf x_i$ à travers $\pi_i$~:
-elle est maximale ($1/4$) pour $\pi_i=1/2$ et tend vers zéro lorsque $\pi_i$
-s'approche de $0$ ou de $1$. L'hétéroscédasticité n'est donc pas ici une
+(on a mis $\pi_i(1-\pi_i)$ en facteur~; c'est simplement la variance d'une
+Bernoulli de paramètre $\pi_i$, $y_i$ et $\varepsilon_i$ ne différant que d'une
+constante). \textbf{Commentaire.} La variance dépend de $\mathbf x_i$ à travers
+$\pi_i$~: elle est maximale ($1/4$) pour $\pi_i=1/2$ et tend vers zéro lorsque
+$\pi_i$ s'approche de $0$ ou de $1$. L'hétéroscédasticité n'est donc pas ici une
 imperfection des données que l'on pourrait espérer absente~: elle est une
 \emph{conséquence logique} du caractère binaire de $y$. Aucun test n'est
 nécessaire pour la diagnostiquer --- sauf à vouloir vérifier la spécification.
@@ -5756,35 +6256,44 @@ fonction des paramètres à estimer}.
 \question L'estimateur des MCO est \textbf{sans biais et convergent}~: ces deux
 propriétés ne reposent que sur $\mathbb E[\varepsilon|\mathbf x]=0$, qui est ici
 vraie par construction dès lors que l'espérance conditionnelle est effectivement
-linéaire (exercice~\ref{ex:cout-hetero}, question 1). En revanche il n'est
+linéaire (même calcul qu'à l'exercice~\ref{ex:cout-hetero}, question~1, en
+raisonnant conditionnellement aux $\mathbf x_i$). En revanche il n'est
 \textbf{pas efficace}~: le théorème de Gauss-Markov ne s'applique pas, puisque
 les erreurs sont hétéroscédastiques. Et surtout, les écarts-types usuels
-$s^2(X'X)^{-1}$ sont \textbf{faux}.
+$s^2(X'X)^{-1}$ sont \textbf{faux} (exercice~\ref{ex:cout-hetero}, question~4).
 
-\question Les poids optimaux sont l'inverse des variances~:
+\question Les poids des MCG sont l'inverse des variances
+(exercice~\ref{ex:mcp})~:
 \[
   \omega_i = \frac{1}{\pi_i\left(1-\pi_i\right)} = \frac{1}{\mathbf x_i'\beta\left(1-\mathbf x_i'\beta\right)}
 \]
 \textbf{On ne peut pas les utiliser directement} parce qu'ils dépendent de
 $\beta$, le paramètre que l'on cherche précisément à estimer~: c'est un
-raisonnement circulaire. D'où la procédure en deux étapes (MCQG)~: \emph{(i)}
-estimer $\beta$ par les MCO ordinaires, ce qui est légitime puisque l'estimateur
-est convergent, et former les probabilités ajustées
-$\hat\pi_i = \mathbf x_i'\hat{\mathbf b}$~; \emph{(ii)} ré-estimer par moindres
-carrés pondérés avec les poids $\hat\omega_i = 1/[\hat\pi_i(1-\hat\pi_i)]$.
+raisonnement circulaire. D'où la procédure en deux étapes (MCQG)~:
+\begin{enumerate}
+\item estimer $\beta$ par les MCO ordinaires, ce qui est légitime puisque
+  l'estimateur est convergent, et former les probabilités ajustées
+  $\hat\pi_i = \mathbf x_i'\hat{\mathbf b}$~;
+\item ré-estimer par moindres carrés pondérés avec les poids
+  $\hat\omega_i = 1/[\hat\pi_i(1-\hat\pi_i)]$, c'est-à-dire par les MCO sur les
+  données divisées par $\sqrt{\hat\pi_i(1-\hat\pi_i)}$.
+\end{enumerate}
 
 \question Rien dans les MCO ne contraint $\mathbf x_i'\hat{\mathbf b}$ à rester
-dans $[0,1]$~: c'est une combinaison linéaire non bornée des explicatives, et
+dans $[0,1]$~: c'est une fonction linéaire, donc non bornée, des explicatives, et
 pour des valeurs extrêmes de $\mathbf x_i$ la prédiction sort de l'intervalle.
 On obtient alors des «~probabilités~» négatives ou supérieures à $1$, ce qui est
 déjà gênant en soi, mais devient \emph{fatal} pour la pondération~: si
-$\hat\pi_i\notin[0,1]$, alors $\hat\pi_i(1-\hat\pi_i)<0$ et le poids
-$\hat\omega_i$ est \textbf{négatif}. L'estimateur pondéré n'a plus aucun sens --- 
-une observation contribuerait négativement à la somme des carrés. \textbf{Deux
-remèdes pratiques}~: écarter les observations concernées (au prix d'une
-sélection arbitraire de l'échantillon, ce qui peut biaiser), ou tronquer les
-probabilités ajustées dans un intervalle du type $[0{,}01\ ;\ 0{,}99]$ (au prix
-d'un choix tout aussi arbitraire). Aucune de ces solutions n'est satisfaisante.
+$\hat\pi_i<0$, alors $1-\hat\pi_i>0$ et le produit $\hat\pi_i(1-\hat\pi_i)$ est
+négatif~; si $\hat\pi_i>1$, c'est $1-\hat\pi_i$ qui est négatif, et le produit
+aussi. Le poids $\hat\omega_i$ est alors \textbf{négatif} (et l'on ne peut pas
+prendre sa racine carrée pour transformer les données). L'estimateur pondéré n'a
+plus aucun sens --- une observation contribuerait négativement à la somme des
+carrés. \textbf{Deux remèdes pratiques}~: écarter les observations concernées
+(au prix d'une sélection arbitraire de l'échantillon, ce qui peut biaiser), ou
+tronquer les probabilités ajustées dans un intervalle du type
+$[0{,}01\ ;\ 0{,}99]$ (au prix d'un choix tout aussi arbitraire). Aucune de ces
+solutions n'est satisfaisante.
 
 \question Précisément à cause de la question précédente. La pondération promet un
 gain d'efficacité, mais elle se heurte à un obstacle structurel --- des poids
@@ -5793,11 +6302,12 @@ arbitraires. Les écarts-types robustes, eux, ne demandent rien~: ils
 n'exigent ni de connaître $\Omega$, ni de la modéliser, ni que les probabilités
 ajustées soient bien rangées. On conserve donc les MCO, dont on sait qu'ils sont
 convergents, et l'on se contente de corriger leur variance par l'estimateur
-sandwich. C'est exactement la stratégie recommandée à
+sandwich, en remplaçant chaque $\pi_i(1-\pi_i)$ inconnu par
+$\hat\varepsilon_i^{\,2}$. C'est exactement la stratégie recommandée à
 l'exercice~\ref{ex:mcp}~: pondérer seulement lorsque le modèle de variance est
 crédible, et se rabattre sinon sur les écarts-types robustes. Le modèle de
-probabilité linéaire s'estime ainsi en pratique~: MCO plus écarts-types robustes,
-systématiquement.
+probabilité linéaire s'estime ainsi en pratique~: MCO plus écarts-types
+robustes, systématiquement.
 
 \question \textbf{Comparaison.}
 \begin{itemize}
@@ -5808,21 +6318,26 @@ systématiquement.
   optimisation numérique ni problème de convergence~; il se combine sans peine
   aux variables instrumentales, aux effets fixes et aux données de panel~; et
   il fournit une bonne approximation de l'effet marginal moyen lorsque les
-  probabilités estimées restent au voisinage de $1/2$.
+  probabilités estimées restent loin de $0$ et de $1$.
 \item \textbf{Inconvénients}~: les probabilités prédites peuvent sortir de
   $[0,1]$~; l'effet marginal est supposé constant, alors qu'il devrait
   logiquement s'atténuer près de $0$ et de $1$~; et l'hypothèse de linéarité de
   l'espérance conditionnelle est forte.
 \item \textbf{Probit et logit} corrigent ces défauts en spécifiant
   $\mathbb P(y_i=1|\mathbf x_i) = F(\mathbf x_i'\beta)$ avec $F$ une fonction de
-  répartition, ce qui contraint la prédiction à $]0,1[$ et rend l'effet marginal
-  variable. Le prix à payer est une estimation par maximum de vraisemblance
-  (donc non linéaire), des coefficients qui ne s'interprètent plus directement,
-  et une plus grande sensibilité à la spécification retenue pour $F$.
+  répartition (normale pour le probit, logistique pour le logit), ce qui
+  contraint la prédiction à $]0,1[$ et rend l'effet marginal variable~: par
+  dérivation composée, $\partial\mathbb P(y_i=1|\mathbf x_i)/\partial x_{k,i} = F'(\mathbf x_i'\beta)\,\beta_k$.
+  Le prix à payer est une estimation par maximum de vraisemblance (donc non
+  linéaire), des coefficients qui ne s'interprètent plus directement, et une
+  plus grande sensibilité à la spécification retenue pour $F$.
 \end{itemize}
-En pratique, les deux approches donnent des effets marginaux moyens très proches
---- ce que confirment les simulations de \texttt{exercices/E03.py} --- et le choix
-relève souvent de la commodité.
+En pratique, les effets marginaux moyens du modèle de probabilité linéaire et
+des modèles probit ou logit sont souvent proches, et le choix relève alors de la
+commodité. Les scripts \texttt{exercices/E03.py} et \texttt{E04.py} estiment
+probit et logit sur données simulées~; on peut les compléter par une estimation
+du modèle de probabilité linéaire (MCO et écarts-types robustes) pour comparer
+les effets marginaux moyens.
 
 \end{document}
 
