@@ -1,0 +1,65 @@
+% Exercice 43 (modèle de probabilité linéaire).
+%
+% Données : x ~ U[0,10] (30 points), P(y=1|x) = Lambda(-5 + x) (logistique),
+% tirage numpy.random.default_rng(236). Estimations sur les points tracés :
+%   MPL (MCO)  : pi = -0.2061 + 0.1392 x, hors de [0,1] pour x < 1.48 et x > 8.67
+%   logit (MV) : P = Lambda(-5.0017 + 0.9911 x)
+% Panneau (b) : pi(1-pi) évalué sur la droite MPL ; négatif hors de [0,1].
+\begin{tikzpicture}[>=stealth, x=0.55cm, y=2.4cm]
+  % ------------------------------------------------------------ (a)
+  \fill[red!10] (0,-0.25) rectangle (1.481,1.25);
+  \fill[red!10] (8.666,-0.25) rectangle (10,1.25);
+  \draw[->, black!70] (0,0) -- (10.6,0) node[below] {\small $x$};
+  \draw[->, black!70] (0,-0.25) -- (0,1.35) node[left] {\small $y$};
+  \draw[black!35, dashed] (0,1) -- (10,1);
+  \node[left] at (0,0) {\footnotesize $0$};
+  \node[left] at (0,1) {\footnotesize $1$};
+  \node[circle, fill=black!65, inner sep=1.2pt] at (0.628,0) {};
+  \node[circle, fill=black!65, inner sep=1.2pt] at (1.090,0) {};
+  \node[circle, fill=black!65, inner sep=1.2pt] at (1.103,0) {};
+  \node[circle, fill=black!65, inner sep=1.2pt] at (1.381,0) {};
+  \node[circle, fill=black!65, inner sep=1.2pt] at (1.910,1) {};
+  \node[circle, fill=black!65, inner sep=1.2pt] at (1.920,0) {};
+  \node[circle, fill=black!65, inner sep=1.2pt] at (2.145,0) {};
+  \node[circle, fill=black!65, inner sep=1.2pt] at (2.190,0) {};
+  \node[circle, fill=black!65, inner sep=1.2pt] at (2.257,0) {};
+  \node[circle, fill=black!65, inner sep=1.2pt] at (2.691,0) {};
+  \node[circle, fill=black!65, inner sep=1.2pt] at (3.148,0) {};
+  \node[circle, fill=black!65, inner sep=1.2pt] at (3.448,0) {};
+  \node[circle, fill=black!65, inner sep=1.2pt] at (3.898,0) {};
+  \node[circle, fill=black!65, inner sep=1.2pt] at (3.997,0) {};
+  \node[circle, fill=black!65, inner sep=1.2pt] at (4.008,1) {};
+  \node[circle, fill=black!65, inner sep=1.2pt] at (4.227,0) {};
+  \node[circle, fill=black!65, inner sep=1.2pt] at (5.330,0) {};
+  \node[circle, fill=black!65, inner sep=1.2pt] at (5.454,0) {};
+  \node[circle, fill=black!65, inner sep=1.2pt] at (5.489,0) {};
+  \node[circle, fill=black!65, inner sep=1.2pt] at (5.752,1) {};
+  \node[circle, fill=black!65, inner sep=1.2pt] at (5.869,1) {};
+  \node[circle, fill=black!65, inner sep=1.2pt] at (5.973,1) {};
+  \node[circle, fill=black!65, inner sep=1.2pt] at (6.264,1) {};
+  \node[circle, fill=black!65, inner sep=1.2pt] at (6.465,1) {};
+  \node[circle, fill=black!65, inner sep=1.2pt] at (7.345,1) {};
+  \node[circle, fill=black!65, inner sep=1.2pt] at (8.276,1) {};
+  \node[circle, fill=black!65, inner sep=1.2pt] at (8.400,1) {};
+  \node[circle, fill=black!65, inner sep=1.2pt] at (8.933,1) {};
+  \node[circle, fill=black!65, inner sep=1.2pt] at (9.034,1) {};
+  \node[circle, fill=black!65, inner sep=1.2pt] at (9.198,1) {};
+  \draw[red!75!black, very thick] (0,-0.206) -- (10,1.186)
+    node[right] {\footnotesize MPL};
+  \draw[blue!70!black, very thick, domain=0:10, samples=80]
+    plot (\x, {1/(1+exp(-(-5.0017+0.9911*\x)))});
+  \node[blue!70!black, anchor=west] at (10,0.93) {\footnotesize logit};
+  \node at (5,-0.45) {\small (a) Probabilités ajustées};
+  % ------------------------------------------------------------ (b)
+  \begin{scope}[yshift=-3.7cm, y=4.5cm]
+    \fill[red!10] (0,-0.28) rectangle (1.481,0.3);
+    \fill[red!10] (8.666,-0.28) rectangle (10,0.3);
+    \draw[->, black!70] (0,0) -- (10.6,0) node[below] {\small $x$};
+    \draw[->, black!70] (0,-0.28) -- (0,0.33) node[left] {\small $\hat\pi(1-\hat\pi)$};
+    \draw[black!35, dashed] (0,0.25) -- (10,0.25);
+    \node[left] at (0,0.25) {\footnotesize $1/4$};
+    \draw[red!75!black, very thick, domain=0:10, samples=80]
+      plot (\x, {(-0.2061+0.1392*\x)*(1-(-0.2061+0.1392*\x))});
+    \node at (5,-0.38) {\small (b) La variance $\hat\pi_i(1-\hat\pi_i)$ le long de la droite MPL};
+  \end{scope}
+\end{tikzpicture}

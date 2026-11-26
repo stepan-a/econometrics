@@ -1,0 +1,59 @@
+% Exercices 35 et 38 : hétéroscédasticité et test de Goldfeld-Quandt.
+%
+% Modèle : y_t = 1 + 0.15 z_t + 0.06 z_t e_t, e_t ~ N(0,1), z_t = 1,...,32
+% (écart-type proportionnel à z). Tirage numpy.random.default_rng(55).
+% Goldfeld-Quandt avec c = 8 observations centrales écartées, m = 12 :
+%   MCO sous-éch. 1 : y = 0.614 + 0.245 z, SCR_1 = 2.1477
+%   MCO sous-éch. 2 : y = -1.840 + 0.265 z, SCR_2 = 32.3064
+%   F = SCR_2/SCR_1 = 15.043 (mêmes degrés de liberté m-K = 10)
+\begin{tikzpicture}[>=stealth, x=0.2cm, y=0.75cm]
+  % Les trois zones de l'échantillon ordonné selon z.
+  \fill[blue!8]  (0.5,-0.4) rectangle (12.5,9.9);
+  \fill[black!8] (12.5,-0.4) rectangle (20.5,9.9);
+  \fill[red!8]   (20.5,-0.4) rectangle (32.5,9.9);
+  \node[blue!70!black, align=center] at (6.5,10.7) {\footnotesize sous-échantillon 1\\[-2pt]\footnotesize $m=12$, $SCR_1$};
+  \node[black!60, align=center] at (16.5,10.7) {\footnotesize $c=8$\\[-2pt]\footnotesize écartées};
+  \node[red!75!black, align=center] at (26.5,10.7) {\footnotesize sous-échantillon 2\\[-2pt]\footnotesize $m=12$, $SCR_2$};
+  \draw[->, black!70] (0,-0.4) -- (34,-0.4) node[below] {\small $z$ (ordonné)};
+  \draw[->, black!70] (0,-0.4) -- (0,10.1) node[left] {\small $y$};
+  % Enveloppe à deux écarts-types : l'éventail.
+  \draw[black!45, densely dotted] (1,1.270) -- (32,9.640);
+  \draw[black!45, densely dotted] (1,1.030) -- (32,1.960);
+  \draw[black!45] (1,1.150) -- (32,5.800);
+  \node[circle, fill=black!70, inner sep=1.2pt] at (1,1.201) {};
+  \node[circle, fill=black!70, inner sep=1.2pt] at (2,0.943) {};
+  \node[circle, fill=black!70, inner sep=1.2pt] at (3,1.395) {};
+  \node[circle, fill=black!70, inner sep=1.2pt] at (4,1.948) {};
+  \node[circle, fill=black!70, inner sep=1.2pt] at (5,1.377) {};
+  \node[circle, fill=black!70, inner sep=1.2pt] at (6,1.919) {};
+  \node[circle, fill=black!70, inner sep=1.2pt] at (7,2.680) {};
+  \node[circle, fill=black!70, inner sep=1.2pt] at (8,1.639) {};
+  \node[circle, fill=black!70, inner sep=1.2pt] at (9,2.788) {};
+  \node[circle, fill=black!70, inner sep=1.2pt] at (10,3.639) {};
+  \node[circle, fill=black!70, inner sep=1.2pt] at (11,2.945) {};
+  \node[circle, fill=black!70, inner sep=1.2pt] at (12,3.973) {};
+  \node[circle, fill=black!70, inner sep=1.2pt] at (13,2.842) {};
+  \node[circle, fill=black!70, inner sep=1.2pt] at (14,2.746) {};
+  \node[circle, fill=black!70, inner sep=1.2pt] at (15,3.670) {};
+  \node[circle, fill=black!70, inner sep=1.2pt] at (16,2.018) {};
+  \node[circle, fill=black!70, inner sep=1.2pt] at (17,4.682) {};
+  \node[circle, fill=black!70, inner sep=1.2pt] at (18,3.748) {};
+  \node[circle, fill=black!70, inner sep=1.2pt] at (19,2.376) {};
+  \node[circle, fill=black!70, inner sep=1.2pt] at (20,5.358) {};
+  \node[circle, fill=black!70, inner sep=1.2pt] at (21,5.003) {};
+  \node[circle, fill=black!70, inner sep=1.2pt] at (22,3.868) {};
+  \node[circle, fill=black!70, inner sep=1.2pt] at (23,3.584) {};
+  \node[circle, fill=black!70, inner sep=1.2pt] at (24,5.141) {};
+  \node[circle, fill=black!70, inner sep=1.2pt] at (25,2.384) {};
+  \node[circle, fill=black!70, inner sep=1.2pt] at (26,3.097) {};
+  \node[circle, fill=black!70, inner sep=1.2pt] at (27,7.139) {};
+  \node[circle, fill=black!70, inner sep=1.2pt] at (28,5.809) {};
+  \node[circle, fill=black!70, inner sep=1.2pt] at (29,7.556) {};
+  \node[circle, fill=black!70, inner sep=1.2pt] at (30,5.938) {};
+  \node[circle, fill=black!70, inner sep=1.2pt] at (31,8.895) {};
+  \node[circle, fill=black!70, inner sep=1.2pt] at (32,3.892) {};
+  % MCO séparées sur chaque sous-échantillon.
+  \draw[blue!70!black, thick] (1,0.858) -- (12,3.550);
+  \draw[red!75!black, thick] (21,3.733) -- (32,6.652);
+  \node[anchor=west, align=left] at (32.8,4.0) {\footnotesize $F=\dfrac{SCR_2}{SCR_1}$\\\footnotesize $\phantom{F}=15{,}0$};
+\end{tikzpicture}

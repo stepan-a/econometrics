@@ -1,0 +1,57 @@
+% Exercice 32 (offre et demande) : pourquoi les MCO échouent et comment
+% l'instrument W retrouve la courbe de demande.
+%
+% Demande : P = 7 - 0.8 Q + u, offre : P = 1 + 0.6 Q + s, avec s = gamma_2 W + v.
+% Les neuf équilibres croisent u dans {-0.9, 0, 0.9} et s dans {-1.5, 0, 1.5}.
+% La droite des MCO est la régression de Q sur P sur ces neuf points
+% (Q = 7.00 - 0.759 P). À droite, les mêmes points sont regroupés selon la
+% valeur de l'instrument ; la moyenne de chaque groupe est sur la demande.
+\begin{tikzpicture}[>=stealth, scale=0.68,
+  pt/.style={circle, fill=black!70, inner sep=1.3pt},
+  axe/.style={->, black!70}]
+
+  % ---------------------------------------------------------------- gauche
+  \begin{scope}
+    \draw[axe] (0,0) -- (7.6,0) node[below] {\small $Q$};
+    \draw[axe] (0,0) -- (0,6.2) node[left]  {\small $P$};
+    % Demandes (déplacées par u) et offres (déplacées par s).
+    \foreach \u in {-0.9,0,0.9}
+      \draw[blue!45, thin] (1.6,{7-0.8*1.6+\u}) -- (7.2,{7-0.8*7.2+\u});
+    \foreach \s in {-1.5,0,1.5}
+      \draw[red!45, thin] ({max(0.4,(0.3-1-\s)/0.6)},{max(0.3,1+0.6*0.4+\s)})
+        -- ({min(7.2,(5.9-1-\s)/0.6)},{min(5.9,1+0.6*7.2+\s)});
+    % Les équilibres observés.
+    \foreach \q/\p in {4.71/2.33, 3.64/3.19, 2.57/4.04, 5.36/2.71, 4.29/3.57,
+                       3.21/4.43, 6.00/3.10, 4.93/3.96, 3.86/4.81}
+      \node[pt] at (\q,\p) {};
+    % Droite des MCO (régression de Q sur P).
+    \draw[black, thick, dashed] ({7-0.759*1.6},1.6) -- ({7-0.759*5.5},5.5)
+      node[above] {\footnotesize MCO};
+    \node[blue!70!black, anchor=west] at (7.2,{7-0.8*7.2}) {\footnotesize $D$};
+    \node[red!70!black, anchor=west] at (7.2,{1+0.6*7.2-1.5}) {\footnotesize $O$};
+    \node[align=center] at (3.8,-1.1) {\small (a) Ce que voit l'économètre};
+  \end{scope}
+
+  % ---------------------------------------------------------------- droite
+  \begin{scope}[xshift=10cm]
+    \draw[axe] (0,0) -- (7.6,0) node[below] {\small $Q$};
+    \draw[axe] (0,0) -- (0,6.2) node[left]  {\small $P$};
+    % La demande moyenne (u = 0), que l'on cherche à estimer.
+    \draw[blue!70!black, very thick] (1.6,{7-0.8*1.6}) -- (7.2,{7-0.8*7.2})
+      node[right] {\footnotesize $D$};
+    % Une offre par valeur de l'instrument, et les équilibres correspondants.
+    \foreach \s/\c in {-1.5/orange!90!black, 0/red!75!black, 1.5/violet!80!black} {
+      \draw[\c, thin] ({max(0.4,(0.3-1-\s)/0.6)},{max(0.3,1+0.6*0.4+\s)})
+        -- ({min(7.2,(5.9-1-\s)/0.6)},{min(5.9,1+0.6*7.2+\s)});
+      \foreach \u in {-0.9,0.9}
+        \node[circle, fill=\c, fill opacity=.55, inner sep=1.3pt]
+          at ({(6+\u-\s)/1.4},{1+0.6*(6+\u-\s)/1.4+\s}) {};
+      \node[circle, draw=\c, fill=white, very thick, inner sep=2.2pt]
+        at ({(6-\s)/1.4},{1+0.6*(6-\s)/1.4+\s}) {};
+    }
+    \node[orange!90!black, anchor=west]  at (7.2,{1+0.6*7.2-1.5}) {\footnotesize $W$ bas};
+    \node[violet!80!black, anchor=south west] at ({(5.9-2.5)/0.6},5.9) {\footnotesize $W$ haut};
+    \node[align=center] at (3.8,-1.1) {\small (b) Les mêmes points, regroupés selon $W$};
+  \end{scope}
+
+\end{tikzpicture}

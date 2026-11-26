@@ -1,0 +1,80 @@
+% Exercice 31 (erreurs de mesure) : le théorème d'atténuation.
+%
+% Modèle : y = 1 + x + eps, x ~ N(0,1), eps ~ N(0, 0.35^2) ; on observe
+% x* = x + u avec u ~ N(0,1), donc lambda = sigma_x^2/(sigma_x^2+sigma_u^2) = 1/2.
+% 20 observations tirées avec numpy.random.default_rng(385). Les droites sont
+% les MCO calculées exactement sur les points tracés :
+%   vrai nuage     : y = 1.146 + 1.005 x
+%   nuage observé  : y = 1.098 + 0.508 x*
+% Généré par un script Python (données figées ici).
+\begin{tikzpicture}[>=stealth, x=1.2cm, y=1.0cm]
+  \draw[->, black!70] (-2.9,-1.3) -- (2.6,-1.3) node[below] {\small $x$, $x^{*}$};
+  \draw[->, black!70] (-2.9,-1.3) -- (-2.9,3.6) node[left] {\small $y$};
+  \draw[black!25] (0.588,1.667) -- (1.127,1.667);
+  \draw[black!25] (0.678,1.266) -- (-0.448,1.266);
+  \draw[black!25] (0.321,1.560) -- (0.470,1.560);
+  \draw[black!25] (1.264,2.541) -- (1.077,2.541);
+  \draw[black!25] (-0.795,1.376) -- (0.531,1.376);
+  \draw[black!25] (-0.441,0.388) -- (-0.348,0.388);
+  \draw[black!25] (0.157,1.079) -- (0.004,1.079);
+  \draw[black!25] (0.287,1.165) -- (0.788,1.165);
+  \draw[black!25] (1.181,2.208) -- (0.056,2.208);
+  \draw[black!25] (0.786,1.856) -- (1.924,1.856);
+  \draw[black!25] (-0.465,1.150) -- (0.236,1.150);
+  \draw[black!25] (-0.575,0.333) -- (-0.560,0.333);
+  \draw[black!25] (-1.139,-0.767) -- (0.017,-0.767);
+  \draw[black!25] (0.039,0.957) -- (0.781,0.957);
+  \draw[black!25] (1.128,2.585) -- (1.541,2.585);
+  \draw[black!25] (-0.472,0.665) -- (-2.477,0.665);
+  \draw[black!25] (-1.233,-0.136) -- (-2.573,-0.136);
+  \draw[black!25] (-0.209,1.008) -- (0.269,1.008);
+  \draw[black!25] (0.688,2.377) -- (1.762,2.377);
+  \draw[black!25] (-1.079,0.345) -- (-0.903,0.345);
+  \node[circle, fill=blue!70!black, inner sep=1.3pt] at (0.588,1.667) {};
+  \node[circle, fill=blue!70!black, inner sep=1.3pt] at (0.678,1.266) {};
+  \node[circle, fill=blue!70!black, inner sep=1.3pt] at (0.321,1.560) {};
+  \node[circle, fill=blue!70!black, inner sep=1.3pt] at (1.264,2.541) {};
+  \node[circle, fill=blue!70!black, inner sep=1.3pt] at (-0.795,1.376) {};
+  \node[circle, fill=blue!70!black, inner sep=1.3pt] at (-0.441,0.388) {};
+  \node[circle, fill=blue!70!black, inner sep=1.3pt] at (0.157,1.079) {};
+  \node[circle, fill=blue!70!black, inner sep=1.3pt] at (0.287,1.165) {};
+  \node[circle, fill=blue!70!black, inner sep=1.3pt] at (1.181,2.208) {};
+  \node[circle, fill=blue!70!black, inner sep=1.3pt] at (0.786,1.856) {};
+  \node[circle, fill=blue!70!black, inner sep=1.3pt] at (-0.465,1.150) {};
+  \node[circle, fill=blue!70!black, inner sep=1.3pt] at (-0.575,0.333) {};
+  \node[circle, fill=blue!70!black, inner sep=1.3pt] at (-1.139,-0.767) {};
+  \node[circle, fill=blue!70!black, inner sep=1.3pt] at (0.039,0.957) {};
+  \node[circle, fill=blue!70!black, inner sep=1.3pt] at (1.128,2.585) {};
+  \node[circle, fill=blue!70!black, inner sep=1.3pt] at (-0.472,0.665) {};
+  \node[circle, fill=blue!70!black, inner sep=1.3pt] at (-1.233,-0.136) {};
+  \node[circle, fill=blue!70!black, inner sep=1.3pt] at (-0.209,1.008) {};
+  \node[circle, fill=blue!70!black, inner sep=1.3pt] at (0.688,2.377) {};
+  \node[circle, fill=blue!70!black, inner sep=1.3pt] at (-1.079,0.345) {};
+  \node[circle, draw=red!75!black, thick, fill=white, inner sep=1.3pt] at (1.127,1.667) {};
+  \node[circle, draw=red!75!black, thick, fill=white, inner sep=1.3pt] at (-0.448,1.266) {};
+  \node[circle, draw=red!75!black, thick, fill=white, inner sep=1.3pt] at (0.470,1.560) {};
+  \node[circle, draw=red!75!black, thick, fill=white, inner sep=1.3pt] at (1.077,2.541) {};
+  \node[circle, draw=red!75!black, thick, fill=white, inner sep=1.3pt] at (0.531,1.376) {};
+  \node[circle, draw=red!75!black, thick, fill=white, inner sep=1.3pt] at (-0.348,0.388) {};
+  \node[circle, draw=red!75!black, thick, fill=white, inner sep=1.3pt] at (0.004,1.079) {};
+  \node[circle, draw=red!75!black, thick, fill=white, inner sep=1.3pt] at (0.788,1.165) {};
+  \node[circle, draw=red!75!black, thick, fill=white, inner sep=1.3pt] at (0.056,2.208) {};
+  \node[circle, draw=red!75!black, thick, fill=white, inner sep=1.3pt] at (1.924,1.856) {};
+  \node[circle, draw=red!75!black, thick, fill=white, inner sep=1.3pt] at (0.236,1.150) {};
+  \node[circle, draw=red!75!black, thick, fill=white, inner sep=1.3pt] at (-0.560,0.333) {};
+  \node[circle, draw=red!75!black, thick, fill=white, inner sep=1.3pt] at (0.017,-0.767) {};
+  \node[circle, draw=red!75!black, thick, fill=white, inner sep=1.3pt] at (0.781,0.957) {};
+  \node[circle, draw=red!75!black, thick, fill=white, inner sep=1.3pt] at (1.541,2.585) {};
+  \node[circle, draw=red!75!black, thick, fill=white, inner sep=1.3pt] at (-2.477,0.665) {};
+  \node[circle, draw=red!75!black, thick, fill=white, inner sep=1.3pt] at (-2.573,-0.136) {};
+  \node[circle, draw=red!75!black, thick, fill=white, inner sep=1.3pt] at (0.269,1.008) {};
+  \node[circle, draw=red!75!black, thick, fill=white, inner sep=1.3pt] at (1.762,2.377) {};
+  \node[circle, draw=red!75!black, thick, fill=white, inner sep=1.3pt] at (-0.903,0.345) {};
+  \draw[blue!70!black, very thick] (-1.5,-0.361) -- (1.6,2.753);
+  \draw[red!75!black, very thick, dashed] (-2.75,-0.298) -- (2.2,2.215);
+  \node[anchor=north west, align=left] at (2.75,3.4) {\footnotesize
+    \tikz\node[circle, fill=blue!70!black, inner sep=1.3pt]{}; $(x_t,y_t)$, inobservé\\
+    \footnotesize\tikz\node[circle, draw=red!75!black, thick, inner sep=1.3pt]{}; $(x_t^{*},y_t)$, observé\\
+    \footnotesize\tikz\draw[blue!70!black, very thick] (0,0) -- (0.5,0); MCO de $y$ sur $x$~: pente $1{,}00$\\
+    \footnotesize\tikz\draw[red!75!black, very thick, dashed] (0,0) -- (0.5,0); MCO de $y$ sur $x^{*}$~: pente $0{,}51$};
+\end{tikzpicture}

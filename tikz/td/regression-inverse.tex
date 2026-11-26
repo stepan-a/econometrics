@@ -1,0 +1,40 @@
+% Exercice 16 (régresser y sur x ou x sur y) : 40 points tirés d'une loi
+% normale bivariée de corrélation 0.6 (numpy, graine 7), translatés.
+% Moyennes : xbar = 3.281, ybar = 2.761. Pentes des MCO :
+% y sur x : 0.626 ; x sur y : 0.649, soit une pente 1/0.649 = 1.542 dans le
+% plan (x, y). Produit des pentes = R^2 = 0.406.
+\begin{tikzpicture}[>=stealth, scale=0.95]
+
+  \def\xm{3.281} \def\ym{2.761}
+  \draw[->, black!70] (0,0) -- (6.2,0) node[below] {\small $x$};
+  \draw[->, black!70] (0,0) -- (0,5.4) node[left]  {\small $y$};
+
+  \begin{scope}
+    \clip (0.3,0.2) rectangle (6,5.2);
+    % y sur x : minimise les écarts verticaux.
+    \draw[blue!70!black, very thick] (0.3,{\ym+0.626*(0.3-\xm)}) -- (6,{\ym+0.626*(6-\xm)});
+    % x sur y, retournée : minimise les écarts horizontaux.
+    \draw[red!75!black, very thick] ({\xm+(0.2-\ym)/1.542},0.2) -- ({\xm+(5.2-\ym)/1.542},5.2);
+  \end{scope}
+
+  \foreach \x/\y in {3.50/3.24, 3.23/2.12, 3.05/1.93, 3.56/4.11, 3.01/2.21,
+    3.99/3.58, 3.61/2.32, 3.47/3.54, 2.16/1.83, 1.60/0.83, 1.66/1.71,
+    2.23/2.46, 3.66/2.94, 0.98/1.06, 3.45/3.06, 1.97/1.70, 2.52/1.77,
+    4.56/2.99, 3.47/3.69, 2.92/2.56, 3.61/3.12, 2.27/2.33, 4.86/2.58,
+    4.36/3.61, 2.86/4.22, 4.26/2.50, 3.57/3.51, 3.31/3.43, 3.43/3.49,
+    4.94/3.32, 3.70/2.75, 3.63/2.13, 2.92/2.50, 4.40/4.46, 2.18/1.57,
+    4.15/1.79, 3.04/2.64, 4.76/4.31, 3.17/2.51, 3.25/4.07}
+    \fill[black!55] (\x,\y) circle (1.4pt);
+
+  % Le point moyen, commun aux deux droites.
+  \draw[black!45, dotted] (\xm,0) -- (\xm,\ym) -- (0,\ym);
+  \node[below] at (\xm,0) {\footnotesize $\bar x$};
+  \node[left]  at (0,\ym) {\footnotesize $\bar y$};
+  \node[circle, draw=black, fill=white, thick, inner sep=2pt] at (\xm,\ym) {};
+
+  \node[blue!70!black, anchor=west, align=left] at (6.05,4.4)
+    {\footnotesize $y$ sur $x$\\[-1pt]\footnotesize pente $\hat b_{y|x}=0{,}63$};
+  \node[red!75!black, anchor=south] at ({\xm+(5.2-\ym)/1.542},5.2)
+    {\footnotesize $x$ sur $y$ : pente $1/\hat b_{x|y}=1{,}54$};
+
+\end{tikzpicture}

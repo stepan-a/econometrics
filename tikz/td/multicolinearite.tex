@@ -1,0 +1,46 @@
+% Exercice 20 (multicolinéarité) : régions de confiance jointes à 95 % de
+% (b_2, b_3) pour des régresseurs centrés réduits de corrélation rho.
+%
+% Adapté de tikz/chapitre-2/multicolinearite-ellipse.tex (notations de
+% l'exercice : pentes b_2 et b_3). La variance vaut
+% sigma^2/(T(1-rho^2)) [[1,-rho],[-rho,1]] ; ses vecteurs propres sont (1,-1)
+% et (1,1), de valeurs propres sigma^2/(T(1-rho)) et sigma^2/(T(1+rho)). Les
+% demi-axes de l'ellipse à 95 % valent sqrt(5,991 sigma^2/(T(1-+rho))) ; avec
+% sigma^2/T = 1 et l'échelle 0,5 :
+%   rho = 0   : 1,224 et 1,224
+%   rho = 0,6 : 1,935 (selon (1,-1)) et 0,968 (selon (1,1))
+%   rho = 0,9 : 3,870 (selon (1,-1)) et 0,888 (selon (1,1))
+% Le grand axe, selon (1,-1), est la direction b_2 - b_3 (mal estimée) ; le
+% petit axe, selon (1,1), est la direction b_2 + b_3 (bien estimée).
+\begin{tikzpicture}[>=stealth]
+
+  \draw[->] (-0.4,0) -- (7.4,0) node[below right] {$b_2$};
+  \draw[->] (0,-0.4) -- (0,7.4) node[left] {$b_3$};
+
+  % Les deux directions propres.
+  \draw[black!35, dashed] (0.55,6.45) -- (6.45,0.55);
+  \draw[black!35, dashed] (2.3,2.3) -- (4.9,4.9);
+
+  % rho = 0
+  \draw[thick, blue!70!black, rotate around={-45:(3.5,3.5)}]
+    (3.5,3.5) ellipse [x radius=1.224, y radius=1.224];
+  % rho = 0,6
+  \draw[thick, green!45!black, rotate around={-45:(3.5,3.5)}]
+    (3.5,3.5) ellipse [x radius=1.935, y radius=0.968];
+  % rho = 0,9
+  \draw[thick, red!75!black, rotate around={-45:(3.5,3.5)}]
+    (3.5,3.5) ellipse [x radius=3.870, y radius=0.888];
+
+  \fill (3.5,3.5) circle (1.8pt);
+  \node[anchor=north, font=\footnotesize] at (3.5,3.38) {$\beta$};
+
+  \node[font=\footnotesize, black!70, anchor=south west, align=left]
+    at (4.9,4.9) {$b_2+b_3$~: bien estimée};
+  \node[font=\footnotesize, black!70, anchor=south west, align=left]
+    at (0.55,6.45) {$b_2-b_3$~: mal estimée};
+
+  \node[blue!70!black,  anchor=west, font=\footnotesize] at (7.6,3.2) {$\rho = 0$};
+  \node[green!45!black, anchor=west, font=\footnotesize] at (7.6,2.5) {$\rho = 0{,}6$};
+  \node[red!75!black,   anchor=west, font=\footnotesize] at (7.6,1.8) {$\rho = 0{,}9$};
+
+\end{tikzpicture}

@@ -8,6 +8,7 @@
 \usepackage{float}
 \usepackage[french]{babel}
 \usepackage{tikz}
+\usepackage{needspace}
 
 \usepackage{palatino}
 
@@ -23,16 +24,22 @@
 \newcounter{enumber}
 \setcounter{enumber}{0}
 
-\newcommand{\question}{\par\medskip\textbf{(\addtocounter{qnumber}{1}\theqnumber)}\,}
+\newcommand{\question}{\par\bigskip\textbf{(\addtocounter{qnumber}{1}\theqnumber)}\,}
 \newcommand{\exercice}{\refstepcounter{enumber}\textbf{\textsc{Exercice} \theenumber}.\,}
 
 % Ouvre un exercice en remettant le compteur de questions à zéro. Les deux
 % compteurs sont indépendants de ceux de fiche-exercices.tex : toute insertion
 % d'un exercice dans la fiche doit être répercutée ici, faute de quoi les deux
 % documents se désynchronisent silencieusement.
-\newcommand{\nouvelexercice}{\setcounter{qnumber}{0}\bigskip\exercice}
+% Si moins de six lignes restent sur la page, l'exercice commence sur la page
+% suivante : on évite ainsi un titre d'exercice isolé en bas de page.
+\newcommand{\nouvelexercice}{\setcounter{qnumber}{0}\par
+  \needspace{6\baselineskip}\vspace{2\baselineskip}%
+  \exercice\par\nopagebreak}
 
 \setlength{\parindent}{0cm}
+% Un blanc entre les paragraphes, pour aérer les corrections.
+\setlength{\parskip}{0.6\baselineskip plus 2pt minus 1pt}
 
 % Aides à la lecture autonome des corrections.
 %  - rappel  : résultat de cours ou outil mathématique utilisé dans le calcul ;
@@ -41,9 +48,10 @@
 \usepackage[most]{tcolorbox}
 \newtcolorbox{rappel}{breakable, colback=black!4, colframe=black!35,
   boxrule=0.4pt, arc=1mm, left=2mm, right=2mm, top=1mm, bottom=1mm,
-  fontupper=\small, before upper={\textbf{Rappel.}\ }}
-\newcommand{\methode}{\textit{Méthode.}\ }
-\newcommand{\attention}{\textbf{\textit{Attention.}}\ }
+  fontupper=\small, before upper={\textbf{Rappel.}\ },
+  before skip=\baselineskip, after skip=\baselineskip}
+\newcommand{\methode}{\par\textit{Méthode.}\ }
+\newcommand{\attention}{\par\textbf{\textit{Attention.}}\ }
 
 % Absorbe les petits dépassements de justification (lignes trop longues) en
 % répartissant l'élasticité sur les espaces plutôt que dans la marge.
@@ -743,6 +751,29 @@ contrôlées~». L'intérêt pratique est double~: on n'inverse que des matrices
 taille $K_2$, et les propriétés statistiques de $\hat{\mathbf b}_2$ sont
 inchangées.
 
+
+La figure~\ref{fig:fwl-plan} donne la géométrie de ce résultat dans le cas de
+deux explicatives.
+
+\begin{figure}[H]
+  \centering
+  \input{../tikz/td/fwl-plan.tex}
+  \caption{Le théorème de Frisch-Waugh-Lovell dans le plan engendré par
+    $\mathbf x_1$ et $\mathbf x_2$ (le résidu $\hat\epsilon$, orthogonal à ce
+    plan, n'est pas représenté~: seule la prédiction $\hat{\mathbf y}$ compte).
+    La régression longue décompose $\hat{\mathbf y}$ \emph{obliquement},
+    parallèlement aux explicatives~: $\hat{\mathbf y} = \hat b_1\mathbf x_1 +
+    \hat b_2\mathbf x_2$ (en bleu, ici $\hat b_1=0{,}8$ et $\hat b_2=1{,}5$). La
+    régression courte sur $\mathbf x_1$ seul projette \emph{orthogonalement}~:
+    $P_1\mathbf y = 1{,}4\,\mathbf x_1$, un coefficient différent de
+    $\hat b_1$ car $\mathbf x_2$ n'est pas orthogonal à $\mathbf x_1$. En rouge,
+    les parties de $\mathbf x_2$ et de $\mathbf y$ orthogonales à $\mathbf x_1$
+    (les résidus de leurs régressions sur $\mathbf x_1$)~: elles sont
+    colinéaires, dans le rapport $\hat b_2$. Régresser $M_1\mathbf y$ sur
+    $M_1\mathbf x_2$ redonne donc exactement $\hat b_2$.}
+  \label{fig:fwl-plan}
+\end{figure}
+
 \nouvelexercice\label{ex:mc-convergence} \textit{Exercice de simulation. On donne ici les résultats
 attendus et leur lecture~; les scripts correspondants figurent dans
 \texttt{exercices/E00.py} et \texttt{exercices/E01.py}.}
@@ -1071,6 +1102,26 @@ la question (4) montre que la variance $\rho^2\sigma_2^2 + \sigma_1^2(1-\rho^2)$
 de $X_1$ reste égale à $\sigma^2$, la régression vers la moyenne étant
 compensée par la variance conditionnelle. C'est de cette étude que le mot
 «~régression~» est resté attaché à la méthode.
+
+
+La figure~\ref{fig:galton} représente cette situation en variables centrées
+réduites.
+
+\begin{figure}[H]
+  \centering
+  \input{../tikz/td/galton.tex}
+  \caption{Régression vers la moyenne. L'ellipse contient l'essentiel de la
+    distribution d'un couple gaussien centré réduit de corrélation $\rho=0{,}6$
+    (tailles des parents $z_2$ et des enfants $z_1$). Son grand axe est la
+    première bissectrice $z_1=z_2$, mais l'espérance conditionnelle
+    $\mathbb E[z_1|z_2]=\rho z_2$ (en bleu) est moins inclinée~: elle passe par
+    les points où l'ellipse a une tangente verticale. Des parents à deux
+    écarts-types au-dessus de la moyenne ($z_2=2$) ont en moyenne des enfants à
+    $1{,}2$ écart-type seulement. Le phénomène est symétrique~: l'espérance des
+    parents sachant les enfants, $\mathbb E[z_2|z_1]=\rho z_1$ (en rouge),
+    «~régresse~» elle aussi vers la moyenne.}
+  \label{fig:galton}
+\end{figure}
 
 \nouvelexercice\label{ex:r2}
 
@@ -2114,6 +2165,23 @@ direction de la variable expliquée} (verticalement pour la première, horizonta
 pour la seconde)~: le critère n'est pas symétrique, et changer de variable
 expliquée change le problème.
 
+La figure~\ref{fig:regression-inverse} illustre les questions 3 et 4 sur un
+échantillon simulé.
+
+\begin{figure}[H]
+  \centering
+  \input{../tikz/td/regression-inverse.tex}
+  \caption{Les deux droites des MCO sur un même nuage de $40$ points
+    ($R^2=0{,}41$). La régression de $y$ sur $x$ (en bleu) minimise les écarts
+    \emph{verticaux}~; celle de $x$ sur $y$, tracée dans le même plan (en rouge),
+    minimise les écarts \emph{horizontaux}. Les deux droites passent par le
+    point moyen $(\bar x,\bar y)$, mais la première est plus plate~: le produit
+    des pentes $0{,}63\times 0{,}65$ vaut $R^2$, et non $1$. Plus le nuage est
+    dispersé, plus l'angle entre les deux droites est grand~; elles ne se
+    confondent que si les points sont alignés.}
+  \label{fig:regression-inverse}
+\end{figure}
+
 \question C'est exactement le mécanisme de Galton
 (exercice~\ref{ex:normale-bivariee}). Là-bas, avec $\sigma_1=\sigma_2$, la pente
 de l'espérance conditionnelle valait $\rho<1$ dans un sens comme dans
@@ -2284,6 +2352,24 @@ Retirer l'observation modifie alors radicalement l'estimation~: un seul point
 détermine une partie du résultat. (Pour $h_{tt}=1$ exactement,
 $X_{(t)}'X_{(t)}$ n'est plus inversible.) C'est précisément la situation du
 quatrième jeu de données d'Anscombe (exercice~\ref{ex:r2}, question~7).
+
+
+La figure~\ref{fig:levier} montre un tel point sur un exemple.
+
+\begin{figure}[H]
+  \centering
+  \input{../tikz/td/levier.tex}
+  \caption{Une observation à fort levier. Dix points sont proches d'une droite
+    de pente $0{,}6$~; le onzième (cercle rouge) est éloigné des autres en $x$,
+    d'où un levier $h_{tt}=0{,}69$, près de quatre fois le levier moyen
+    $K/T=0{,}18$. À lui seul, il fait passer la pente estimée de $0{,}59$ (en
+    bleu, sans lui) à $0{,}13$ (en rouge, avec lui). Parce qu'il «~tire~» la
+    droite vers lui, son résidu ordinaire est petit
+    ($\hat\epsilon_t=-1{,}26$)~; l'erreur commise en le prévoyant sans l'avoir
+    utilisé est bien plus grande~:
+    $\hat\epsilon_t/(1-h_{tt}) = -1{,}26/0{,}31 = -4{,}11$ (question~4).}
+  \label{fig:levier}
+\end{figure}
 
 \question \textbf{Lien avec HC3.} Sous homoscédasticité, les résidus
 s'écrivent $\hat\epsilon = M\varepsilon$ avec $M=I-H$ (exercice~\ref{ex:s2}), donc
@@ -2544,6 +2630,23 @@ le salaire ($\beta_2>0$) et est vraisemblablement corrélé positivement aux
 études ($\sigma_{xz}>0$)~: les MCO \emph{sur-estiment} le rendement de
 l'éducation, en lui attribuant une part de l'effet du talent.
 
+\begin{figure}[H]
+  \centering
+  \input{../tikz/td/variable-omise.tex}
+  \caption{Le canal du biais de variable omise. On cherche l'effet $\beta_1$
+    des études sur le salaire. Mais le talent, non observé, est corrélé aux
+    études ($\sigma_{xz}>0$) et agit lui-même sur le salaire ($\beta_2>0$)~:
+    en l'omettant, la régression de $y$ sur $x$ fait passer par $x$ une partie
+    de l'effet du talent. Le biais emprunte le chemin rouge~; son signe est
+    celui du produit des deux flèches rouges, $\beta_2\,\sigma_{xz}$.}
+  \label{fig:variable-omise}
+\end{figure}
+
+La figure~\ref{fig:variable-omise} résume ce raisonnement~: un biais de
+variable omise exige \emph{deux} ingrédients à la fois, une variable omise qui
+agit sur $y$ \emph{et} qui est corrélée au régresseur retenu. Qu'une des deux
+flèches rouges manque, et le biais disparaît.
+
 \question \textbf{Espérance de $s^2$.} Dans le modèle tronqué, les résidus sont
 $\hat\epsilon = M_1\mathbf y$ et $SSE = \mathbf y'M_1\mathbf y$ ($M_1$ symétrique
 idempotente). Comme $M_1X_1 = 0$, la partie $X_1\beta_1$ disparaît~:
@@ -2728,6 +2831,24 @@ $\mathbb V[U+V] = \mathbb V[U]+\mathbb V[V]+2\,\mathrm{cov}(U,V)$~:
   = \frac{2\epsvar}{T(1+\rho)}
 \]
 qui ne diverge pas (elle tend vers $\epsvar/T$).
+
+\begin{figure}[H]
+  \centering
+  \input{../tikz/td/multicolinearite.tex}
+  \caption{Régions de confiance jointes à $95\,\%$ de $(b_2,b_3)$ pour trois
+    valeurs de la corrélation $\rho$ entre $x_2$ et $x_3$ (avec
+    $\epsvar/T=1$). Plus $\rho$ est proche de $1$, plus l'ellipse s'allonge
+    selon la direction $(1,-1)$, celle de $b_2-b_3$~: les données ne savent pas
+    répartir l'effet entre les deux variables. Elle reste en revanche étroite
+    selon $(1,1)$~: la somme $b_2+b_3$ est toujours estimée avec précision.
+    L'inclinaison à $-45^\circ$ traduit la corrélation $-\rho$ entre les deux
+    estimateurs.}
+  \label{fig:multicolinearite}
+\end{figure}
+
+La figure~\ref{fig:multicolinearite} donne une image de ces deux résultats~:
+l'ellipse s'étire dans la direction où l'information manque, et pas dans
+l'autre.
 
 \question \textbf{Le facteur d'inflation de la variance.} La régression de
 $x_2$ sur $x_3$ (et la constante) est une régression simple~; son coefficient
@@ -3724,6 +3845,26 @@ Le biais «~déborde~» de $m$ sur $x$ parce que les deux régresseurs sont
 corrélés ($\gamma\neq0$). Ajouter une variable n'est donc pas une opération
 neutre.
 
+\begin{figure}[H]
+  \centering
+  \input{../tikz/td/mauvais-controle.tex}
+  \caption{Le graphe causal de l'exercice. Les études $x$ agissent sur le
+    salaire $y$ directement ($\beta$, en bleu) et indirectement en passant par
+    la profession $m$ ($\delta\gamma$, en orange). La régression courte mesure
+    la somme des deux, la régression longue ne garde que la flèche bleue. Si les
+    perturbations $u$ et $\varepsilon$ sont corrélées (tirets rouges),
+    contrôler par $m$ ouvre un chemin parasite
+    $x\rightarrow m\leftarrow u \leftrightarrow\varepsilon\rightarrow y$~:
+    à profession donnée, un $x$ élevé signale un $u$ faible, donc un
+    $\varepsilon$ atypique, et le coefficient de $x$ est biaisé.}
+  \label{fig:mauvais-controle}
+\end{figure}
+
+La figure~\ref{fig:mauvais-controle} permet de lire ce résultat~: $m$ est
+une conséquence de $x$ (ce n'est pas une cause commune de $x$ et de $y$),
+et la «~contrôler~» coupe le canal indirect~; lorsque
+$\sigma_{u\varepsilon}\neq0$, elle ouvre en outre un chemin qui n'existait pas.
+
 \question Avec $x$ = années d'études, $m$ = profession et $y$ = salaire~: la
 profession est un \emph{canal} par lequel l'éducation agit sur le salaire
 (étudier permet d'accéder à des emplois mieux rémunérés). Contrôler par la
@@ -4594,6 +4735,23 @@ certains sujets d'examen~: c'est la même expression. Le rapport
 $\sigma_x^2/(\sigma_x^2+\sigma_u^2)$ est la part de la variance du régresseur
 observé qui provient du «~vrai~» signal.
 
+\begin{figure}[H]
+  \centering
+  \input{../tikz/td/erreurs-mesure.tex}
+  \caption{Le théorème d'atténuation sur $20$ observations simulées
+    ($\beta=1$, $\sigma_u^2=\sigma_x^2$, donc $\lambda=1/2$). Chaque point vrai
+    $(x_t,y_t)$ (disque bleu) est déplacé \emph{horizontalement} par le bruit
+    de mesure $u_t$ vers le point observé $(x_t^{*},y_t)$ (cercle rouge)~: $y$
+    ne change pas, mais le nuage s'étale en abscisse. La droite des MCO sur
+    les données observées est nettement plus plate~: sa pente est environ la
+    moitié de la vraie.}
+  \label{fig:erreurs-mesure}
+\end{figure}
+
+La figure~\ref{fig:erreurs-mesure} montre le mécanisme~: le bruit de mesure
+étire le nuage dans la direction de $x$ sans rien changer en $y$, ce qui
+aplatit mécaniquement la droite des MCO.
+
 \question \textbf{Erreur de mesure sur la seule variable expliquée.} Si
 $\sigma_u^2 = 0$, alors $u_t=0$, $x_t^{*}=x_t$ et $w_t=\varepsilon_t+v_t$. Le
 calcul de la question~2 donne $\mathrm{cov}(x^{*},w)=0$~: le régresseur reste
@@ -4753,6 +4911,24 @@ revenu), qui déplace la demande sans figurer dans l'offre (pertinence si
 $\alpha_2\neq0$), et $Z_t' = (1,\ W_t,\ R_t)$. \textbf{C'est le déplacement
 d'une courbe qui permet d'identifier l'autre}~: les variations de la météo
 déplacent l'offre le long de la demande, et tracent ainsi la courbe de demande.
+
+\begin{figure}[H]
+  \centering
+  \input{../tikz/td/offre-demande.tex}
+  \caption{Simultanéité et instrumentation. (a) Les chocs de demande $u$
+    (droites bleues) et d'offre (droites rouges) se combinent~: les équilibres
+    observés forment un nuage, et la droite des MCO, qui passe au mieux dans ce
+    nuage, n'est ni la demande ni l'offre. (b) On regroupe les \emph{mêmes}
+    points selon la valeur de l'instrument $W$, qui ne déplace que l'offre. Dans
+    chaque groupe, les chocs de demande se compensent en moyenne~: la moyenne du
+    groupe (cercle blanc) est sur la courbe de demande. Relier ces moyennes,
+    c'est exactement ce que font les variables instrumentales~: n'utiliser que
+    la variation du prix provoquée par $W$.}
+  \label{fig:offre-demande}
+\end{figure}
+
+La figure~\ref{fig:offre-demande} illustre ce mécanisme sur un exemple
+numérique (demande $P = 7-0{,}8\,Q+u$, offre $P = 1+0{,}6\,Q+s$).
 
 \question \textbf{Les doubles moindres carrés.} Avec $L$ instruments et $K$
 régresseurs~:
@@ -4925,12 +5101,20 @@ instrument, c'est le carré de la statistique de Student de $\hat\pi$. La règle
 empirique usuelle (Staiger et Stock, 1997) est de considérer les instruments
 comme faibles si $F<10$. \textbf{Limites}~:
 \begin{itemize}
-\item ce seuil provient d'un calcul particulier (borner approximativement le
-  biais des doubles moindres carrés à $10\,\%$ de celui des MCO, dans un cadre
-  homoscédastique) et n'a aucune validité générale~; des travaux récents
-  montrent que pour qu'un test de Student à $5\,\%$ ait vraiment la bonne
-  taille, il faut un seuil bien plus élevé (de l'ordre de $100$ avec un
-  instrument)~;
+\item ce seuil a été motivé par le \emph{biais}~: Stock et Yogo (2005)
+  montrent que $F>10$ revient approximativement à tester, au seuil de $5\,\%$,
+  que le biais des doubles moindres carrés ne dépasse pas, dans le pire des
+  cas, $10\,\%$ de celui des MCO (sous homoscédasticité). Ce critère suppose
+  toutefois que le biais existe, donc que l'estimateur ait une espérance, ce
+  qui demande au moins trois instruments pour un régresseur endogène (les
+  moments n'existent que jusqu'à l'ordre $L-K$, question~4)~; dans le cas juste
+  identifié de cet exercice, il n'a pas de sens~;
+\item du point de vue de l'\emph{inférence}, le seuil est trop bas. Avec un
+  seul instrument, $F>10$ garantit seulement qu'un test de Student de niveau
+  nominal $5\,\%$ rejette à tort au plus $15\,\%$ du temps~; pour plafonner ce
+  taux à $10\,\%$, Stock et Yogo exigent $F>16{,}4$, et pour que le test ait
+  \emph{vraiment} un niveau de $5\,\%$ avec la valeur critique usuelle $1{,}96$,
+  il faut $F>104{,}7$ (Lee, McCrary, Moreira et Porter, 2022)~;
 \item il se dégrade lorsque les instruments sont nombreux ou les erreurs
   hétéroscédastiques~;
 \item sélectionner le modèle sur la base de $F$ puis conduire l'inférence comme
@@ -5072,6 +5256,25 @@ $\bar x_1\neq\bar x_0$ (en population)~: l'instrument doit effectivement
 déplacer $x$. On voit aussi immédiatement pourquoi la division est dangereuse
 si ce dénominateur est petit.
 
+\begin{figure}[H]
+  \centering
+  \input{../tikz/td/wald.tex}
+  \caption{L'estimateur de Wald sur $32$ observations simulées ($\beta=1$,
+    $x$ endogène, $z$ binaire). À l'intérieur de chaque groupe, $y$ et $x$
+    varient ensemble à cause de la perturbation commune~: la droite des MCO,
+    qui utilise toute la variation de $x$, a une pente trop forte. L'estimateur
+    de Wald n'utilise que le déplacement des \emph{moyennes} de groupe (cercles
+    blancs), provoqué par l'instrument~: la pente de la droite qui les relie
+    est $(\bar y_1-\bar y_0)/(\bar x_1-\bar x_0)$, ici très proche de $\beta$.}
+  \label{fig:wald}
+\end{figure}
+
+La figure~\ref{fig:wald} donne la lecture géométrique~: l'estimateur de Wald
+est la pente de la droite qui relie les deux points moyens
+$(\bar x_0,\bar y_0)$ et $(\bar x_1,\bar y_1)$. Lorsque la condition de
+pertinence est presque violée, ces deux points sont presque à la même
+abscisse et la pente devient arbitraire.
+
 \question \textbf{Application.} Ici $x_i\in\{0,1\}$~: la moyenne d'une
 indicatrice est une proportion, donc $\bar x_1$ est le taux de participation
 parmi les personnes tirées au sort et $\bar x_0$ celui parmi les autres.
@@ -5157,6 +5360,10 @@ $\mathbb E[\varepsilon]=0$, jamais la variance des erreurs.
 confusion la plus fréquente sur ce chapitre~: l'hétéroscédasticité touche la
 \emph{précision} de l'estimateur et la \emph{mesure} de cette précision, pas
 son centrage.
+
+La figure~\ref{fig:goldfeld-quandt} (exercice~\ref{ex:goldfeld-quandt}) montre
+un nuage hétéroscédastique typique~: la droite de régression reste bien placée,
+mais la dispersion autour d'elle s'ouvre en éventail.
 
 \textbf{Convergence.} Un estimateur sans biais dont la variance tend vers zéro
 converge en probabilité. En faisant apparaître des moyennes dans la variance
@@ -5534,6 +5741,23 @@ rapport a une loi \emph{exacte}.
   retient les sommes des carrés des résidus $SCR_1$ et $SCR_2$.
 \item On compare $SCR_2$ à $SCR_1$ par la statistique de la question~3.
 \end{enumerate}
+
+\begin{figure}[H]
+  \centering
+  \input{../tikz/td/goldfeld-quandt.tex}
+  \caption{Le test de Goldfeld-Quandt sur $T=32$ observations simulées dont
+    l'écart-type est proportionnel à $z$ (les pointillés marquent $\pm2$
+    écarts-types autour de la vraie droite)~: le nuage s'ouvre en éventail.
+    Les observations sont ordonnées selon $z$, les $c=8$ observations
+    centrales sont écartées, et l'on estime les MCO séparément sur les deux
+    sous-échantillons de $m=12$ observations. Les résidus sont bien plus
+    dispersés à droite~: $F = SCR_2/SCR_1 \simeq 15$, à comparer au quantile
+    à $95\,\%$ de $\mathcal F(10,10)$, environ $2{,}98$.}
+  \label{fig:goldfeld-quandt}
+\end{figure}
+
+La figure~\ref{fig:goldfeld-quandt} illustre la procédure sur un exemple
+simulé.
 
 \question \textbf{Pourquoi écarter les observations centrales}~: ce sont celles
 dont la variance est intermédiaire~; les inclure atténuerait le contraste entre
@@ -6294,6 +6518,23 @@ carrés. \textbf{Deux remèdes pratiques}~: écarter les observations concernée
 tronquer les probabilités ajustées dans un intervalle du type
 $[0{,}01\ ;\ 0{,}99]$ (au prix d'un choix tout aussi arbitraire). Aucune de ces
 solutions n'est satisfaisante.
+
+\begin{figure}[H]
+  \centering
+  \input{../tikz/td/probabilite-lineaire.tex}
+  \caption{Le modèle de probabilité linéaire sur $30$ observations simulées
+    (vraie probabilité logistique). (a) La droite des MCO (MPL) traverse le
+    nuage des $y_i\in\{0,1\}$ mais sort de $[0,1]$ aux deux extrémités (zones
+    rouges), alors que la courbe logit y reste par construction. (b) Le long de
+    la droite MPL, la variance estimée $\hat\pi_i(1-\hat\pi_i)$ est maximale
+    ($1/4$) au centre et devient \emph{négative} dans les zones rouges~: les
+    poids des MCG $1/[\hat\pi_i(1-\hat\pi_i)]$ n'y ont plus de sens.}
+  \label{fig:probabilite-lineaire}
+\end{figure}
+
+La figure~\ref{fig:probabilite-lineaire} résume les deux difficultés des
+questions~2 et~5~: la variance de l'erreur dépend de $x$, et elle devient
+négative là où la droite sort de $[0,1]$.
 
 \question Précisément à cause de la question précédente. La pondération promet un
 gain d'efficacité, mais elle se heurte à un obstacle structurel --- des poids

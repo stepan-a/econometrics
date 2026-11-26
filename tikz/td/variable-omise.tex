@@ -1,0 +1,31 @@
+% Exercice 19 (variable omise) : le canal du biais dans l'équation de salaire.
+%
+% Le talent z, non observé, est corrélé aux études x (sigma_xz > 0) et augmente
+% le salaire y (beta_2 > 0). En omettant z, la régression de y sur x attribue
+% aux études une partie de l'effet du talent :
+% plim b_1 = beta_1 + beta_2 sigma_xz / sigma_x^2, biais du signe de
+% beta_2 * sigma_xz (ici positif).
+\begin{tikzpicture}[>=stealth, scale=1,
+  var/.style={draw, rounded corners=2pt, thick, minimum width=2.2cm,
+              minimum height=0.8cm, align=center, font=\small}]
+
+  \node[var] (x) at (0,0)   {Études $x$};
+  \node[var] (y) at (6,0)   {Salaire $y$};
+  \node[var, dashed, black!65] (z) at (3,2.4) {Talent $z$\\[-1pt]{\scriptsize (non observé)}};
+
+  % L'effet que l'on cherche à mesurer.
+  \draw[->, very thick, blue!70!black] (x) -- (y)
+    node[midway, below] {\footnotesize $\beta_1$ (effet cherché)};
+
+  % Le canal du biais : x est corrélé à z, qui agit sur y.
+  \draw[<->, thick, dashed, red!75!black] (x) -- (z)
+    node[midway, above left] {\footnotesize $\sigma_{xz}>0$};
+  \draw[->, thick, red!75!black] (z) -- (y)
+    node[midway, above right] {\footnotesize $\beta_2>0$};
+
+  % Ce que mesurent les MCO quand z est omis.
+  \node[align=center, font=\footnotesize, red!75!black] at (3,-1.25)
+    {MCO sans $z$~: $\mathrm{plim}\,\hat b_1
+      = \beta_1 + \underbrace{\beta_2\,\sigma_{xz}/\sigma_x^2}_{\text{biais}>0}$};
+
+\end{tikzpicture}

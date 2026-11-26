@@ -1,0 +1,44 @@
+% Exercice 9 (normale bivariée, Galton) : ellipse de concentration d'un couple
+% gaussien centré réduit de corrélation rho = 0.6, au niveau
+% z1^2 - 2 rho z1 z2 + z2^2 = 4 (1 - rho^2), c'est-à-dire « à deux écarts-types ».
+% Paramétrage : z2 = 2 cos t, z1 = 2 (rho cos t + sqrt(1 - rho^2) sin t).
+% Le grand axe est la première bissectrice z1 = z2 ; l'espérance conditionnelle
+% E[z1 | z2] = rho z2 passe par les points de tangence verticale (z2 = +-2,
+% z1 = +-1.2) ; E[z2 | z1] = rho z1 par les points de tangence horizontale.
+\begin{tikzpicture}[>=stealth, scale=1.25]
+
+  \def\r{0.6}
+  \draw[->, black!70] (-2.7,0) -- (2.9,0) node[right]
+    {\footnotesize parents $z_2$};
+  \draw[->, black!70] (0,-2.3) -- (0,2.9) node[above]
+    {\footnotesize enfants $z_1$};
+
+  % Ellipse de concentration.
+  \fill[blue!6] plot[domain=0:360, samples=120, smooth cycle]
+    ({2*cos(\x)}, {2*(\r*cos(\x)+0.8*sin(\x))});
+  \draw[blue!40] plot[domain=0:360, samples=120, smooth cycle]
+    ({2*cos(\x)}, {2*(\r*cos(\x)+0.8*sin(\x))});
+
+  % Grand axe : « l'enfant ressemble exactement à ses parents ».
+  \draw[black!55, dashed] (-2.5,-2.5) -- (2.5,2.5) node[right]
+    {\footnotesize $z_1 = z_2$};
+
+  % Les deux espérances conditionnelles.
+  \draw[blue!70!black, very thick] (-2.6,{-2.6*\r}) -- (2.6,{2.6*\r});
+  \node[blue!70!black, anchor=east] at (-2.65,{-2.6*\r})
+    {\footnotesize $\mathbb E[z_1|z_2]=\rho z_2$};
+  \draw[red!75!black, thick] ({-2.6*\r},-2.6) -- ({2.6*\r},2.6);
+  \node[red!75!black, anchor=west] at ({-2.6*\r},-2.6)
+    {\footnotesize $\mathbb E[z_2|z_1]=\rho z_1$};
+
+  % Tangences et régression vers la moyenne pour des parents grands (z2 = 2).
+  \draw[black!45, dotted, thick] (2,-0.1) -- (2,2);
+  \node[below] at (2,0) {\footnotesize $2$};
+  \fill[black] (2,2) circle (1.4pt);
+  \fill[blue!70!black] (2,1.2) circle (1.6pt);
+  \draw[->, thick, black!75] (2.12,1.95) -- (2.12,1.28);
+  \node[right, align=left] at (2.15,1.62)
+    {\footnotesize régression\\[-2pt]\footnotesize vers la moyenne};
+  \fill[red!75!black] (1.2,2) circle (1.6pt);
+
+\end{tikzpicture}

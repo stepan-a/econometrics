@@ -1,0 +1,38 @@
+% Exercice 25 (mauvais contrôle) : graphe causal du modèle
+%   m = gamma x + u,   y = beta x + delta m + epsilon,
+% avec x exogène. Effet direct beta, effet indirect delta*gamma (via m), effet
+% total beta + delta*gamma. Si cov(u, epsilon) != 0, m est endogène : contrôler
+% par m ouvre le chemin x -> m <- u <-> epsilon -> y (m est un « collisionneur »)
+% et biaise le coefficient de x de -gamma sigma_ue / sigma_u^2.
+\begin{tikzpicture}[>=stealth, scale=1,
+  var/.style={draw, rounded corners=2pt, thick, minimum width=1.6cm,
+              minimum height=0.75cm, font=\small},
+  choc/.style={circle, draw, black!60, inner sep=1.5pt, font=\small}]
+
+  \node[var] (x) at (0,0)   {$x$};
+  \node[var] (m) at (3,1.9) {$m$};
+  \node[var] (y) at (6,0)   {$y$};
+  \node[choc] (u) at (3,3.6)   {$u$};
+  \node[choc] (e) at (7.6,1.6) {$\varepsilon$};
+
+  % Effet direct.
+  \draw[->, very thick, blue!70!black] (x) -- (y)
+    node[midway, below] {\footnotesize effet direct $\beta$};
+  % Effet indirect, via m.
+  \draw[->, very thick, orange!90!black] (x) -- (m)
+    node[midway, above left] {\footnotesize $\gamma$};
+  \draw[->, very thick, orange!90!black] (m) -- (y)
+    node[midway, above right] {\footnotesize $\delta$};
+  \node[orange!90!black, font=\footnotesize] at (3,0.75) {indirect $\delta\gamma$};
+
+  % Les perturbations, et leur corrélation éventuelle.
+  \draw[->, black!60] (u) -- (m);
+  \draw[->, black!60] (e) -- (y);
+  \draw[<->, thick, dashed, red!75!black] (u) to[bend left=30]
+    node[midway, above right] {\footnotesize $\sigma_{u\varepsilon}$} (e);
+
+  \node[align=center, font=\footnotesize] at (3,-1.45)
+    {effet total $\beta+\delta\gamma$~: régression courte (de $y$ sur $x$)\\
+     effet direct $\beta$~: régression longue (sur $x$ et $m$), si $\sigma_{u\varepsilon}=0$};
+
+\end{tikzpicture}
